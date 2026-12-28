@@ -59,7 +59,6 @@ export function sequence(t: Table, before: State, s: State, m: Move): Sequence |
     html,
     start,
     heading: 'Call ' + s.heard,
-    cues: [{ at: 0 }, { at: 230 }, { at: 480 }, { at: 700, score: result }],
-    duration: 1430,
+    cues: [{ at: 0 }, { at: 400 }, { at: 800 }, { at: 1200, score: result }],
   }
 }
