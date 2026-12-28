@@ -10,6 +10,10 @@ The ford is gone. Both banks have come to the last dry tree. Each time you seat 
 
 ## Play
 
+**Check a decision.** Tap a right to trace its badges, waiting beasts and matches among the visible pairs. A shared trait gives neither side a claim. Placement previews explain each change in voices, including returning lenders and other beasts’ bonuses. Open **Interventions** to find the beasts that can act. An amber warning appears when every immediate ruling ends the deal short.
+
+Portrait marks show ready actions, passive effects, scoring bonuses, effects awaiting a trigger and spent actions. Tap a portrait for the full text or open **Rules** for the key.
+
 Open **Deals** to set a rank or meet all 48 characters. Each has a fixed portrait, name, pair of traits, value and talent. Each deal uses 24 of them. The game draws from 192 tested orders without replacement. Each has eight increasing targets. **Guide** uses a separate example until a deal ends. Undo stops at new information and the end of a live deal.
 
 **New run** draws three orders. Each win offers three ribbons. Choose one to add a talent to the same position for the rest of the run, alongside the character’s own print. The rank rises by two per stage, up to 8.

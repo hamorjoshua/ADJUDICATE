@@ -4,7 +4,7 @@ import { inscription, powers, presets, type Power } from './cards.ts'
 import { deals } from './deals.ts'
 import { cast, orders, rosters, print, setID, setName, title } from './print.ts'
 import { icon } from './icons.ts'
-import { directory } from './faces.ts'
+import { directory, legend } from './faces.ts'
 import * as stage from './stage.ts'
 import * as archive from './view.ts'
 import './world.css'
@@ -310,6 +310,7 @@ function drawBoard(reason: 'deal' | 'new' | 'play' | 'select' | 'guide') {
       btn('Step ›', 'step', '', 'primary', ended) +
       '</div>'
     : (view.dock && !ended ? '<div class="dock">' + view.dock + '</div>' : '') +
+      (view.notice ?? '') +
       '<div class="tools">' +
       toolbar() +
       '</div>'
@@ -523,6 +524,7 @@ function select(button: HTMLButtonElement) {
           '</ol><p>In live play the guide uses another shuffle until the deal ends. Undo stops at a reveal or the end of a deal. Practice has unrestricted undo and its own guides.</p>' +
           (table.set ? btn('Meet the cast · ' + cast.length, 'cast') : '') +
           '<h3>Abilities</h3>' +
+          (table.set ? legend() : '') +
           powers
             .map(
               (p) =>

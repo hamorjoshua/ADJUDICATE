@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { legal, play } from './game.ts'
+import { legal, outcome, play, score } from './game.ts'
 import { challenge, guideFor, replay, tableFor } from './session.ts'
 import { scene, turn } from './stage.ts'
+import { projection, talentMarks } from './voices.ts'
+import { orders } from './print.ts'
 
 const mode = challenge(0, 7)
 const table = tableFor(mode)
@@ -84,4 +86,73 @@ test('the path labels only the pairs actually visible', () => {
   assert.match(view(0).body, /Next pair<\/span><span>Then/)
   assert.match(view(19).body, /Next pair<\/span><\/div>/)
   assert.match(view(22).body, /Last pair on the path/)
+})
+
+test('placement previews explain both a new seat and a lost top-right bonus', () => {
+  const { body, dock } = view(1, 'rank-0-Leaf')
+  assert.match(dock!, /Above Guide.*8 voices \(−1\).*Sweet William \+2.*Scythe −3 · Guide no longer first/)
+  assert.match(dock!, /Last.*11 voices \(\+2\).*Sweet William \+2/)
+  assert.match(body, /20 voices \(\+11\).*Aunt Bracken \+7.*\+4 shared badge/)
+  assert.match(view(2, 'c0').dock!, /6 base · \+3 Guide first/)
+  assert.match(view(22).body, /Bramble Jack returns \+6/)
+})
+
+test('rights link this pair and the next two, including matches held by both sides', () => {
+  const guide = view(1, 'right-Star')
+  assert.equal(guide.body.match(/path-match match-duty/g)?.length, 2)
+  assert.match(guide.dock!, /This call · Aunt Bracken · Can cite.*Next pair · High Nell/)
+  assert.match(view(6, 'right-Red').dock!, /Then · Rootwife and Russet · Shared, no claim/)
+  assert.match(view(15, 'right-Red').dock!, /Debt 2 · Binding now/)
+  assert.match(view(15, 'right-Star').dock!, /Debt 1 · Pending/)
+})
+
+test('the last-pair warning leads to available interventions without advancing the call', () => {
+  const before = structuredClone(line[22]!)
+  const { notice, dock } = view(22, 'interventions')
+  assert.match(notice!, /Ruling now falls 6 short/)
+  assert.match(dock!, /High Nell.*Call them back/)
+  assert.doesNotMatch(dock!, /data-action="move"/)
+  const nell = view(22, 'c4')
+  assert.match(nell.dock!, /High Nell returns 2 from Guide.*87 voices after this/)
+  assert.match(nell.dock!, /High Nell returns 4 from Meadow.*83 voices after this.*Bailiff Moss −4/)
+  assert.deepEqual(line[22], before)
+  assert.doesNotMatch(view(22, '', 96).notice!, /falls/)
+  assert.equal(view(0).notice, '')
+  assert.equal(view(10).notice, '')
+  assert.equal(view(3, '', 27).notice, '')
+})
+
+test('each intervention list tracks legal actors and every projected score matches the engine', () => {
+  for (const [index] of orders.entries()) {
+    const m = challenge(index, 7)
+    const t = tableFor(m)
+    for (const s of replay(t, guideFor(m))) {
+      const moves = legal(t, s)
+      const actors = new Set(moves.flatMap((move) => move[0] === 'rule' ? [] : [move[1]]))
+      const { notice, dock } = scene(t, s, moves, 'interventions')
+      const links = [...(dock ?? '').matchAll(/data-key="c(\d+)" class="actor"/g)]
+      assert.deepEqual(new Set(links.map((link) => Number(link[1]))), actors)
+      assert.equal(links.length, actors.size)
+      const rulings = moves.filter((move) => move[0] === 'rule')
+      const forcedLoss = rulings.length > 0 && rulings.every((move) => outcome(t, play(t, s, move)) === 'lost')
+      assert.equal(!!notice?.includes('falls'), forcedLoss)
+      for (const move of moves) {
+        const result = projection(t, s, move)
+        assert.equal(result.points, score(t, play(t, s, move)))
+        const sum = result.lines.reduce((n, text) => {
+          const amount = text.match(/[+−]\d+/)![0]
+          return n + Number(amount.replace('−', '-'))
+        }, 0)
+        assert.equal(sum, result.delta)
+      }
+    }
+  }
+})
+
+test('once-only marks reflect the current action window and keep passive ribbons visible', () => {
+  const card = { ...table.deck[2]!, extra: ['Bloc' as const] }
+  for (const [step, status] of [[1, 'Timed'], [4, 'Ready'], [5, 'Spent']] as const) {
+    const s = line[step]!
+    assert.deepEqual(talentMarks(card, s, legal(table, s)), [status, 'Bonus'])
+  }
 })
