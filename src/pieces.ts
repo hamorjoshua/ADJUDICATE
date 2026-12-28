@@ -1,5 +1,5 @@
 import { inscription, type Card, type Trait } from './cards.ts'
-import { classicIcon as symbol } from './icons.ts'
+import { classicIcon as symbol, icon } from './icons.ts'
 import type { Move } from './game.ts'
 
 export const two = (n: number) => String(n).padStart(2, '0')
@@ -55,6 +55,7 @@ export function face(c: Card) {
     '">' +
     '<span class="corners"><b>' +
     c.value +
+    symbol(c.color) +
     '</b><span>' +
     serial(c) +
     '</span></span>' +
@@ -67,7 +68,7 @@ export function face(c: Card) {
     c.emblem +
     '</span><span class="print">' +
     (c.power ?? 'Plain') +
-    (c.extra ? ' +' : '') +
+    (c.extra?.length ? ' <span role="img" aria-label="Run reward">' + icon('Reward') + '</span>' : '') +
     '</span>' +
     '</span>'
   )
