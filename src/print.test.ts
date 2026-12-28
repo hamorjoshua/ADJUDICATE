@@ -9,7 +9,7 @@ import { challenge, guideFor, replay, restore, same, tableFor, type Fresh } from
 import { scene, explain } from './stage.ts'
 import { directory } from './faces.ts'
 
-test('eight fixed lists use every print four times, with a distinct illustration for each', () => {
+test('all 48 beasts have distinct illustrations and pledges, with no near twins', () => {
   assert.equal(cast.length, 48)
   assert.equal(new Set(cast.map((c) => c.key)).size, cast.length)
   assert.equal(new Set(cast.map((c) => c.name)).size, cast.length)
@@ -20,29 +20,47 @@ test('eight fixed lists use every print four times, with a distinct illustration
     assert.ok(book.includes(c.name) && book.includes(print[c.power].text))
     const [sheet, x, y, h] = c.portrait as [number, number, number, number]
     assert.ok(existsSync('public/art/' + sheet + '.webp') && x >= 0 && x < 3 && y >= 0 && y < h)
-    assert.equal(rosters.filter((r) => r.cards.includes(c.key)).length, 4)
+    assert.ok(orders.some((r) => r.order.includes(c.key)))
+    assert.equal(cast.filter((d) => d.color === c.color && d.pledge === c.pledge).length, 1)
+    for (const d of cast) {
+      if (d === c || d.power !== c.power || (c.color !== d.color && c.emblem !== d.emblem)) continue
+      assert.ok(Math.abs(c.value - d.value) >= 2, c.name + ' and ' + d.name)
+    }
   }
+  assert.deepEqual(new Set(cast.map((c) => c.power)), new Set(powers))
+  for (const home of new Set(cast.map((c) => c.color))) {
+    assert.ok(new Set(cast.filter((c) => c.color === home).map((c) => c.power)).size <= 5)
+  }
+})
+
+test('each story gets 24 distinct casts drawn from the whole pack', () => {
   assert.equal(rosters.length, 8)
   assert.equal(orders.length, 192)
-  assert.equal(new Set(orders.map((r) => r.order.join())).size, orders.length)
+  assert.equal(new Set(orders.map((r) => [...r.order].sort().join())).size, orders.length)
   for (const r of rosters) {
-    assert.equal(r.cards.length, cast.length / 2)
-    assert.equal(new Set(r.cards).size, r.cards.length)
-    assert.equal(orders.filter((o) => o.roster === r.key).length, 24)
-    assert.deepEqual(
-      new Set(cast.filter((c) => r.cards.includes(c.key)).map((c) => c.power)),
-      new Set(powers)
-    )
+    const deals = orders.filter((o) => o.roster === r.key)
+    assert.equal(deals.length, 24)
+    assert.equal(new Set(deals.flatMap((o) => o.order)).size, cast.length)
+    for (const { order } of deals) {
+      assert.equal(order.length, 24)
+      assert.equal(new Set(order).size, 24)
+      const cards = cast.filter((c) => order.includes(c.key))
+      assert.equal(cards.length, 24)
+      for (const c of cards) {
+        const peers = cards.filter((d) => d.color === c.pledge || d.emblem === c.pledge)
+        assert.ok(peers.some((d) => d !== c), c.name)
+        if (c.color === 'Gold') assert.ok(peers.length >= 2, c.name)
+      }
+      assert.ok(cards.filter((c) => r.focus.includes(c.color) || r.focus.includes(c.emblem)).length >= r.minimum)
+    }
   }
 })
 
 test('all 192 orders use unchanged cards and all eight ranked guides win', () => {
   for (const [i, row] of orders.entries()) {
-    const list = rosters.find((r) => r.key === row.roster)!
-    assert.deepEqual([...row.order].sort(), [...list.cards].sort())
     assert.equal(row.targets.length, 8)
     for (const [rank, target] of row.targets.entries()) {
-      if (rank) assert.ok(target > row.targets[rank - 1]!)
+      if (rank) assert.ok(target >= row.targets[rank - 1]! + 3)
       const m = challenge(i, rank)
       const t = tableFor(m)
       assert.equal(t.set, setID)

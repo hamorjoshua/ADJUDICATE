@@ -1,3 +1,4 @@
+import { pledgeBonus, pledgeText, returnBonus, successorBonus } from './pledges.ts'
 import { book, type Card, type Clause, type Power, type Table } from './cards.ts'
 import { play, score, value, type Move, type State } from './game.ts'
 import { nameOf, type TalentMark } from './faces.ts'
@@ -42,6 +43,12 @@ function bonuses(t: Table, s: State, id: number, before?: State) {
         : change > 0 ? 'shared badge' : 'badge no longer shared'
     parts.push(signed(change) + (before ? ' · ' : ' ') + reason)
   }
+  const pledge = pledgeBonus(t, s, card) - (before ? pledgeBonus(t, before, card) : 0)
+  if (pledge) parts.push(signed(pledge) + ' · ' + pledgeText(card)!.label + (pledge < 0 ? ' lost' : ''))
+  const back = returnBonus(s, card) - (before ? returnBonus(before, card) : 0)
+  if (back) parts.push(signed(back) + ' · first return')
+  const inherited = successorBonus(s, card) - (before ? successorBonus(before, card) : 0)
+  if (inherited) parts.push(signed(inherited) + ' · named successor')
   return parts
 }
 

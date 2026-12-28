@@ -96,6 +96,7 @@ export const trade: Inscription[] = [
 export type Face = [Color, Emblem, number, Power]
 export type Card = {
   printKey?: string
+  firstPrint?: boolean
   legacy?: boolean
   id: number
   color: Color
@@ -105,7 +106,7 @@ export type Card = {
   extra?: Power[]
 }
 export type Table = {
-  set?: 'oak-1'
+  set?: 'oak-1' | 'oak-2'
   edition?: 1 | 2 | 3
   live?: boolean
   revised?: boolean

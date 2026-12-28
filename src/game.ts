@@ -1,3 +1,4 @@
+import { pledgeBonus, returnBonus, successorBonus } from './pledges.ts'
 import { clauses, take, type Card, type Face, type Table, type Trait } from './cards.ts'
 
 export type Move =
@@ -21,6 +22,8 @@ export interface State {
   // In live play the defeated law gets the next case it distinguishes.
   dissent: Trait | null
   waiting: Trait[]
+  lent: number[]
+  successors: number[]
   stayed: { id: number; due: number }[]
   skipped: Trait | null
   heard: number
@@ -40,6 +43,8 @@ export function initial(t: Table): State {
     skipped: null,
     dissent: null,
     waiting: [],
+    lent: [],
+    successors: [],
     stayed: [],
     heard: 0,
   }
@@ -48,7 +53,11 @@ const bears = (c: Card, law: Trait) => c.color === law || c.emblem === law
 export function value(t: Table, s: State, id: number) {
   const c = t.deck[id]!
   return (
-    c.value + clauses(c).reduce((n, entry) => n + (entry.value?.({ table: t, state: s, card: c }) ?? 0), 0)
+    c.value +
+    pledgeBonus(t, s, c) +
+    returnBonus(s, c) +
+    successorBonus(s, c) +
+    clauses(c).reduce((n, entry) => n + (entry.value?.({ table: t, state: s, card: c }) ?? 0), 0)
   )
 }
 export const score = (t: Table, s: State) => s.chambers.reduce((v, id) => v + value(t, s, id), 0)
@@ -208,6 +217,7 @@ export function play(t: Table, state: State, m: Move): State {
     }
     case 'plead':
       if (t.live) {
+        if (!s.lent.includes(m[1])) s.lent = [...s.lent, m[1]]
         s.stayed.push({ id: take(s.chambers, m[1]), due: s.heard + loanTerm(t, m[1]) })
         clearSeal(s, m[2])
       } else s.docket.push(take(s.chambers, m[1]))
@@ -248,7 +258,13 @@ export function play(t: Table, state: State, m: Move): State {
       delete s.grounds[m[1]]
       take(s.code, law)
       clearSeal(s, law)
-      if (m[0] === 'keep') s.chambers.push(released.shift()!)
+      if (m[0] === 'keep') {
+        const successor = released.shift()!
+        s.chambers.push(successor)
+        if (t.set === 'oak-2' && !s.successors.includes(successor)) {
+          s.successors = [...s.successors, successor]
+        }
+      }
       s.docket.push(...released)
       delete s.files[law]
       break

@@ -1,11 +1,13 @@
-import type { Card, Power } from './cards.ts'
-import { cast, person, print, trait } from './print.ts'
+import type { Card, Power, Table } from './cards.ts'
+import { pledgeText } from './pledges.ts'
+import { cast, castFor, person, print, talentText, trait } from './print.ts'
 import { icon, traitIcon } from './icons.ts'
 import { tag, hint } from './pieces.ts'
 
 type Member = (typeof cast)[number]
 export const nameOf = (c: Card) => person(c).name
-export const ability = (p: Power) => '<b>' + print[p].name + '</b> · ' + print[p].text
+const ability = (p: Power, revised: boolean) =>
+  '<b>' + print[p].name + '</b> · ' + talentText(p, revised)
 export const talentLabels = {
   Ready: 'Action ready',
   Passive: 'Passive effect',
@@ -18,14 +20,20 @@ export const legend = () =>
   '<div class="talent-key">' +
   (Object.keys(talentLabels) as TalentMark[]).map((mark) => icon(mark) + talentLabels[mark]).join('') +
   '</div>'
-export const wording = (c: Card, marks?: TalentMark[]) =>
-  [c.power!, ...(c.extra ?? [])]
+export function wording(c: Card, marks?: TalentMark[]) {
+  const promise = pledgeText(c)
+  const talents = [c.power!, ...(c.extra ?? [])]
     .map((p, i) => {
       const mark = marks?.[i]
       const status = mark ? icon(mark) + ' ' + talentLabels[mark] + ' · ' : ''
-      return '<span class="talent">' + tag(status + (i ? 'Ribbon · ' : '') + print[p].when) + ability(p) + '</span>'
+      const when = tag(status + (i ? 'Ribbon · ' : '') + print[p].when)
+      return '<span class="talent">' + when + ability(p, !!promise && !i) + '</span>'
     })
     .join('')
+  return talents + (promise
+    ? '<span class="talent"><b>' + trait(c.color) + ' pledge</b> · Gain 2 voices in council while ' + promise.condition + '.</span>'
+    : '')
+}
 
 export function image(m: Member) {
   const [sheet, x, y, n] = m.portrait as [number, number, number, number]
@@ -56,6 +64,7 @@ function insignia(marks: TalentMark[]) {
 }
 export function face(c: Card, style = 'tile', marks: TalentMark[] = [], track = true) {
   const m = person(c)
+  const promise = style === 'hero' && pledgeText(c)
   return (
     '<span class="portrait-card ' +
     style +
@@ -78,7 +87,9 @@ export function face(c: Card, style = 'tile', marks: TalentMark[] = [], track = 
     '</span>' +
     '<span class="power">' +
     print[c.power!].name +
-    '</span></span>' +
+    '</span>' +
+    (promise ? '<span class="pledge">+2 · ' + promise.label + '</span>' : '') +
+    '</span>' +
     (c.extra?.length ? '<span class="badge" aria-label="Run reward">+</span>' : '') +
     '</span>'
   )
@@ -93,12 +104,12 @@ export const detail = (c: Card) =>
   hint('<span class="marks ' + c.color + '">' + traits(c) + '</span>') +
   '</div></div>'
 
-export function directory() {
+export function directory(set?: Table['set']) {
   return (
     '<div class="cast-list">' +
-    cast
+    castFor(set)
       .map((m) => {
-        const c = { ...m, id: 0, printKey: m.key }
+        const c = { ...m, id: 0, printKey: m.key, firstPrint: set === 'oak-1' }
         const role = m.subject + ' · ' + m.occupation
         return (
           '<details><summary>' +
