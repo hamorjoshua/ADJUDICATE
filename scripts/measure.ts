@@ -10,6 +10,19 @@ export function sample(t: Table, path: Move[], limit: number, ops: Record<string
     count(m[0])
     if (m[0] === 'rule') {
       const r = ruling(t, s)
+      const sides = new Set(
+        legal(t, s)
+          .filter((move) => move[0] === 'rule')
+          .map((move) => move[1])
+      )
+      if (sides.size === 1) count('forced')
+      if (m[3] >= 0) {
+        count('written')
+        if (r.claims.some((c) => c.side !== m[1])) {
+          count('against')
+          if (!r.contested) count('againstSingleSide')
+        }
+      }
       if (r.contested && !r.preferred) count('disputes')
       if (r.preferred) {
         count('binding')

@@ -1,4 +1,4 @@
-import { reply, ruling, play, score, value, type State, type Move } from './game.ts'
+import { loanTerm, reply, ruling, play, score, value, type State, type Move } from './game.ts'
 import type { Table } from './cards.ts'
 import {
   choose,
@@ -65,6 +65,14 @@ export function explain(t: Table, s: State, m: Move): string {
         m[2] +
         (m[0] === 'keep' ? ' and keep ' + name(s.files[m[2]]![0]!) : '')
       )
+    case 'appeal':
+      return 'Swap filed ' + name(m[1]) + ' with ' + name(s.docket[m[2]]!)
+    case 'delay':
+      return 'Move ' + name(s.docket[m[2]]!) + ' to fourth on the docket'
+    case 'trade':
+      return 'File ' + name(m[1]) + ' under ' + m[2] + ' and retain ' + name(s.files[m[2]]![0]!)
+    case 'reopen':
+      return 'Return ' + s.files[m[2]]!.length + ' from the ' + m[2] + ' file. Keep the law and winner.'
     case 'priority':
       return 'Use ' + name(m[1]) + ' to swap ' + s.code[m[2] - 1] + ' and ' + s.code[m[2]]
     case 'exchange':
@@ -77,17 +85,24 @@ export function rewardLabel(t: Table, id: number) {
 export function rules(t: Table) {
   if (!t.live) return classic
   return [
-    'Keep winners in chambers until their current total reaches the target. Each case has two parties. The next two hearings are public. Tap a party to see the effect of each possible verdict.',
+    'Keep winners in chambers until their current total reaches the target. Each case has two parties. The next two hearings are public. Tap a party to read its abilities. The numbers on verdicts show your new total.',
     'If no law applies, choose a winner’s unique trait and insert it into the code. If the traits are identical you choose freely. A shared trait cannot decide.',
     ...(t.revised
       ? [
-          'Each ruling also gives the losing party a precedent. Rule on color and the other color enters last. Rule on an emblem and the other emblem enters last. Laws already in the code keep their rank.',
-          'If both sides have grounds, cite either side. The highest opposing law earns a dissent seal. The oldest seal that distinguishes the parties binds the court, then clears. The ◆ numbers give seal order. Other seals wait. Pleading against or repealing a sealed law also clears its seal.',
+          t.edition === 3
+            ? 'Choose a printed ground to cite an existing law or write a new one. You can write for either party even if other laws apply. Only a binding seal or a plea stops new law. Each button shows the resulting total or opens the choice of rank.'
+            : 'Each ruling also gives the losing party a precedent. Rule on color and the other color enters last. Rule on an emblem and the other emblem enters last. Laws already in the code keep their rank.',
+          'When the losing side has a claim, its highest opposing law earns a dissent seal after an open ruling. The oldest seal that distinguishes the parties binds the court, then clears. The ◆ numbers give seal order. Other seals wait. Pleading against or repealing a sealed law also clears its seal.',
         ]
       : [
           'When laws favor both sides, you may cite either side. The highest opposing law gets the dissent seal if vacant. A sealed law must win the next hearing it distinguishes, unless challenged. The seal then clears. Laws favoring just one side apply in order.',
         ]),
-    'Tap a card in chambers to challenge a law. A plea lends the card for two verdicts, skips the law for this case and keeps its file intact. When no other law applies choose freely. Only one plea per hearing.',
+    ...(t.edition === 3
+      ? [
+          'Tap a card for its full text. An Appeal in a file can trade places with a party. You may use one chamber or file action before a plea. The small diamonds mark pending dissents.',
+        ]
+      : []),
+    'Tap a card in chambers to challenge a law. A plea normally lends the card for two verdicts, skips the law for this case and keeps its file intact. When no other law applies choose freely. Only one plea per hearing.',
     'Before a plea, you may take one chamber action. Repeal costs a matching card permanently. All losing parties filed under that law return to the docket in order. Exchange and Priority are alternative actions.',
     'File the loser under the deciding law or send it to dust on a free verdict. Winners remember the law that decided their case. A free verdict or amnesty supplies no law. Check bonuses after each move. Below target, you lose with fewer than two docket cards left.',
   ]
@@ -101,8 +116,8 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
     const after = play(t, s, m)
     return score(t, after)
   }
-  const card = (i: number, large = false) =>
-    choose('c' + i, face(t.deck[i]!, large), 'card-button ' + (i === selected ? 'selected-card' : ''))
+  const card = (i: number) =>
+    choose('c' + i, face(t.deck[i]!), 'card-button ' + (i === selected ? 'selected-card' : ''))
   const actions = moves.filter((m) => m[0] !== 'rule' && m[1] === selected)
   const subject = chosen
     ? row('<b>' + full(chosen) + '</b>', choose('', 'Close', 'link-btn')) + hint(wording(chosen))
@@ -111,110 +126,103 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
     const party = t.deck[s.docket[i]!]!
     const choices = moves.filter((m) => m[0] === 'rule' && m[1] === i)
     const causes = Array.from(new Set(choices.map((m) => m[2])))
+    const seal =
+      t.live && !decision?.preferred && (t.revised || !s.dissent)
+        ? decision?.claims.find((c) => c.side !== i)?.law
+        : null
     const buttons = causes
       .map((law) => {
         const options = choices.filter((m) => m[2] === law),
           m = options[0]!
         const standing = m[0] === 'rule' ? reply(t, s, i, m[2]) : null
-        const counter = standing ? hint(standing + ' enters last') : ''
+        const note = standing ? hint(standing + ' enters last') : ''
         if (options.length > 1) {
-          const totals = options.map(price)
-          const low = Math.min(...totals),
-            high = Math.max(...totals)
-          return choose(
-            'rank-' + i + '-' + law,
-            'Write ' + law + ' · ' + low + (low === high ? '' : '–' + high) + ' ›' + counter,
-            'primary'
-          )
+          return choose('rank-' + i + '-' + law, 'Write ' + law + ' ›', 'primary draft') + note
         }
-        const name = law ? (m[3] === -1 ? 'Cite ' : 'Favor ') + law : 'Keep ' + party.value
-        const seal =
-          t.live && decision?.contested && !decision.preferred && (t.revised || !s.dissent)
-            ? decision.claims.find((c) => c.side !== i)?.law
-            : null
-        return commit(
-          moves,
-          m,
-          name + ' · ' + price(m) + counter + (seal ? hint(seal + ' gets dissent') : ''),
-          'primary'
-        )
+        const name = law ? (m[3] === -1 ? 'Cite ' : 'Write ') + law : 'Keep'
+        return commit(moves, m, name + ' · ' + price(m), 'primary' + (m[3] === -1 ? '' : ' draft')) + note
       })
       .join('')
     return (
       '<div class="litigant">' +
-      card(party.id, true) +
+      card(party.id) +
       (buttons || '<span class="barred">Bound by ' + decision?.law + '</span>') +
+      (buttons && seal ? '<span class="objection">' + seal + ' dissents</span>' : '') +
       '</div>'
     )
   }
+  const drafting = moves.some((m) => m[0] === 'rule' && m[3] >= 0)
   const argument = decision?.preferred
     ? 'Dissent binds · ' + decision.preferred.law
     : decision?.contested && t.live
       ? 'Opposing precedents'
       : decision?.law
-        ? decision.law + ' decides'
-        : s.skipped
-          ? 'Free verdict'
-          : 'Hear the parties'
-  let consequence = s.skipped
-    ? 'The plea suspends ' + s.skipped + ' for this case.'
-    : decision?.law
-      ? 'Only the controlling law may decide. Challenge it from chambers.'
-      : 'Your reason becomes law. Numbers on verdicts show the new total.'
-  if (!decision?.reasons[0]?.length && active)
-    consequence = 'The two parties share both traits. Keep either without a law.'
+        ? drafting
+          ? 'Cite or write a law'
+          : decision.law + ' decides'
+        : drafting
+          ? 'Write a law'
+          : 'Free verdict'
   const seals = [s.dissent, ...s.waiting].filter((law) => law !== null)
-  const dispute = t.live && (decision?.contested || decision?.preferred)
-  // Use the same physical docket cards here instead of rendering a second copy.
-  const evidence = dispute
-    ? '<section class="evidence" aria-label="Evidence"><div class="law-order">' +
-      tag('Code') +
-      s.code
-        .map((law, i) => {
-          const ground = decision?.claims.find((c) => c.law === law)
-          const seal = seals.indexOf(law)
-          return (
-            '<span class="' +
-            (law === s.skipped ? 'stayed' : ground ? 'argued' : '') +
-            '">' +
-            (i + 1) +
-            ' ' +
-            law +
-            (seal < 0 ? '' : '<b aria-label="Dissent ' + (seal + 1) + '">◆' + (seal + 1) + '</b>') +
-            '</span>'
-          )
-        })
-        .join('') +
-      '</div>' +
-      [2, 4]
-        .filter((i) => s.docket[i + 1] !== undefined)
-        .map(
-          (i) =>
-            '<div class="brief">' +
-            tag(i === 2 ? 'Next' : 'Then') +
-            card(s.docket[i]!) +
-            card(s.docket[i + 1]!) +
-            '</div>'
-        )
-        .join('') +
-      (s.docket.length < 4 ? hint('Final pair on the docket') : '') +
-      '</section>'
-    : ''
+  const dispute = t.live && (decision?.contested || decision?.preferred || (decision?.law && drafting))
+  // Three separate surfaces keep the code, decision and upcoming
+  // hearings visible without duplicating a tracked card.
+  const evidence =
+    t.live && s.code.length
+      ? '<section class="evidence" aria-label="Evidence"><div class="law-order">' +
+        tag('Code') +
+        s.code
+          .map((law, i) => {
+            const ground = decision?.claims.find((c) => c.law === law)
+            const seal = seals.indexOf(law)
+            return (
+              '<span class="' +
+              (law === s.skipped ? 'stayed' : ground ? 'argued' : '') +
+              '">' +
+              (i + 1) +
+              ' ' +
+              law +
+              (seal < 0 ? '' : '<b aria-label="Dissent ' + (seal + 1) + '">◆' + (seal + 1) + '</b>') +
+              '</span>'
+            )
+          })
+          .join('') +
+        '</div></section>'
+      : ''
+  const upcoming =
+    '<section class="docket-paper" aria-label="Upcoming hearings">' +
+    [2, 4]
+      .filter((i) => s.docket[i + 1] !== undefined)
+      .map(
+        (i) =>
+          '<div class="brief">' +
+          tag(i === 2 ? 'Next' : 'Then') +
+          card(s.docket[i]!) +
+          card(s.docket[i + 1]!) +
+          '</div>'
+      )
+      .join('') +
+    (s.docket.length < 4 ? '<p class="final-pair">Final pair on the docket</p>' : '') +
+    '</section>'
   const bench = active
     ? '<div class="bench' +
       (dispute ? ' dispute' : '') +
-      '"><div class="bench-title">' +
-      (dispute ? '' : tag('In session')) +
-      '<h2>' +
-      argument +
-      '</h2>' +
-      (dispute ? '' : hint(consequence)) +
-      '</div>' +
+      '">' +
       evidence +
-      '<div class="parties">' +
+      '<section class="judgment"><h2>' +
+      argument +
+      '</h2><div class="parties">' +
       caseSide(0) +
       caseSide(1) +
-      '</div></div>'
+      '</div></section>' +
+      upcoming +
+      '</div>'
+    : ''
+  const filedActions = Array.from(new Set(moves.flatMap((m) => (m[0] === 'appeal' ? [m[1]] : []))))
+  const calls = filedActions.length
+    ? '<div class="calls">' +
+      filedActions.map((id) => choose('c' + id, 'Appeal · ' + full(t.deck[id]!), 'soft')).join('') +
+      '</div>'
     : ''
   const chamber = zone(
     'Chambers',
@@ -277,32 +285,14 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
       .join('') || hint('Your first ruling will set a precedent.'),
     hint('Highest first')
   )
-  const next = zone(
-    'On the docket',
-    '<div class="forecast">' +
-      [2, 4]
-        .filter((i) => s.docket[i + 1] !== undefined)
-        .map(
-          (i, k) =>
-            '<div>' +
-            tag(k ? 'Then' : 'Next') +
-            '<div class="hearing">' +
-            card(s.docket[i]!) +
-            card(s.docket[i + 1]!) +
-            '</div></div>'
-        )
-        .join('') +
-      '</div>' +
-      (s.docket.length < 4 ? hint('No other full pair.') : '')
-  )
   const dust = s.dust.length ? zone('Dismissed', rail('dust', s.dust.map((i) => card(i)).join(''))) : ''
   const body =
     '<div class="court"><div>' +
     bench +
+    calls +
     chamber +
     stayed +
     '</div><div>' +
-    (dispute ? '' : next) +
     code +
     dust +
     '</div></div>'
@@ -310,8 +300,12 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
   if (selection.startsWith('rank-')) {
     const [, i, l] = selection.split('-')
     const order = moves.filter((m) => m[0] === 'rule' && m[1] === Number(i) && m[2] === l)
+    const objection = decision?.claims.find((c) => c.side !== Number(i))?.law
     dock =
-      row('<b>Insert ' + l + '</b>', choose('', 'Cancel', 'link-btn')) +
+      row(
+        '<b>Write ' + l + (objection ? ' · ' + objection + ' dissents' : '') + '</b>',
+        choose('', 'Cancel', 'link-btn')
+      ) +
       '<div class="law-picks">' +
       order
         .map((m) =>
@@ -339,7 +333,14 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
         const delta = score(t, after) - score(t, s)
         let label = explain(t, s, m)
         if (m[0] === 'plead')
-          label = 'Plead ' + m[2] + (t.live ? ' · lend for 2 verdicts' : ' · return to docket')
+          label =
+            'Plead ' +
+            m[2] +
+            (t.live
+              ? loanTerm(t, m[1]) === 1
+                ? ' · back after this verdict'
+                : ' · lend for 2 verdicts'
+              : ' · return to docket')
         if (m[0] === 'repeal' || m[0] === 'keep')
           label =
             'Repeal ' +
@@ -370,7 +371,9 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
           (actions.length
             ? '<div class="challenges">' + payment + '</div>'
             : hint('No available challenge for this card.'))
-        : '')
+        : payment
+          ? '<div class="challenges">' + payment + '</div>'
+          : '')
   }
   return { body, dock }
 }

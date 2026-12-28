@@ -1,8 +1,8 @@
 # Adjudicate
 
-Each verdict can give the losing side a new law. Decide on color and the other color enters the code last, unless it already has a place. Decide on an emblem and the same applies to its counterpart.
+You write every law in the code. Cite a precedent or give either party a new ground for winning. The highest law you rule against gets a dissent seal. The oldest applicable seal binds a later hearing.
 
-When the laws disagree, compare the code and the two upcoming hearings above the verdicts. Whichever side loses gets a dissent seal on its highest opposing law. The oldest applicable seal binds a later hearing. Keep enough value in Chambers to win. A plea lends a winner for two verdicts. Repeal discards it and reopens the law’s file.
+The ranked code sits above the parties. The next two cases sit below them. Tap any card to read its text. Lend a winner to plead, discard it to repeal, or call an Appeal out of a file to change who is on trial. Reach the target with the cards still in Chambers.
 
 ## Play
 
@@ -10,7 +10,7 @@ A new game draws from **192 verified shuffles**. Every card carries text. Choose
 
 **New run** draws three different shuffles. Pick one of three extra abilities after each of the first two wins. The ability follows its serial number in subsequent deals alongside the usual print. Rank rises by two per stage, capped at 8. A loss ends the run.
 
-**Practice** retains the original eight fixed puzzles, optional inscriptions and full undo. Existing ranked saves show **First edition** and keep their original cards, rules and targets. Start a new deal or run to play the revised edition. A single deal, a run, a practice puzzle and a legacy run each have their own local save.
+**Practice** retains the original eight fixed puzzles, optional inscriptions and full undo. Existing saves marked **First edition** or **Second edition** keep their cards, rules, rewards and targets. A new ranked deal or run uses the third edition. A single deal, a run, a practice puzzle and a legacy run each have their own local save.
 
 See [design and balance tests](DESIGN.md) for the rules, measurements and limitations.
 
@@ -33,7 +33,7 @@ Anything merged into `main` is tested, built and published at <https://hamorjosh
 ## Maintenance
 
 - `src/cards.ts` defines the abilities. `src/stock.ts` fixes the print run and shuffling algorithm. `src/deals.ts` supplies the original templates and studies.
-- `src/planner.ts` makes decisions on visible information. `scripts/rank.ts` generates `src/catalogue.ts` offline. The first edition uses `src/previous.ts` and `src/original.ts`. Keep previous print runs and catalogue indices stable when extending the card pool so old saves replay correctly.
+- `src/planner.ts` makes decisions on visible information. `scripts/rank.ts` generates `src/catalogue.ts` offline. The first edition uses `src/previous.ts` and `src/original.ts`. The second catalogue lives in `src/second.ts`. Both use the archived card text. Keep previous print runs and catalogue indices stable when extending the card pool so old saves replay correctly.
 - `src/session.ts` deals cards, offers rewards and validates saves. `src/game.ts` lists and applies legal moves.
 - `src/main.ts` handles play, guides, saves and menus. The table and card movement live in `src/view.ts`, `src/pieces.ts`, `src/style.css` and `src/motion.ts`.
 - The [shared frame](src/frame/README.md) handles installation, updates, safe areas and offline assets. The game keeps its own saves under `adjudicate:v1:` on the shared origin.

@@ -20,7 +20,7 @@ for (let seed = 1; bank.length < limit; seed++) {
   if (high < low + 14 || !qualifies(t, best.moves, low)) continue
   const ops: Record<string, number> = {}
   sample(t, best.moves, high, ops)
-  if ((ops.disputes ?? 0) < 2 || (ops.binding ?? 0) < 1) continue
+  if ((ops.disputes ?? 0) < 2 || (ops.binding ?? 0) < 1 || (ops.written ?? 0) < 4) continue
   const centre = Math.max(early[6]!, trials[3]!.peak)
   // Use the old player to set the opening, and the stronger player to
   // anchor the upper ranks. Leave at least one point between thresholds.

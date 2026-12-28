@@ -2,62 +2,73 @@
 
 ## The hearing
 
-Two parties face each other. The next four docket cards are public. Ignore traits both parties share. If no law distinguishes the pair, choose a side and insert one of its unique traits into the code. If the traits are identical, either side can win freely. Each button shows projected Chambers value, or the range across available ranks.
+Two parties face each other. The next four docket cards are public. The code above the parties shows rank, active grounds and the order of pending dissents. Each verdict names a ground. A number on its button shows the resulting total in Chambers. When several ranks are possible, **Write** opens a list of positions and their totals. Tap a card to read it. The light strip below the verdicts shows the next two hearings or the final pair notice.
 
-A verdict also gives the losing side standing. Cite or create a color law and the loser’s color enters last if absent. For an emblem, the corresponding emblem enters last. Existing laws keep their place. A free verdict creates neither law. The new law starts with an empty file.
+Ignore shared traits. When no law distinguishes the parties, choose a winner and insert one of its unique traits anywhere in the code. If the traits are identical, make a free ruling. Only the player adds laws.
 
-When all applicable laws agree, the highest decides. When they conflict, the bench shows the ranked code, highlighted grounds, pending seals and the next two public pairs. Cite either side. The highest opposing law earns a seal. A law that cannot distinguish this pair waits while another law can receive or exercise a seal. The oldest applicable seal binds the verdict, then clears. A binding hearing creates no new seal. Pleading against a sealed law or repealing it clears that seal.
+When the applicable laws all favor one party, you can cite the highest one. If they disagree, you can cite either side’s grounds. In both situations you can also write a fresh distinguishing trait for either party. A binding seal or a plea closes drafting for the hearing.
 
-For example, first rule on Red over Blue. Blue enters second. When a Red Moon faces a Blue Key, citing Blue against Red earns the winner’s Appeal bonus if printed. Red gains dissent. It will bind the next hearing it distinguishes unless an older applicable seal or a challenge intervenes. A winner with Redress gets 10 additional points when dissent decides its case. Appeal pays 9 when a lower law prevails over a higher opposing law.
+When you rule against an existing claim, the highest opposing law gains a seal. The oldest applicable seal binds a future ruling, then clears. A dormant seal waits its turn. Binding rulings create no new seal. Pleading against a sealed law or repealing it clears that seal.
 
-Keep the winner in Chambers. Record the deciding law and file the loser under that law, oldest first. Free verdicts send the loser to dust. Mandate and Writ ask whether the winner’s own color or emblem decided its case and remains in the code. Bloc asks whether another retained winner shares the same grounds. A free verdict and a card retained by Amnesty have no grounds.
+Suppose you write Red for a Red Moon against a Blue Key. The entire code now consists of Red. Next a Blue Moon faces a Red Key. Cite Red to keep the Key, or write Blue for the Moon. Writing Blue gives Red a dissent. The next pair distinguished by Red must follow it unless you intervene.
+
+Keep the winner in Chambers. Record its grounds and file the loser under that law in order of defeat. A free ruling sends the loser to dust. A freely retained card has no grounds. Only Registry, Headnote and Bloc change score alone.
 
 ## Paying for an exception
 
-Tap a retained card to compare its own current value with the total left by each action. The difference includes indirect bonuses. Before a plea, take at most one chamber action. Repeal permanently discards a matching card, erases one law and returns its filed losers to the docket. Amnesty may instead keep the oldest in Chambers. Exchange and Priority are alternative chamber actions.
+Tap a retained card for its value, the cost of each action and the resulting total. Before a plea you may use one chamber or file action. Repeal discards a matching card, erases the law and sends its file to the back of the docket. Amnesty can keep the oldest released card. Exchange swaps corresponding parties across hearings. Priority swaps adjacent laws.
 
-Plead at most once per hearing. Loan a matching winner, or one with Equity, to set aside an applicable law for this case. Resolve any other controlling law. Otherwise choose freely without adding a law. The loan returns with its grounds after two verdicts including the current one. It cannot fund another intervention or contribute value in the meantime. The file stays closed. There may be too few hearings left to recover the loan.
+- **Mandate** reopens a matching file. Its losers return to the docket while the winner and law stay put.
+- **Writ** moves either party to fourth place on the docket.
+- **Appeal** swaps a filed loser with a current party. The departing party takes that exact place in the file.
+- **Redress** swaps a winner for the oldest loser in a file. The departing winner goes last in the file and gives up its grounds.
+
+These once-only actions track the individual card. A plea lends a matching winner, or one with Equity, to skip one applicable law for the case. Follow the remaining law or choose freely if none applies. The file stays closed. The loan contributes no value until it returns with its grounds after two verdicts, counting this one. Advocate returns after this verdict. Plead at most once per hearing.
 
 Check the current value of Chambers after every action. Win immediately at target. A shortfall with fewer than two docket cards ends the deal.
 
 ## Shuffles, ranks and runs
 
-The live catalogue has 192 entries. Each shuffles one of eight original card sets and assigns printed abilities from a pool of twelve abilities. A local bag draws without replacement. The catalogue is finite and its orders can recur in later cycles. The game saves the deal, starting rank, reward choices and move list. Reloading restores the same game. A fresh attempt draws another order. New saves record edition 2. Unversioned ranked saves resume under the first edition, including reward offers and guide decisions. The original practice puzzles remain separate.
+The live catalogue has 192 entries. Each shuffles one of eight original card sets and assigns printed abilities from a pool of twelve abilities. A local bag draws without replacement. The catalogue is finite and its orders can recur in later cycles. The game saves the deal, starting rank, reward choices and move list. Reloading restores the same game. A fresh attempt draws another order. New ranked saves record edition 3. Earlier saves retain their own catalogue, rules, inscriptions, rewards and guide decisions. Unversioned ranked saves use the first edition. The original practice puzzles remain separate.
 
-In a three-deal run, each new stage adds two ranks up to rank 8. Offers depend on the draw and previous choice. A reward adds a scoring ability to a card serial for the rest of the run. The same recipient cannot receive both rewards, and no reward duplicates the recipient’s print. The reference line stays legal. A reward can bring victory forward.
+In a three-deal run, each new stage adds two ranks up to rank 8. Offers depend on the draw and previous choice. A reward adds an ability to a card serial for the rest of the run. The same recipient cannot receive both rewards, and no reward duplicates the recipient’s print. The reference line stays legal. A reward can bring victory forward.
 
 ## Difficulty and card text
 
 The planner compares a direct verdict with a verdict after one intervention. It checks a second hearing for the four most promising lines and discounts loans that may return. It sees the present hearing, two more pairs, Chambers, loans, dust and files. The decision function receives a new public projection on each move. It has no deck seed, solution or threshold.
 
-To reproduce the 192 shuffles, run `node scripts/rank.ts > candidate.ts` and compare with `src/catalogue.ts`. Fourteen trials of the earlier policy anchor the opening ranks. Eighteen trials of the new planner set the upper targets. Rank 8 takes the highest demonstrated peak. Require strictly increasing targets spanning at least 14 points. Reject the guide if it can still beat Rank 1 with all text stripped. The selected guide must include at least two freely disputed verdicts and one binding dissent. The tests replay winning guides at all 1,536 combinations of shuffle and rank.
+To regenerate the catalogue run `node scripts/rank.ts > candidate.ts` and compare with `src/catalogue.ts`. The generator uses 14 trials of the earlier policy to anchor the opening and 18 trials of the planner to set the upper targets. Rank 8 takes the demonstrated peak. Targets increase strictly across at least 14 points. Reject a guide if its exact line still wins Rank 1 when all inscriptions are removed. Each selected guide includes at least four written laws, two free conflicts between existing laws and one binding dissent.
 
-Run `node scripts/benchmark.ts` for five other decision seeds per shuffle. All 960 attempts contribute to each rank. **Before** uses the new planner on the previous rules, decks and targets. **Read** uses that planner on the revised game. **Unread** plans on blank cards and replays those decisions with the printed effects still in force. **Plain** also removes the effects from scoring. **Earlier planner** runs the earlier policy on the revised game, with support for the available moves.
+Tests replay winning guides for every shuffle at all eight ranks (1,536 combinations). For each of the 192 Rank 8 guides, at least one move becomes illegal if you remove the print from the very same position. This checks a change to legal play separately from the effect on score.
 
-| Rank | Before | Read | Unread | Plain | Earlier planner |
+Run `node scripts/benchmark.ts` for five different decision seeds per shuffle, excluded from catalogue generation. Each row includes 960 attempts. **Previous** plays the second edition with its own decks and targets. **Read** uses the new rules and print. **Unread** plans on a blank public position and resolves moves with effects active. If the chosen move is unavailable, it uses the first legal move. This happened 0 times. **Plain** removes the effects entirely. **Earlier policy** plays the third edition with the simpler heuristic.
+
+| Rank | Previous | Read | Unread | Plain | Earlier policy |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 96.0% | 96.5% | 48.1% | 2.5% | 91.5% |
-| 2 | 91.4% | 93.3% | 38.6% | 1.1% | 70.7% |
-| 3 | 85.8% | 87.6% | 31.6% | 0.7% | 54.2% |
-| 4 | 79.6% | 81.3% | 19.1% | 0.0% | 30.8% |
-| 5 | 74.2% | 73.1% | 12.8% | 0.0% | 21.0% |
-| 6 | 65.9% | 48.4% | 5.6% | 0.0% | 10.2% |
-| 7 | 58.2% | 26.5% | 2.1% | 0.0% | 4.2% |
-| 8 | 49.3% | 13.3% | 0.5% | 0.0% | 1.4% |
+| 1 | 96.5% | 99.4% | 44.0% | 16.6% | 90.6% |
+| 2 | 93.3% | 97.5% | 28.1% | 6.7% | 78.9% |
+| 3 | 87.6% | 94.3% | 16.3% | 3.1% | 64.1% |
+| 4 | 81.3% | 87.7% | 5.8% | 0.7% | 44.5% |
+| 5 | 73.1% | 78.9% | 3.0% | 0.6% | 33.1% |
+| 6 | 48.4% | 53.8% | 1.1% | 0.2% | 17.5% |
+| 7 | 26.5% | 27.9% | 0.1% | 0.0% | 7.6% |
+| 8 | 13.3% | 6.8% | 0.0% | 0.0% | 2.2% |
 
-A second check removes random variation in the planner’s scores. It won 85 of 192 previous Rank 8 deals and 26 of 192 revised deals.
+With decision noise removed, the planner won 26 of 192 previous Rank 8 deals and 38 of 192 current deals. This check shows how sensitive the result is to the way the planner chooses between moves.
 
 ## What happened in play
 
-The old guides had 288 open disputes and 84 binding dissents across 192 deals. The new guides have **875 open disputes** in 2,798 verdicts and **417 binding dissents**. Of those seals, 317 forced a result where the laws disagreed and 150 overrode the side favored by the highest law. The guides used 970 pleas and 457 repeals, including 74 with Amnesty.
+Across 192 Rank 8 guides, players wrote **1,468 of 3,026 verdicts (48.5%)**, up from 536 of 2,798 (19.2%). Only one winner was legal immediately before 703 rulings (23.2%), down from 1,168 (41.7%). These counts include the effects of any prior intervention.
 
-Across the 960 separate Rank 8 attempts, there were 3,835 open disputes and 1,428 binding dissents in 12,704 verdicts. Of the binding dissents, 1,078 settled a conflict and 540 reversed the highest law. A seal can expire on an uncontested hearing. These counts separate a free choice from a hearing where dissent removes that choice.
+There were 573 open conflicts between existing laws, down from 875. Players wrote against an existing law 599 times. Of these, 175 were already open conflicts. The other 424 gave the player a way to overrule one-sided precedent. This makes 997 distinct verdicts with an open conflict or an actual counterruling. Binding dissents fell from 417 to 412, of which 263 settled competing claims and 143 reversed the highest law.
 
-The guide selector sees the final scores. The additional trials include wins and losses, use different decision seeds and share the same catalogue and planner family. These are repeated trials on selected decks. They cannot establish human difficulty, predict another bot’s win rate or prove that every winning route needs an ability. Run rewards can lower difficulty.
+The guides called 230 Appeals, reopened 376 files by Mandate, delayed 249 parties and traded 92 winners. They used 589 pleas and 319 repeals including 58 with Amnesty. In the separate 960 trials the planner wrote 7,091 of 13,432 verdicts. One side was forced 2,623 times. There were 2,214 open conflicts between existing laws and 1,481 binding seals.
+
+The selector sees completed games. The benchmark includes wins and losses on the same selected catalogue, using other decision seeds within the same family of planners. Human players, independent bots and players with run rewards may perform differently. The test of a particular route leaves open the possibility of other winning lines.
 
 ## Extending the cards
 
-Add a named entry with rules text and a typed effect to the book in `src/cards.ts`. The registry supplies the power names and descriptions. Use a valuation function, a plea or retention permission, or an existing chamber action. A valuation function can inspect the winner, the code, grounds, loans and files. Combining these effects needs no change to the move engine. A genuinely new type of move still needs legality, resolution and controls. Include new cards in a new print run and version its catalogue before shipping it. Keep old seeds and print runs readable for saves.
+Add a named entry with rules text and a typed effect to the book in `src/cards.ts`. The registry supplies the power names and descriptions. Use a valuation function, a plea or retention permission, a loan term, a file substitution or an existing chamber action. A valuation function can inspect the winner, the code, grounds, loans and files. Combining these effects needs no change to the move engine. A genuinely new type of move still needs legality, resolution and controls. Include new cards in a new print run and version its catalogue before shipping it. Keep old seeds and print runs readable for saves.
 
 ## Appendix · Original practice rules
 

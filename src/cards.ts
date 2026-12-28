@@ -9,9 +9,12 @@ export type Clause = {
   value?: (context: Bench) => number
   anyPlea?: boolean
   retainFirst?: boolean
-  action?: 'exchange' | 'priority'
+  action?: 'exchange' | 'priority' | 'reopen' | 'delay' | 'trade'
+  fromFile?: boolean
+  loan?: number
 }
-export const book = {
+// Historical text and behavior must survive an installed update.
+const archive = {
   Exchange: { text: 'Once, swap one party with its counterpart in the next case.', action: 'exchange' },
   Priority: { text: 'Once, swap adjacent laws to change precedence.', action: 'priority' },
   Equity: { text: 'Plead against any law.', anyPlea: true },
@@ -52,11 +55,25 @@ export const book = {
   },
 } satisfies Record<string, Clause>
 
+export const book = {
+  ...archive,
+  Advocate: { text: 'When lent, return after this verdict.', loan: 1 },
+  Mandate: { text: 'Once, return a matching file to the docket. Keep its law.', action: 'reopen' },
+  Writ: { text: 'Once, move either party to fourth on the docket.', action: 'delay' },
+  Appeal: { text: 'Once, swap this filed loser with either party.', fromFile: true },
+  Redress: { text: 'Once, trade this winner for the oldest loser in a file.', action: 'trade' },
+} satisfies Record<string, Clause>
 export type Power = keyof typeof book
 export const powers = Object.keys(book) as Power[]
 export const effects = Object.fromEntries(powers.map((p) => [p, book[p].text])) as Record<Power, string>
+const earlier: Partial<Record<Power, Clause>> = archive
+export function inscription(card: Card, p: Power) {
+  return card.legacy ? (earlier[p] ?? book[p]).text : effects[p]
+}
 export function clauses(card: Card): Clause[] {
-  return [card.power, ...(card.extra ?? [])].flatMap((p) => (p ? [book[p]] : []))
+  return [card.power, ...(card.extra ?? [])].flatMap((p) =>
+    p ? [card.legacy ? (earlier[p] ?? book[p]) : book[p]] : []
+  )
 }
 // Classic practice uses the original six effects and reward choices.
 export const presets: Record<string, Power[]> = {
@@ -78,6 +95,7 @@ export const trade: Inscription[] = [
 ]
 export type Face = [Color, Emblem, number, Power]
 export type Card = {
+  legacy?: boolean
   id: number
   color: Color
   emblem: Emblem
@@ -85,7 +103,7 @@ export type Card = {
   power: Power | null
   extra?: Power[]
 }
-export type Table = { live?: boolean; revised?: boolean; deck: Card[]; target: number }
+export type Table = { edition?: 1 | 2 | 3; live?: boolean; revised?: boolean; deck: Card[]; target: number }
 export function take<T>(items: T[], item: T) {
   const index = items.indexOf(item)
   if (index < 0) throw new Error('Item is missing from its source')
