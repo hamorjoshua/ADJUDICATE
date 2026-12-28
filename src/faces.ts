@@ -1,7 +1,7 @@
 import type { Card, Power, Table } from './cards.ts'
 import { pledgeText } from './pledges.ts'
 import { cast, castFor, person, print, talentText, trait } from './print.ts'
-import { icon, traitIcon } from './icons.ts'
+import { badgeIcon, icon, traitIcon } from './icons.ts'
 import { tag, hint } from './pieces.ts'
 
 type Member = (typeof cast)[number]
@@ -58,7 +58,7 @@ function traits(c: Card) {
 function insignia(marks: TalentMark[]) {
   const symbols = marks.map((mark, i) => {
     const label = (i ? 'Ribbon · ' : '') + talentLabels[mark]
-    return `<span class="${mark}" role="img" aria-label="${label}" title="${label}">${icon(mark)}</span>`
+    return `<span class="${mark}" role="img" aria-label="${label}" title="${label}">${badgeIcon(mark)}</span>`
   })
   return '<span class="insignia">' + symbols.join('') + '</span>'
 }
@@ -79,6 +79,7 @@ export function face(c: Card, style = 'tile', marks: TalentMark[] = [], track = 
     c.value +
     '</b>' +
     (marks.length ? insignia(marks) : '') +
+    (c.extra?.length ? `<span class="badge" role="img" aria-label="Run reward">${icon('Reward')}</span>` : '') +
     '</span>' +
     '<span class="caption"><b>' +
     m.name +
@@ -89,9 +90,7 @@ export function face(c: Card, style = 'tile', marks: TalentMark[] = [], track = 
     print[c.power!].name +
     '</span>' +
     (promise ? '<span class="pledge">+2 · ' + promise.label + '</span>' : '') +
-    '</span>' +
-    (c.extra?.length ? '<span class="badge" aria-label="Run reward">+</span>' : '') +
-    '</span>'
+    '</span></span>'
   )
 }
 export const detail = (c: Card) =>
@@ -114,6 +113,8 @@ export function directory(set?: Table['set']) {
         return (
           '<details><summary>' +
           detail(c) +
+          icon('Expand') +
+          icon('Collapse') +
           '</summary><div class="bio">' +
           tag(m.key + ' · ' + role) +
           wording(c) +

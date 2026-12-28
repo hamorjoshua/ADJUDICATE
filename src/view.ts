@@ -1,3 +1,4 @@
+import { icon } from './icons.ts'
 import { loanTerm, reply, ruling, play, score, value, type State, type Move } from './game.ts'
 import type { Table } from './cards.ts'
 import {
@@ -92,7 +93,7 @@ export function rules(t: Table) {
           t.edition === 3
             ? 'Choose a printed ground to cite an existing law or write a new one. You can write for either party even if other laws apply. Only a binding seal or a plea stops new law. Each button shows the resulting total or opens the choice of rank.'
             : 'Each ruling also gives the losing party a precedent. Rule on color and the other color enters last. Rule on an emblem and the other emblem enters last. Laws already in the code keep their rank.',
-          'When the losing side has a claim, its highest opposing law earns a dissent seal after an open ruling. The oldest seal that distinguishes the parties binds the court, then clears. The ◆ numbers give seal order. Other seals wait. Pleading against or repealing a sealed law also clears its seal.',
+          'When the losing side has a claim, its highest opposing law earns a dissent seal after an open ruling. The oldest seal that distinguishes the parties binds the court, then clears. The numbers beside red diamonds give seal order. Other seals wait. Pleading against or repealing a sealed law also clears its seal.',
         ]
       : [
           'When laws favor both sides, you may cite either side. The highest opposing law gets the dissent seal if vacant. A sealed law must win the next hearing it distinguishes, unless challenged. The seal then clears. Laws favoring just one side apply in order.',
@@ -137,7 +138,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
         const standing = m[0] === 'rule' ? reply(t, s, i, m[2]) : null
         const note = standing ? hint(standing + ' enters last') : ''
         if (options.length > 1) {
-          return choose('rank-' + i + '-' + law, 'Write ' + law + ' ›', 'primary draft') + note
+          return choose('rank-' + i + '-' + law, 'Write ' + law + ' ' + icon('Next'), 'primary draft') + note
         }
         const name = law ? (m[3] === -1 ? 'Cite ' : 'Write ') + law : 'Keep'
         return commit(moves, m, name + ' · ' + price(m), 'primary' + (m[3] === -1 ? '' : ' draft')) + note
@@ -182,7 +183,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
               (i + 1) +
               ' ' +
               law +
-              (seal < 0 ? '' : '<b aria-label="Dissent ' + (seal + 1) + '">◆' + (seal + 1) + '</b>') +
+              (seal < 0 ? '' : '<b aria-label="Dissent ' + (seal + 1) + '">' + icon('Dissent') + (seal + 1) + '</b>') +
               '</span>'
             )
           })
