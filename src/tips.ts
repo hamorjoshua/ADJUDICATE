@@ -1,0 +1,206 @@
+import type { Table } from './cards.ts'
+import { nameOf } from './faces.ts'
+import { ruling, score, type State, type Move } from './game.ts'
+import { trait } from './print.ts'
+import type { Tip } from './tour.ts'
+import { projection } from './voices.ts'
+
+const voices = (n: number) => n + (n === 1 ? ' voice' : ' voices')
+
+// Use the same ruling and move indices as the visible buttons. The tour
+// doesn't know the solution or inspect any beast beyond the visible path.
+export function boardTips(t: Table, s: State, moves: Move[], selection: string) {
+  const steps: Tip[] = []
+  const add = (id: string, target: string, title: string, text: string, auto = true) =>
+    steps.push({ id, target, title, text, auto })
+  const name = (id: number) => nameOf(t.deck[id]!)
+  if (!moves.length) {
+    add(
+      'end',
+      '.result h2',
+      'The council has spoken',
+      `You finished with ${score(t, s)} of ${t.target} voices. Open Log to trace the rulings that brought you here.`,
+      false
+    )
+    return steps
+  }
+  if (selection.startsWith('rank-')) {
+    const placements = moves.filter((m) => m[0] === 'rule' && selection === `rank-${m[1]}-${m[2]}`)
+    const first = projection(t, s, placements[0]!)
+    const last = projection(t, s, placements.at(-1)!)
+    const contrast =
+      first.points === last.points
+        ? `Both give you ${voices(first.points)} now. The order can still decide a later seat.`
+        : `First gives you ${voices(first.points)} and Last gives you ${last.points}. Check whose bonus changes.`
+    add(
+      'rank',
+      '.inserts button',
+      'Choose where the right sits',
+      `Above ${trait(s.code[0]!)} puts this right first. Last puts it behind the others. ${contrast}`
+    )
+    return steps
+  }
+  if (selection.startsWith('right-')) {
+    add(
+      'links',
+      '.dock .row',
+      'Follow this right',
+      'Look for matching badges in council and highlighted traits on the path. If both claimants share a trait, it can’t decide between them.',
+      false
+    )
+    return steps
+  }
+  if (selection === 'interventions') {
+    add(
+      'actors',
+      '.actors .actor',
+      'See who can act',
+      'Tap a beast to compare its moves. Renouncing a right costs that beast forever. Lending takes its voices away until it returns.'
+    )
+    return steps
+  }
+  if (selection.startsWith('c')) {
+    const who = Number(selection.slice(1))
+    const actions = moves.filter((m) => m[0] !== 'rule' && m[1] === who)
+    const loan = actions.find((m) => m[0] === 'plead')
+    if (loan) {
+      add(
+        'lend',
+        `.dock [data-action="move"][data-key="${moves.indexOf(loan)}"]`,
+        'Lend a voice',
+        'Lending waives one claim and clears its debt. You can’t intervene again or grant a new right this call. Check when the lender returns.'
+      )
+    } else if (actions.length) {
+      add(
+        'act',
+        '.dock .intervene button',
+        'A move before the ruling',
+        'Each choice shows the new council total. You can use one intervention or renounce a right before ruling. You may still lend after that.',
+        false
+      )
+    } else {
+      add(
+        'talent',
+        '.dock .talent',
+        'Read a talent',
+        'The symbol beside the talent tells you when it works. Tap Rules for the key to every symbol.',
+        false
+      )
+    }
+    return steps
+  }
+  const opening = !s.heard
+  const { preferred, contested, options } = ruling(t, s)
+  const rules = moves.filter((m) => m[0] === 'rule')
+  // Point below the last opening choice so all its alternatives stay visible.
+  const first = opening ? rules.filter((m) => m[1] === 0).at(-1)! : rules[0]!
+  const [, side, law, rank] = first
+  const winner = s.docket[side]!
+  const other = s.docket[1 - side]!
+  const c = t.deck[winner]!
+  add(
+    'goal',
+    '.tally',
+    'Gather a council',
+    `Seat one beast from each pair at the oak. Gather ${t.target} voices before the path runs out. Only council members count.`,
+    opening
+  )
+  if (preferred) {
+    add(
+      'bound',
+      '.leaf.binding',
+      'A seat is owed',
+      `${trait(preferred.law)} is the oldest debt that applies. It requires you to seat ${name(winner)} unless you change the claim before ruling.`
+    )
+  } else if (s.skipped) {
+    add(
+      'waived',
+      '.roots h2',
+      'One claim set aside',
+      `${trait(s.skipped)} is waived for this call. ${options.length ? 'The remaining rights decide who can take the seat.' : 'Neither side has a claim. You can seat either beast without a badge.'}`
+    )
+  } else if (contested) {
+    add(
+      'conflict',
+      '.roots h2',
+      'The rights disagree',
+      'Each beast has a claim. Choose either side, but the first opposing right will be owed a seat. A red number shows its place in line.'
+    )
+  }
+  if (s.code.length) {
+    const top = s.code[0]!
+    add(
+      'rights',
+      '.branch .leaf',
+      'A ruling shapes later calls',
+      `${trait(top)} ranks first. A right can claim a seat when just one beast has its trait. Tap a right to find its badge holders and the beasts waiting under it.`
+    )
+    if (s.dissent && !preferred)
+      add(
+        'debt',
+        '.leaf [aria-label="Debt 1"]',
+        'A debt can wait',
+        `You owe ${trait(s.dissent)} a seat. A debt only binds a call when its trait belongs to just one claimant. The oldest applicable debt goes first.`
+      )
+  }
+  if (s.docket.length > 2 && s.heard > 0) {
+    add(
+      'path',
+      '.sequence',
+      'Look down the path',
+      'These beasts will come to the oak next. Look at their homes and duties before you grant a right that might decide a later seat.'
+    )
+  }
+  if (moves.some((m) => m[0] !== 'rule')) {
+    add(
+      'intervene',
+      'button.interventions',
+      'Before you rule',
+      'Open Interventions to see who can change this call. You can use a talent, lend a beast or renounce a right when those moves are available.',
+      s.heard >= 2
+    )
+  }
+  add(
+    'traits',
+    `.parties .portrait-btn[data-key="c${winner}"]`,
+    'Read a claimant',
+    `${name(winner)} brings ${c.value} base voices. Their home is ${trait(c.color)} and their duty is ${trait(c.emblem)}. A shared trait can’t decide a seat.`,
+    opening
+  )
+  if (!law) {
+    add(
+      'free',
+      '.party .primary',
+      'Choose freely',
+      'Neither beast has a distinct claim. Seat either one without a badge. The other leaves the oak.',
+      opening
+    )
+  } else if (rank < 0) {
+    add(
+      'cite',
+      `[data-action="move"][data-key="${moves.indexOf(first)}"]`,
+      'Cite an existing right',
+      `Cite ${trait(law)} to seat ${name(winner)} under an existing right. The number on the button is your new council total, including bonuses.`,
+      !preferred && !contested && s.heard >= 2
+    )
+  } else if (!s.code.length) {
+    const points = projection(t, s, first).points
+    const bonus = opening && points > c.value ? ` (${c.value} base + ${points - c.value} bonus)` : ''
+    add(
+      'grant',
+      `[data-action="move"][data-key="${moves.indexOf(first)}"]`,
+      'Grant a right',
+      `Grant ${trait(law)} would seat ${name(winner)} and bring you to ${voices(points)}${bonus}. ${name(other)} would wait under that right.`,
+      opening
+    )
+  } else {
+    add(
+      'grant-rank',
+      `[data-key="rank-${side}-${law}"]`,
+      'Write a new right',
+      'Tap Grant to choose a place for this right. The totals show what your council could earn in each position.',
+      false
+    )
+  }
+  return steps
+}
