@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { initial, legal, play, ruling, score, outcome } from './game.ts'
-import { tableFor, blank, guideFor, replay } from './session.ts'
+import { canUndo, tableFor, blank, guideFor, replay } from './session.ts'
 
 test('the same winner creates different obligations over the following hearings', () => {
   const t = tableFor(blank())
@@ -81,4 +81,57 @@ test('without pleas or repeals only the first blank docket is winnable', () => {
     best.map((s, i) => s >= tableFor(blank(i)).target),
     [true, false, false, false, false, false, false, false]
   )
+})
+
+test('opposing laws permit either verdict and dissent binds the next relevant hearing', () => {
+  const t = { ...tableFor(blank()), live: true }
+  const s = initial(t)
+  s.code = ['Red', 'Key']
+  s.files = { Red: [], Key: [] }
+  assert.deepEqual(legal(t, s), [
+    ['rule', 0, 'Red', -1],
+    ['rule', 1, 'Key', -1],
+  ])
+  const n = play(t, s, ['rule', 0, 'Red', -1])
+  assert.equal(n.dissent, 'Key')
+  assert.equal(canUndo(t, [s, n]), false)
+  assert.deepEqual(
+    legal(t, n).filter((m) => m[0] === 'rule'),
+    [['rule', 1, 'Key', -1]]
+  )
+  const verdict = play(t, n, ['rule', 1, 'Key', -1])
+  assert.equal(verdict.dissent, null)
+  assert.deepEqual(verdict.files.Key, [2])
+})
+test('a plea lends a winner for two verdicts while repeal burns the winner and releases the file', () => {
+  const t = { ...tableFor(blank()), live: true }
+  const s = replay(t, [['rule', 0, 'Moon', 0]]).at(-1)!
+  const n = play(t, s, ['plead', 0, 'Moon'])
+  assert.ok(canUndo(t, [s, n]))
+  assert.deepEqual(n.stayed, [{ id: 0, due: 3 }])
+  assert.deepEqual(n.files.Moon, [1])
+  const one = play(t, n, ['rule', 1, null, -1])
+  assert.ok(!one.chambers.includes(0))
+  const two = play(t, one, ['rule', 1, 'Moon', -1])
+  assert.ok(two.chambers.includes(0))
+  assert.deepEqual(two.stayed, [])
+  const repealed = play(t, s, ['repeal', 0, 'Moon'])
+  assert.equal(repealed.docket.at(-1), 1)
+  assert.deepEqual(repealed.dust, [0])
+  assert.equal(repealed.files.Moon, undefined)
+})
+
+test('the same winner remembers its chosen grounds, including a later repeal', () => {
+  const t = { ...tableFor(blank()), live: true }
+  t.deck[0]!.power = 'Writ'
+  const moon = replay(t, [['rule', 0, 'Moon', 0]]).at(-1)!
+  const red = replay(t, [['rule', 0, 'Red', 0]]).at(-1)!
+  assert.equal(score(t, moon), 14)
+  assert.equal(score(t, red), 8)
+  assert.equal(moon.grounds[0], 'Moon')
+  moon.chambers.push(2)
+  moon.docket.shift()
+  const repealed = play(t, moon, ['repeal', 2, 'Moon'])
+  assert.equal(repealed.grounds[0], 'Moon')
+  assert.equal(score(t, repealed), 8)
 })

@@ -1,22 +1,62 @@
 export type Color = 'Red' | 'Blue' | 'Green' | 'Violet' | 'Gold'
 export type Emblem = 'Moon' | 'Leaf' | 'Crown' | 'Star' | 'Key'
 export type Trait = Color | Emblem
-export const effects = {
-  Exchange: 'Once per card, swap one party with the same side of the next case.',
-  Priority: 'Once per card, swap two neighboring laws.',
-  Equity: 'Pay for a plea against any law.',
-  Registry: 'While retained, gain 1 per loser filed under this card’s color.',
-  Amnesty: 'When spent on repeal, you may keep the oldest released loser.',
-  Headnote: 'While retained, gain 3 when this emblem is the highest law.',
-} as const
-export type Power = keyof typeof effects
-export const powers = Object.keys(effects) as Power[]
+
+import type { State } from './game.ts'
+type Bench = { card: Card; table: Table; state: State }
+export type Clause = {
+  text: string
+  value?: (context: Bench) => number
+  anyPlea?: boolean
+  retainFirst?: boolean
+  action?: 'exchange' | 'priority'
+}
+export const book = {
+  Exchange: { text: 'Once, swap one party with its counterpart in the next case.', action: 'exchange' },
+  Priority: { text: 'Once, swap adjacent laws to change precedence.', action: 'priority' },
+  Equity: { text: 'Plead against any law.', anyPlea: true },
+  Registry: {
+    text: '+1 per loser filed under this color.',
+    value: (c) => c.state.files[c.card.color]?.length ?? 0,
+  },
+  Amnesty: { text: 'On repeal you may retain the oldest released party.', retainFirst: true },
+  Headnote: {
+    text: '+3 while this emblem heads the code.',
+    value: (c) => (c.state.code[0] === c.card.emblem ? 3 : 0),
+  },
+  Bloc: {
+    text: '+4 with another winner here under the same law.',
+    value: ({ card, state }) => {
+      const basis = state.grounds[card.id]
+      return basis && state.chambers.some((id) => id !== card.id && state.grounds[id] === basis) ? 4 : 0
+    },
+  },
+  Advocate: { text: '+5 while a plea is outstanding.', value: (c) => (c.state.stayed.length ? 5 : 0) },
+  Mandate: {
+    text: '+6 if its color decided its case and remains law.',
+    value: ({ card, state }) =>
+      state.grounds[card.id] === card.color && state.code.includes(card.color) ? 6 : 0,
+  },
+  Writ: {
+    text: '+6 if its emblem decided its case and remains law.',
+    value: ({ card, state }) =>
+      state.grounds[card.id] === card.emblem && state.code.includes(card.emblem) ? 6 : 0,
+  },
+} satisfies Record<string, Clause>
+
+export type Power = keyof typeof book
+export const powers = Object.keys(book) as Power[]
+export const effects = Object.fromEntries(powers.map((p) => [p, book[p].text])) as Record<Power, string>
+export function clauses(card: Card): Clause[] {
+  return [card.power, ...(card.extra ?? [])].flatMap((p) => (p ? [book[p]] : []))
+}
+// Classic practice uses the original six effects and reward choices.
 export const presets: Record<string, Power[]> = {
   Precedent: ['Priority', 'Registry', 'Headnote'],
   Appeals: ['Exchange', 'Equity', 'Amnesty'],
 }
 export type Inscription = [card: number, power: Power]
-// A run starts blank. Its first reward goes onto a single card in deal 02.
+// A classic run starts blank. Its first reward goes onto a single card in deal 02.
 // In deal 03 the player can retain it, move it, or trade it for a different pair.
 export const rewards: Inscription[] = [
   [0, 'Registry'],
@@ -29,8 +69,15 @@ export const trade: Inscription[] = [
   [2, 'Headnote'],
 ]
 export type Face = [Color, Emblem, number, Power]
-export type Card = { id: number; color: Color; emblem: Emblem; value: number; power: Power | null }
-export type Table = { deck: Card[]; target: number }
+export type Card = {
+  id: number
+  color: Color
+  emblem: Emblem
+  value: number
+  power: Power | null
+  extra?: Power[]
+}
+export type Table = { live?: boolean; deck: Card[]; target: number }
 export function take<T>(items: T[], item: T) {
   const index = items.indexOf(item)
   if (index < 0) throw new Error('Item is missing from its source')
