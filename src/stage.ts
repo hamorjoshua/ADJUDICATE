@@ -98,7 +98,9 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
             : supports(law)
               ? ' claimant'
               : ''
-      const debt = owing < 0 ? '' : `<sup aria-label="Debt ${owing + 1}">${owing + 1}</sup>`
+      const debt = owing < 0
+        ? ''
+        : `<sup role="img" aria-label="Debt ${owing + 1}">${owing === 0 ? icon('FirstDebt') : owing + 1}</sup>`
       return choose(
         right === law ? '' : 'right-' + law,
         `<b>${i + 1}</b> ${traitIcon(law)}${trait(law)}${debt}`,
@@ -190,7 +192,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
           const delta = scores.length === 1 ? change(result.delta) : ''
           const caption = `<b>${text}</b><small>${label}${delta}</small>`
           return group.length > 1
-            ? choose(key, caption + '<i aria-hidden="true">›</i>', 'primary')
+            ? choose(key, caption + icon('Next'), 'primary')
             : commit(moves, first, caption)
         })
         .join('')
@@ -360,7 +362,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
   const notice = actors
     ? choose(
         open ? '' : 'interventions',
-        `<span>${icon('Ready')} Interventions</span><span>${warning || label}</span><b aria-hidden="true">${open ? '⌄' : '›'}</b>`,
+        `<span>${icon('Ready')} Interventions</span><span>${warning || label}</span>${icon(open ? 'CloseMenu' : 'Next')}`,
         'interventions' + (warning ? ' urgent' : '')
       )
     : warning

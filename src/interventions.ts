@@ -1,3 +1,4 @@
+import { icon } from './icons.ts'
 import type { Table } from './cards.ts'
 import { detail, image, nameOf } from './faces.ts'
 import { type Move, type State } from './game.ts'
@@ -35,7 +36,7 @@ export function interventionMenu(
   explain: (m: Move) => string
 ) {
   const close = choose('', 'Close', 'link-btn')
-  const home = choose('interventions', '‹ All actions', 'link-btn')
+  const home = choose('interventions', icon('Back') + ' All actions', 'link-btn')
   const options = moves.flatMap((m, key) => (m[0] === 'rule' ? [] : [{ m, key, group: groupOf[m[0]] }]))
   if (selection === 'interventions') {
     const list = groups.map(([group, title, description]) => {
@@ -51,7 +52,8 @@ export function interventionMenu(
           '</span><strong>' +
           count +
           (count === 1 ? ' beast' : ' beasts') +
-          ' ›</strong>',
+          icon('Next') +
+          '</strong>',
         'purpose'
       )
     })
@@ -102,7 +104,7 @@ export function interventionMenu(
         ? 'No further interventions or new rights this call.'
         : 'Uses this call’s intervention.'
   return (
-    row(choose('group-' + group, '‹ Back', 'link-btn'), close) +
+    row(choose('group-' + group, icon('Back') + ' Back', 'link-btn'), close) +
     '<div class="review">' +
     detail(card) +
     '<strong>' +
