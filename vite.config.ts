@@ -4,11 +4,11 @@ import { frame } from './src/frame/plugin.ts'
 export default defineConfig({
   plugins: [
     frame({
-      name: 'Adjudicate',
-      shortName: 'Adjudicate',
-      description: 'Every ruling you make binds the ones after it.',
-      bar: '#4b5058',
-      paper: '#faf9f5',
+      name: 'The Speaking Oak',
+      shortName: 'Speaking Oak',
+      description: 'Seat a council of beasts. Each right you grant can bind your next choice.',
+      bar: '#1e4b35',
+      paper: '#faf4e5',
     }),
   ],
 })

@@ -1,4 +1,20 @@
-# Adjudicate design notes
+# The Speaking Oak
+
+## The Year the Ford Went Under
+
+Every deal brings 24 of the 48 beasts to the oak. The bough orders rights from highest to lowest. The number in a red loop is a debt’s place in the queue. The number on a face is its printed value. Under a seated beast, its badge and current contribution can change separately.
+
+The eight rosters each supply 24 orders. We retained 135 of the first 192 candidates and continued in seed order to fill the remaining slots. The last selected seed was 327. The first target is at least 47 and the span to rank 8 is at least 14. A qualifying top guide must grant at least four rights, present two open conflicts and resolve a debt. These describe the stored lines. Different choices can produce different counts.
+
+Each character belongs to exactly four lists. Every list includes every talent. A new ranked deal shuffles which order you see next. It never rerolls a character’s attributes. The same position can belong to different people in consecutive deals. Only a run ribbon follows that position between deals.
+
+The set identifier `oak-1` is independent of rules edition 3. A saved game without a set identifier loads through its original catalogue. The printed orders carry complete top-rank guides. Replay stops at the chosen target, including when a ribbon brings a win forward.
+
+`src/print.test.ts` checks every order at all eight ranks, each top guide against the controls, and all nine reward choices for each final order with a fixed pair of preceding orders. Every top guide includes a choice that depends on a talent. Removing the talents prevents that line from reaching even the first target. This says nothing about whether a different blank-card line could win.
+
+The public-information benchmark now reads these 192 orders by default. Its historical comparison is available with `--archive`. Earlier measurements below describe the original catalogues and use the engine’s original vocabulary.
+
+## Earlier rules and experiments
 
 ## The hearing
 

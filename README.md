@@ -1,18 +1,22 @@
-# Adjudicate
+# The Speaking Oak
 
-You write every law in the code. Cite a precedent or give either party a new ground for winning. The highest law you rule against gets a dissent seal. The oldest applicable seal binds a later hearing.
+*The Year the Ford Went Under* · [Play](https://hamorjoshua.github.io/ADJUDICATE/)
 
-The ranked code sits above the parties. The next two cases sit below them. Tap any card to read its text. Lend a winner to plead, discard it to repeal, or call an Appeal out of a file to change who is on trial. Reach the target with the cards still in Chambers.
+The ford is gone. Both banks have come to the last dry tree. Each time you seat a beast, the reason you give can bind the next choice.
+
+**Call a pair.** Grant a right to a home or duty that only one claimant has, or cite an existing right. The other beast waits under it. Overrule a right and you owe it a seat. The oldest applicable debt binds a later choice.
+
+**Use the council.** Tap a portrait for its talent. Lend a beast to waive one claim or give it up for good to renounce a right and return its waiting circle to the path. Only the voices of seated beasts count toward the target.
 
 ## Play
 
-A new game draws from **192 verified shuffles**. Every card carries text. Choose a starting rank under **Deals**. The eight ranks raise the target on each shuffle. Retrying draws a different shuffle. During play, **Guide** demonstrates a separate example. Once a deal ends the guide can show its own solution. Undo stops at new information and the end of a live deal.
+Open **Deals** to set a rank or meet all 48 characters. Each has a fixed portrait, name, pair of traits, value and talent. Each deal uses 24 of them. The game draws from 192 tested orders without replacement. Each has eight increasing targets. **Guide** uses a separate example until a deal ends. Undo stops at new information and the end of a live deal.
 
-**New run** draws three different shuffles. Pick one of three extra abilities after each of the first two wins. The ability follows its serial number in subsequent deals alongside the usual print. Rank rises by two per stage, capped at 8. A loss ends the run.
+**New run** draws three orders. Each win offers three ribbons. Choose one to add a talent to the same position for the rest of the run, alongside the character’s own print. The rank rises by two per stage, up to 8.
 
-**Practice** retains the original eight fixed puzzles, optional inscriptions and full undo. Existing saves marked **First edition** or **Second edition** keep their cards, rules, rewards and targets. A new ranked deal or run uses the third edition. A single deal, a run, a practice puzzle and a legacy run each have their own local save.
+**Practice** retains the original eight puzzles, optional inscriptions and full undo. Ranked games already in progress keep their previous cards, rewards, rules and guides. Choose a new deal or run to play the new cast.
 
-See [design and balance tests](DESIGN.md) for the rules, measurements and limitations.
+See the [design notes](DESIGN.md) for the release criteria and earlier experiments.
 
 ## Running it
 
@@ -23,7 +27,8 @@ Node 22.18 or newer.
 | `npm ci` | Installs what the build needs |
 | `npm run dev` | Serves the game while it is being worked on, without the offline parts |
 | `npm test` | Replays the guides at all eight ranks and runs the rule, save and frame tests |
-| `node scripts/benchmark.ts` | Compares editions, planners and the effect of reading card text |
+| `node scripts/benchmark.ts` | Measures the fixed cast with printed, ignored and blank abilities |
+| `node scripts/benchmark.ts 5 192 --archive` | Repeats the previous generated-deck benchmark |
 | `npm run frame -- check` | Verifies the shared frame is unchanged |
 | `npm run build` | Checks the types and builds into `dist/` |
 | `npm run preview` | Serves that build, offline parts included |
@@ -32,10 +37,10 @@ Anything merged into `main` is tested, built and published at <https://hamorjosh
 
 ## Maintenance
 
-- `src/cards.ts` defines the abilities. `src/stock.ts` fixes the print run and shuffling algorithm. `src/deals.ts` supplies the original templates and studies.
-- `src/planner.ts` makes decisions on visible information. `scripts/rank.ts` generates `src/catalogue.ts` offline. The first edition uses `src/previous.ts` and `src/original.ts`. The second catalogue lives in `src/second.ts`. Both use the archived card text. Keep previous print runs and catalogue indices stable when extending the card pool so old saves replay correctly.
-- `src/session.ts` deals cards, offers rewards and validates saves. `src/game.ts` lists and applies legal moves.
-- `src/main.ts` handles play, guides, saves and menus. The table and card movement live in `src/view.ts`, `src/pieces.ts`, `src/style.css` and `src/motion.ts`.
+- `src/cast.json` holds the named cards, traits, talents and eight lists. `src/orders.json` stores the orders, targets and top guides. Each order is a list of print keys. Preserve the order indices for saved games.
+- `src/print.ts` assigns each print a local position. `src/session.ts` manages the bag, ranks, rewards and restore checks. `src/cards.ts` and `src/game.ts` still define the same rules.
+- `src/main.ts` handles the shell. `src/stage.ts`, `src/faces.ts` and `src/world.css` draw the board using images in `public/art/`. `src/motion.ts` follows a face when it changes places.
+- `src/stock.ts`, `src/view.ts`, past catalogues and guide policies remain for earlier saves, practice and comparisons. Never regenerate an existing set in place.
 - The [shared frame](src/frame/README.md) handles installation, updates, safe areas and offline assets. The game keeps its own saves under `adjudicate:v1:` on the shared origin.
 
 For an offline check, serve the production build, open it online and play one move. Wait for the worker to activate, go offline and reload. Verify the same position, then start a new deal while offline. On iPhone, check the installed app in portrait and landscape, including after reopening an update.
