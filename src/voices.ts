@@ -20,6 +20,7 @@ export function talentMarks(c: Card, s: State, moves: Move[]): TalentMark[] {
   })
 }
 
+export const voices = (n: number) => n + (n === 1 ? ' voice' : ' voices')
 export const signed = (n: number) => n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0'
 
 // Keep the engine's contribution for the total. Ask each scoring clause

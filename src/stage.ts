@@ -1,10 +1,11 @@
 import type { Table, Trait } from './cards.ts'
-import { contribution, projection, signed, talentMarks } from './voices.ts'
+import { contribution, projection, signed, talentMarks, voices } from './voices.ts'
 import { ruling, score, value, loanTerm, outcome, type Move, type State } from './game.ts'
 import { image, face, detail, nameOf, wording } from './faces.ts'
 import { icon, traitIcon } from './icons.ts'
-import { choose, commit, hint, row, tag, zone, type Scene } from './pieces.ts'
-import { trait, person, print } from './print.ts'
+import { btn, choose, commit, hint, row, tag, zone, type Scene } from './pieces.ts'
+import { trait, person } from './print.ts'
+import { interventionMenu } from './interventions.ts'
 
 export const units = 'Voices'
 export const turn = (s: State, ended = false) =>
@@ -18,7 +19,7 @@ export function rules() {
     'Seat one of each pair at the oak. Reach the target in voices before the path runs out. Only beasts in council count. Tap any portrait to read its talent.',
     'Choose a home or duty that belongs to just one claimant. Grant that trait a right and place it on the bough, highest first. The other beast waits under it. Tap a right to see its badge holders, waiting beasts and matching claimants on the path. A red number shows its place in the debt queue. Without a distinct trait, seat either beast without a badge. The other leaves.',
     'An existing right can claim a seat. Cite the highest applicable right, choose either side in a conflict, or grant a fresh right to a claimant. The first opposing right you defeat is owed a seat. The oldest applicable debt binds the next choice and creates no new debt.',
-    'Before a call, use one intervention or renounce a matching right. Renouncing costs the seated beast forever, clears the debt and returns the waiting circle to the path. Open Interventions to find every beast that can act, or tap a seated or waiting beast for choices.',
+    'Before a call, use one intervention or renounce a matching right. Renouncing costs the seated beast forever, clears the debt and returns the waiting circle to the path. Open Interventions to choose an effect and review its cost. Tap Council or Waiting on a phone to find a beast. Compare voices explains the totals under each pair.',
     'You can then lend a seated beast to waive one matching claim. Its right stays, but any debt on it clears. No more interventions or new rights this call. If no claim remains, seat either beast without a badge. The lender usually returns after two calls, including this one.',
   ]
 }
@@ -52,9 +53,8 @@ export function explain(t: Table, s: State, m: Move): string {
 }
 
 const debtsOf = (s: State) => (s.dissent ? [s.dissent, ...s.waiting] : s.waiting)
-const voices = (amount: number) => amount + (amount === 1 ? ' voice' : ' voices')
 
-export function scene(t: Table, s: State, moves: Move[], selection: string): Scene {
+export function scene(t: Table, s: State, moves: Move[], selection: string, panel = 'call'): Scene {
   const card = (id: number) => t.deck[id]!,
     n = (id: number) => nameOf(card(id))
   const tapped = (id: number) => selection === 'c' + id
@@ -120,14 +120,18 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
       return { move, ...result, end, owed, debt: owed.find((law) => !debts.includes(law)) }
     })
   const current = score(t, s)
-  const change = (delta: number) => delta && current ? ' (' + signed(delta) + ')' : ''
+  const change = (delta: number) => (delta && current ? ' (' + signed(delta) + ')' : '')
   const reasons = (lines: string[]) =>
-    lines.length ? '<span class="reasons">' + lines.map((v) => '<span>' + v + '</span>').join('') + '</span>' : ''
-  const shortfall = decisions.length && decisions.every((d) => d.end === 'lost')
-    ? t.target - Math.max(...decisions.map((d) => d.points)) : 0
-  // Put one-use talents before lending and permanent sacrifices in both lists.
+    lines.length
+      ? '<span class="reasons">' + lines.map((v) => '<span>' + v + '</span>').join('') + '</span>'
+      : ''
+  const shortfall =
+    decisions.length && decisions.every((d) => d.end === 'lost')
+      ? t.target - Math.max(...decisions.map((d) => d.points))
+      : 0
+  // Show one-use talents before loans and permanent sacrifices on each portrait.
   const interventions = moves.filter((m) => m[0] !== 'rule')
-  const priority = (m: Move) => m[0] === 'repeal' || m[0] === 'keep' ? 2 : m[0] === 'plead' ? 1 : 0
+  const priority = (m: Move) => (m[0] === 'repeal' || m[0] === 'keep' ? 2 : m[0] === 'plead' ? 1 : 0)
   interventions.sort((a, b) => priority(a) - priority(b))
   const close = choose('', 'Close', 'link-btn')
   let dock = ''
@@ -163,7 +167,11 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
                         ? 'Last'
                         : `${rank + 1} · Above ${trait(s.code[rank]!)}`
                   const note = !same && owed[i] ? hint('Owed · ' + owed[i]) : ''
-                  return commit(moves, m, where + hint(voices(points) + change(delta)) + reasons(lines) + note)
+                  return commit(
+                    moves,
+                    m,
+                    where + hint(voices(points) + change(delta)) + reasons(lines) + note
+                  )
                 })
                 .join('') +
               '</div>'
@@ -172,8 +180,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
           const label = scores.length === 1 ? voices(scores[0]!) : scores.join(' or ') + ' voices'
           const result = group[0]!
           const delta = scores.length === 1 ? change(result.delta) : ''
-          const extra = group.length === 1 && result.lines.length > 1 ? reasons(result.lines) : ''
-          const caption = `<b>${text}</b><small>${label}${delta}</small>${extra}`
+          const caption = `<b>${text}</b><small>${label}${delta}</small>`
           return group.length > 1
             ? choose(key, caption + '<i aria-hidden="true">›</i>', 'primary')
             : commit(moves, first, caption)
@@ -203,7 +210,37 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
       ? '<div class="along">' + sequence + '<div class="path">' + paths + '</div></div>'
       : hint('Last pair on the path')
     : ''
-  const roots = `<section class="roots${judgment?.contested || judgment?.preferred ? ' dispute' : ''}">${evidence}<h2>${lead}</h2>${s.skipped ? tag(trait(s.skipped) + ' waived') : ''}<div class="parties">${claimants}</div>${next}</section>`
+  const compare = active
+    ? choose(selection === 'scores' ? '' : 'scores', icon('Oak') + ' Compare voices', 'compare')
+    : ''
+  if (selection === 'scores') {
+    const choices = decisions.map(({ move: [, side, law, rank], points, delta, lines, debt }) => {
+      const action = !law ? 'Seat freely' : rank < 0 ? 'Cite ' + trait(law) : 'Grant ' + trait(law)
+      const where =
+        rank < 0 || !s.code.length
+          ? ''
+          : rank === s.code.length
+            ? ' · Last'
+            : ' · Above ' + trait(s.code[rank]!)
+      return (
+        '<li><div><b>' +
+        n(s.docket[side]!) +
+        ' · ' +
+        action +
+        where +
+        '</b><strong>' +
+        voices(points) +
+        change(delta) +
+        '</strong></div>' +
+        reasons(lines) +
+        (debt ? hint('Seat owed to ' + trait(debt)) : '') +
+        '</li>'
+      )
+    })
+    dock =
+      row(tag('Council now · ' + voices(current)), close) + '<ul class="totals">' + choices.join('') + '</ul>'
+  }
+  const roots = `<section class="roots${judgment?.contested || judgment?.preferred ? ' dispute' : ''}">${evidence}<h2>${lead}</h2>${s.skipped ? tag(trait(s.skipped) + ' waived') : ''}<div class="parties">${claimants}</div>${compare}${!paths ? next : ''}</section>`
   const board = (cards: string) => '<div class="circle">' + cards + '</div>'
   const seated = s.chambers
     .map((id) => {
@@ -245,8 +282,13 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
     const waitingHere = s.files[right] ?? []
     dock =
       row(tag(traitIcon(right) + trait(right) + ' · Right ' + (s.code.indexOf(right) + 1)), close) +
-      (debts.includes(right) ? hint('Debt ' + (debts.indexOf(right) + 1) +
-        (judgment?.preferred?.law === right ? ' · Binding now' : ' · Pending')) : '') +
+      (debts.includes(right)
+        ? hint(
+            'Debt ' +
+              (debts.indexOf(right) + 1) +
+              (judgment?.preferred?.law === right ? ' · Binding now' : ' · Pending')
+          )
+        : '') +
       hint('In council · ' + (companions.map(n).join(', ') || 'None')) +
       hint('Waiting · ' + (waitingHere.map(n).join(', ') || 'None'))
     // Match traits only on visible pairs. Shared traits cannot decide a call.
@@ -254,9 +296,14 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
       const pair = s.docket.slice(i * 2, i * 2 + 2)
       const matches = pair.filter(bearsRight)
       if (!matches.length) continue
-      const note = matches.length === 2 ? ' · Shared, no claim'
-        : i === 0 && s.skipped === right ? ' · Waived'
-        : i === 0 && supports(right) ? ' · Can cite' : ''
+      const note =
+        matches.length === 2
+          ? ' · Shared, no claim'
+          : i === 0 && s.skipped === right
+            ? ' · Waived'
+            : i === 0 && supports(right)
+              ? ' · Can cite'
+              : ''
       dock += hint(label + ' · ' + matches.map(n).join(' and ') + note)
     }
   }
@@ -290,34 +337,57 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
           )
         })
         .join('') +
-      '</div>'
+      '</div>' +
+      '<p class="story">' +
+      person(card(id)).story +
+      '</p>'
   }
-  const actors = [...new Set(interventions.map((m) => m[1]))]
-  const open = selection === 'interventions'
-  const warning = shortfall ? 'Ruling now falls ' + (decisions.length > 1 ? 'at least ' : '') + shortfall + ' short' : ''
-  const label = actors.length + (actors.length === 1 ? ' beast can act' : ' beasts can act')
-  const notice = actors.length
-    ? choose(open ? '' : 'interventions',
+  const actors = new Set(interventions.map((m) => m[1])).size
+  const open =
+    selection === 'interventions' || selection.startsWith('group-') || selection.startsWith('plan-')
+  const warning = shortfall
+    ? 'Ruling now falls ' + (decisions.length > 1 ? 'at least ' : '') + shortfall + ' short'
+    : ''
+  const label = actors + (actors === 1 ? ' beast can act' : ' beasts can act')
+  const notice = actors
+    ? choose(
+        open ? '' : 'interventions',
         `<span>${icon('Ready')} Interventions</span><span>${warning || label}</span><b aria-hidden="true">${open ? '⌄' : '›'}</b>`,
-        'interventions' + (warning ? ' urgent' : ''))
-    : warning ? '<div class="interventions urgent">' + warning + '</div>' : ''
-  if (open && actors.length) {
-    dock = row(tag(label), close) + '<div class="actors">' + actors.map((actor) => {
-      const choices = interventions.filter((m) => m[1] === actor)
-      const c = card(actor)
-      const symbols = marks(actor)
-      const options = [c.power!, ...(c.extra ?? [])]
-        .filter((_, i) => symbols[i] === 'Ready')
-        .map((p) => print[p].name)
-      if (choices.some((m) => m[0] === 'plead')) options.push('Lend')
-      if (choices.some((m) => m[0] === 'repeal')) options.push('Renounce')
-      return choose('c' + actor, image(person(card(actor))) +
-        '<span><b>' + n(actor) + '</b>' + hint(options.join(' · ')) + '</span>', 'actor')
-    }).join('') + '</div>'
-  }
+        'interventions' + (warning ? ' urgent' : '')
+      )
+    : warning
+      ? '<div class="interventions urgent">' + warning + '</div>'
+      : ''
+  if (open && actors) dock = interventionMenu(t, s, moves, selection, (m) => explain(t, s, m))
+  const pages = [
+    ['call', 'Call', 0],
+    ['council', 'Council', s.chambers.length + s.stayed.length],
+    ['waiting', 'Waiting', files.length],
+    ['gone', 'Gone', s.dust.length],
+  ] as const
+  const tabs =
+    active && s.heard > 0
+      ? '<nav class="board-pages" aria-label="At the oak">' +
+        pages
+          .map(([id, title, count]) =>
+            id === 'call' || count
+              ? btn(
+                  title + (count ? ' <b>' + count + '</b>' : ''),
+                  'panel',
+                  id,
+                  panel === id ? 'selected' : 'soft'
+                )
+              : ''
+          )
+          .join('') +
+        '</nav>'
+      : ''
   return {
     notice,
-    body: `<div class="gathering">${roots}<div class="records">${council}${waiting}${gone}</div></div>`,
+    body: `${tabs}<div class="gathering" data-panel="${active ? panel : 'all'}">${roots}<div class="ledger">
+      ${paths ? next : ''}<div class="records">
+      <div class="in-council">${council}</div><div class="waiting">${waiting}</div><div class="gone">${gone}</div>
+    </div></div></div>`,
     dock,
   }
 }

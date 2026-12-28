@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { legal, outcome, play, score } from './game.ts'
 import { challenge, guideFor, replay, tableFor } from './session.ts'
-import { scene, turn } from './stage.ts'
+import { interventionMenu } from './interventions.ts'
+import { explain, scene, turn } from './stage.ts'
 import { projection, talentMarks } from './voices.ts'
 import { orders } from './print.ts'
 
@@ -92,9 +93,12 @@ test('placement previews explain both a new seat and a lost top-right bonus', ()
   const { body, dock } = view(1, 'rank-0-Leaf')
   assert.match(dock!, /Above Guide.*8 voices \(−1\).*Sweet William \+2.*Scythe −3 · Guide no longer first/)
   assert.match(dock!, /Last.*11 voices \(\+2\).*Sweet William \+2/)
-  assert.match(body, /20 voices \(\+11\).*Aunt Bracken \+7.*\+4 shared badge/)
+  assert.match(body, /20 voices \(\+11\)/)
+  assert.match(body, /data-key="scores"/)
+  assert.doesNotMatch(body, /class="reasons"/)
+  assert.match(view(1, 'scores').dock!, /20 voices \(\+11\).*Aunt Bracken \+7.*\+4 shared badge/)
   assert.match(view(2, 'c0').dock!, /6 base · \+3 Guide first/)
-  assert.match(view(22).body, /Bramble Jack returns \+6/)
+  assert.match(view(22, 'scores').dock!, /Bramble Jack returns \+6/)
 })
 
 test('rights link this pair and the next two, including matches held by both sides', () => {
@@ -110,7 +114,11 @@ test('the last-pair warning leads to available interventions without advancing t
   const before = structuredClone(line[22]!)
   const { notice, dock } = view(22, 'interventions')
   assert.match(notice!, /Ruling now falls 6 short/)
-  assert.match(dock!, /High Nell.*Call them back/)
+  assert.match(dock!, /data-key="group-path".*Bring back waiting beasts/)
+  const group = view(22, 'group-path').dock!
+  const id = group.match(/data-key="(plan-\d+)"/)![1]!
+  assert.match(group, /High Nell returns 2 from Guide.*87 voices/)
+  assert.match(view(22, id).dock!, /High Nell returns 2 from Guide.*Confirm · 87 voices/)
   assert.doesNotMatch(dock!, /data-action="move"/)
   const nell = view(22, 'c4')
   assert.match(nell.dock!, /High Nell returns 2 from Guide.*87 voices after this/)
@@ -122,19 +130,39 @@ test('the last-pair warning leads to available interventions without advancing t
   assert.equal(view(3, '', 27).notice, '')
 })
 
-test('each intervention list tracks legal actors and every projected score matches the engine', () => {
+test('every legal intervention has one review route and every projected score matches the engine', () => {
   for (const [index] of orders.entries()) {
     const m = challenge(index, 7)
     const t = tableFor(m)
     for (const s of replay(t, guideFor(m))) {
       const moves = legal(t, s)
-      const actors = new Set(moves.flatMap((move) => move[0] === 'rule' ? [] : [move[1]]))
       const { notice, dock } = scene(t, s, moves, 'interventions')
-      const links = [...(dock ?? '').matchAll(/data-key="c(\d+)" class="actor"/g)]
-      assert.deepEqual(new Set(links.map((link) => Number(link[1]))), actors)
-      assert.equal(links.length, actors.size)
+      const menu = (key: string) => interventionMenu(t, s, moves, key, (move) => explain(t, s, move))
+      const routes: number[] = []
+      for (const [, group] of (dock ?? '').matchAll(/data-key="(group-[^"]+)"/g)) {
+        const list = menu(group!)
+        assert.doesNotMatch(list, /data-action="move"/)
+        const plans = [...list.matchAll(/data-key="plan-(\d+)"/g)]
+        assert.ok(plans.length)
+        for (const [, index] of plans) {
+          const review = menu('plan-' + index)
+          assert.match(review, new RegExp('data-key="' + group + '"'))
+          const keys = [...review.matchAll(/data-action="move" data-key="(\d+)"/g)]
+          assert.deepEqual(
+            keys.map((match) => match[1]),
+            [index]
+          )
+          routes.push(Number(index))
+        }
+      }
+      const expected = moves.flatMap((move, i) => (move[0] === 'rule' ? [] : [i]))
+      assert.deepEqual(
+        routes.sort((a, b) => a - b),
+        expected
+      )
       const rulings = moves.filter((move) => move[0] === 'rule')
-      const forcedLoss = rulings.length > 0 && rulings.every((move) => outcome(t, play(t, s, move)) === 'lost')
+      const forcedLoss =
+        rulings.length > 0 && rulings.every((move) => outcome(t, play(t, s, move)) === 'lost')
       assert.equal(!!notice?.includes('falls'), forcedLoss)
       for (const move of moves) {
         const result = projection(t, s, move)
@@ -151,8 +179,24 @@ test('each intervention list tracks legal actors and every projected score match
 
 test('once-only marks reflect the current action window and keep passive ribbons visible', () => {
   const card = { ...table.deck[2]!, extra: ['Bloc' as const] }
-  for (const [step, status] of [[1, 'Timed'], [4, 'Ready'], [5, 'Spent']] as const) {
+  for (const [step, status] of [
+    [1, 'Timed'],
+    [4, 'Ready'],
+    [5, 'Spent'],
+  ] as const) {
     const s = line[step]!
     assert.deepEqual(talentMarks(card, s, legal(table, s)), [status, 'Bonus'])
   }
+})
+
+test('the council and waiting panels use actual membership and do not advance the call', () => {
+  const s = line[4]!
+  const moves = legal(table, s)
+  const council = scene(table, s, moves, '', 'council')
+  assert.match(council.body, /data-key="council" class="selected".*Council <b>4/)
+  assert.match(council.body, /data-key="waiting".*Waiting <b>4/)
+  assert.match(council.body, /data-panel="council"/)
+  assert.equal(council.notice, view(4).notice)
+  assert.doesNotMatch(view(0).body, /board-pages/)
+  assert.match(view(4, 'c0').dock!, /class="story">His first dance/)
 })

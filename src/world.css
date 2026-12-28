@@ -925,32 +925,6 @@
   background: #fbe4c6;
   border-color: #bf8563;
 }
-.actors {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(146px, 100%), 1fr));
-  gap: 6px;
-}
-.actor {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  text-align: left;
-  font: 700 15px/1.05 var(--serif);
-  background: var(--ivory);
-  padding: 6px;
-  border-radius: 5px;
-}
-.actor .minor {
-  margin-top: 3px;
-  font: 500 12px/1.2 system-ui;
-}
-.actor .portrait {
-  flex: none;
-  width: 35px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px #997134;
-}
 @media (max-width: 480px) {
   .interventions {
     justify-content: space-between;

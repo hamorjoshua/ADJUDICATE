@@ -2,13 +2,16 @@ import { start } from './frame/start.ts'
 import './style.css'
 import { inscription, powers, presets, type Power } from './cards.ts'
 import { deals } from './deals.ts'
-import { cast, orders, rosters, print, setID, setName, title } from './print.ts'
+import { cast, orders, rosters, person, print, setID, setName, title } from './print.ts'
 import { icon } from './icons.ts'
-import { directory, legend } from './faces.ts'
+import { directory, image, legend } from './faces.ts'
 import * as stage from './stage.ts'
 import * as archive from './view.ts'
 import './world.css'
 import './tour.css'
+import './story.css'
+import * as story from './story.ts'
+import { playSequence } from './sequence.ts'
 import { boardTips } from './tips.ts'
 import { createTour, progress } from './tour.ts'
 import { legal, outcome, play, score, type Move } from './game.ts'
@@ -102,13 +105,63 @@ if (game.mode.kind === 'challenge' && !game.mode.set && game.moves.length === 0)
 let table = tableFor(game.mode)
 let states = replay(table, game.moves)
 let selection = ''
+let panel = 'call'
 let rank = fresh(game.mode) ? game.mode.rank : 0
 let practice = 0
 let enabled: Power[] = []
 let demo: { mode: Mode; moves: Move[]; step: number; scroll: number } | null = null
 const current = () => states.at(-1)!
-const returning = Object.values(slots).some(save => save && save.moves.length > 0)
-const tour = createTour(app, icon('Oak'), progress(read('tips'), returning), data => write('tips', data))
+let motion = read('turn-motion') !== 'off'
+let stopSequence: (() => void) | undefined
+function clearSequence() {
+  stopSequence?.()
+  stopSequence = undefined
+}
+function finishSequence() {
+  clearSequence()
+  app.classList.add('arriving')
+  explainBoard()
+}
+function rosterOf(mode: Mode) {
+  return fresh(mode) && mode.set
+    ? rosters.find((r) => r.key === orders[mode.order[indexOf(mode)]!]!.roster)
+    : undefined
+}
+function illustrations(ids: number[]) {
+  return '<div class="cameos">' + ids.map((id) => image(person(table.deck[id]!))).join('') + '</div>'
+}
+function playbill() {
+  const roster = rosterOf(game.mode)
+  if (!roster) return
+  show(
+    roster.title,
+    '<div class="playbill">' +
+      illustrations([0, 1]) +
+      '<h3>' +
+      setName +
+      '</h3><p>' +
+      story.premise +
+      '</p>' +
+      tag('This deal') +
+      '<p>' +
+      roster.premise +
+      '</p></div>'
+  )
+}
+function openingCard(roster: (typeof rosters)[number]) {
+  return (
+    '<div class="invitation">' +
+    illustrations([0, 1]) +
+    '<div><strong>' +
+    story.opening +
+    '</strong> <span>' +
+    roster.premise +
+    '</span></div></div>'
+  )
+}
+
+const returning = Object.values(slots).some((save) => save && save.moves.length > 0)
+const tour = createTour(app, icon('Oak'), progress(read('tips'), returning), (data) => write('tips', data))
 function explainBoard(requested = false) {
   if (!table.set || demo || dialog.open || (!requested && tour.off)) return
   tour.start(boardTips(table, current(), legal(table, current()), selection), requested)
@@ -161,7 +214,7 @@ function commit(m: Move) {
   persist()
   selection = ''
   dialog.close()
-  drawBoard('play')
+  drawBoard('play', m)
 }
 function undo() {
   if (demo || !canUndo(table, states)) return
@@ -220,6 +273,22 @@ function endPanel() {
       : fresh(m)
         ? btn(run ? 'New run' : 'Fresh deal · Same rank', 'again', '', 'primary')
         : btn('Replay this study', 'again', '', 'primary')
+  if (table.set) {
+    const finalScene = story.finale(table, current(), won)
+    const next =
+      m.kind === 'challenge' && won && m.rank < 7 ? btn('Advance to rank ' + (m.rank + 2), 'advance') : ''
+    const retry = !won && m.kind === 'challenge' ? btn('Retry this deal', 'retry', '', 'primary') : ''
+    return `<section class="result conclusion ${won ? 'triumph' : 'defeat'}">
+      <div class="emblem">${story.seal}</div>
+      ${tag((run && (final || !won) ? (won ? 'Run complete' : 'Run over') : won ? 'Victory' : 'Deal lost') + ' · ' + modeLabel(m))}
+      <h2>${finalScene.headline}</h2>
+      ${illustrations(finalScene.faces)}
+      <div class="ending-score">${score(table, current())} / ${table.target} ${stage.units.toLowerCase()}</div>
+      <p>${finalScene.story}</p>
+      ${tag(finalScene.detail)}
+      <div class="ending-actions">${retry}${retry ? btn('Fresh deal · Same rank', 'again') : call}${next}</div>
+    </section>`
+  }
   return (
     '<section class="result">' +
     tag(modeLabel(m)) +
@@ -244,11 +313,14 @@ function fitBoard() {
 }
 new ResizeObserver(fitBoard).observe(main)
 
-function drawBoard(reason: 'deal' | 'new' | 'play' | 'select' | 'guide') {
+function drawBoard(reason: 'deal' | 'new' | 'play' | 'select' | 'guide', committed?: Move) {
+  clearSequence()
+  app.classList.remove('arriving')
   tour.close()
   settle()
   const reset = reason === 'new' || reason === 'deal'
-  const before = reason === 'play' || reason === 'guide' ? capture() : new Map()
+  const animateMoves = !table.set || motion
+  const before = animateMoves && (reason === 'play' || reason === 'guide') ? capture() : new Map()
   const scroll = main.scrollTop
   const rails = new Map(
     Array.from(main.querySelectorAll<HTMLElement>('[data-rail]'), (e) => [e.dataset.rail, e.scrollLeft])
@@ -260,21 +332,35 @@ function drawBoard(reason: 'deal' | 'new' | 'play' | 'select' | 'guide') {
   const state = line.at(-1)!
   const points = score(t, state),
     ended = outcome(t, state) !== 'playing'
+  const prev = line.at(-2)
+  const reveal =
+    t.set && motion && !matchMedia('(prefers-reduced-motion: reduce)').matches ? committed : undefined
+  const performance = reveal && prev ? story.sequence(t, prev, state, reveal) : null
+  const roster = rosterOf(mode)
   const { scene, turn, units, explain } = presentation(t)
-  const view = scene(t, state, legal(t, state), selection)
+  if (reason !== 'select') panel = 'call'
+  const view = scene(t, state, legal(t, state), selection, panel)
   app.classList.toggle('named', !!t.set)
   header.innerHTML =
-    '<div class="scoreline"><h1>' +
-    title +
-    '</h1>' +
+    (roster
+      ? '<div class="book-line"><h1>' +
+        title +
+        '</h1>' +
+        btn(roster.title + ' <span aria-hidden="true">›</span>', 'playbill', '', 'roster-name') +
+        '</div>'
+      : '') +
+    '<div class="scoreline">' +
+    (roster ? '' : '<h1>' + title + '</h1>') +
     tag(modeLabel(mode)) +
+    '<span class="turn-label">' +
     tag(turn(state, ended)) +
+    '</span>' +
     '<div class="tally">' +
     (t.set ? icon('Oak') : '') +
     tag(units) +
-    '<b>' +
+    '<b><strong class="amount">' +
     points +
-    ' <span>/ ' +
+    '</strong> <span>/ ' +
     t.target +
     '</span></b></div></div>' +
     '<div class="meter"><i style="width:' +
@@ -294,6 +380,8 @@ function drawBoard(reason: 'deal' | 'new' | 'play' | 'select' | 'guide') {
       '</p></div>'
     : ''
   const last = moves.length ? explain(t, line[line.length - 2]!, moves.at(-1)!) : ''
+  const recap = t.set && prev && moves.length ? story.recap(t, prev, state, moves.at(-1)!) : ''
+  const summary = recap || last
   main.innerHTML =
     '<div class="wrap">' +
     (!t.set && !demo
@@ -306,12 +394,16 @@ function drawBoard(reason: 'deal' | 'new' | 'play' | 'select' | 'guide') {
     (warning ? '<p role="alert">' + warning + '</p>' : '') +
     caption +
     (ended && !demo ? endPanel() : '') +
+    (roster && !moves.length && !demo ? openingCard(roster) : '') +
+    (roster && summary && !demo && !ended
+      ? btn('<span>' + summary + '</span><span aria-hidden="true">›</span>', 'history', '', 'last-turn')
+      : '') +
     '<div class="table" ' +
     (demo ? 'inert' : '') +
     '>' +
     view.body +
     '</div>' +
-    (last ? '<p class="last">' + tag('Last move') + last + '</p>' : '') +
+    (last && (!t.set || demo) ? '<p class="last">' + tag('Last move') + last + '</p>' : '') +
     '</div>'
   footer.innerHTML = demo
     ? '<div class="guidebar">' +
@@ -324,30 +416,36 @@ function drawBoard(reason: 'deal' | 'new' | 'play' | 'select' | 'guide') {
       '<div class="tools">' +
       toolbar() +
       '</div>'
+  main.querySelector('.board-pages .selected')?.setAttribute('aria-current', 'true')
   fitBoard()
   if (!reset) {
     for (const el of main.querySelectorAll<HTMLElement>('[data-rail]'))
       el.scrollLeft = rails.get(el.dataset.rail) ?? 0
   }
-  // Selection and ordinary moves preserve the scroll container. Return to the
-  // top only when a deal starts, the guide opens or an end result appears.
+  // Preserve the scroll position on inspection, but bring new decisions into view.
   main.scrollTop = reset || (reason === 'play' && ended) ? 0 : scroll
   // A new dispute may start while the player is deep in the files.
   // Keep selections still, but bring newly contested evidence into view.
-  if (reason === 'play' && !ended) {
+  if (reason === 'play' && t.set) main.scrollTop = 0
+  else if (reason === 'play' && !ended) {
     const dispute = main.querySelector<HTMLElement>('.dispute')
     if (dispute && dispute.getBoundingClientRect().top < main.getBoundingClientRect().top)
       main.scrollTop += dispute.getBoundingClientRect().top - main.getBoundingClientRect().top
   }
   if (view.sheet && !demo) show(view.sheet.title, view.sheet.content, dialog.open)
   if (!demo && reason === 'play') {
-    const update = app.querySelector<HTMLElement>('.live')
-    if (update) update.textContent = last + ' · ' + points + ' of ' + t.target
+    live.textContent = last + ' · ' + points + ' of ' + t.target
   }
-  if (before.size || reason === 'deal') animate(main, before)
+  if (performance) {
+    stopSequence = playSequence(app, performance, t.target, finishSequence)
+    return
+  }
+  if (reveal && ended) app.classList.add('arriving')
+  else if (animateMoves && (before.size || reason === 'deal')) animate(main, before)
   if (reason !== 'select' || selection) explainBoard()
 }
 function show(heading: string, body: string, preserve = false) {
+  clearSequence()
   tour.close()
   const top = preserve ? dialog.scrollTop : 0
   const focused = preserve ? document.activeElement?.closest('button') : null
@@ -377,11 +475,16 @@ function setup(keep = false) {
     .flatMap((s) => (s && s !== game ? [btn('Resume ' + modeLabel(s.mode), 'switch', s.mode.kind)] : []))
     .join('')
   const mode = game.mode
-  const roster =
-    fresh(mode) && mode.set ? rosters.find((r) => r.key === orders[mode.order[indexOf(mode)]!]!.roster) : null
+  const roster = rosterOf(mode)
   show(
     'Play',
-    (roster ? tag('Playing · ' + roster.title) : '') +
+    (roster
+      ? tag('Playing · ' + roster.title) +
+        '<p>' +
+        roster.premise +
+        '</p>' +
+        btn('Read the story', 'playbill', '', 'link-btn')
+      : '') +
       tag('Starting rank') +
       '<div class="ranks">' +
       ranks +
@@ -511,7 +614,23 @@ function resume() {
 function select(button: HTMLButtonElement) {
   const { action, key: id = '' } = button.dataset,
     n = Number(id)
+  if (stopSequence && action !== 'skip-sequence') clearSequence()
   switch (action) {
+    case 'skip-sequence':
+      finishSequence()
+      break
+    case 'playbill':
+      playbill()
+      break
+    case 'retry':
+      if (table.set && game.mode.kind === 'challenge' && outcome(table, current()) === 'lost')
+        change({ mode: game.mode, moves: [] })
+      break
+    case 'turn-motion':
+      motion = !motion
+      write('turn-motion', motion ? 'on' : 'off')
+      button.textContent = 'Turn animations · ' + (motion ? 'On' : 'Off')
+      break
     case 'move': {
       const m = legal(table, current())[n]
       if (m && !demo) commit(m)
@@ -533,7 +652,8 @@ function select(button: HTMLButtonElement) {
         (table.set
           ? '<p>Tap Tips for a walkthrough of your board. Automatic tips appear once as you play. Restart tips to see them again without changing your deal.</p>' +
             btn(tour.off ? 'Automatic tips · Off' : 'Automatic tips · On', 'tips-toggle') +
-            btn('Restart tips', 'tips-reset')
+            btn('Restart tips', 'tips-reset') +
+            btn('Turn animations · ' + (motion ? 'On' : 'Off'), 'turn-motion')
           : '') +
           '<ol>' +
           presentation(table)
@@ -620,7 +740,17 @@ function select(button: HTMLButtonElement) {
       }
       break
     }
+    case 'panel':
+      panel = id
+      if (!selection.startsWith('right-')) selection = ''
+      drawBoard('select')
+      main.scrollTop = 0
+      break
     case 'tips':
+      if (panel !== 'call' && !selection) {
+        panel = 'call'
+        drawBoard('select')
+      }
       explainBoard(true)
       break
     case 'tip-stop':
@@ -675,7 +805,8 @@ document.addEventListener('click', (event) => {
 })
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || dialog.open) return
-  if (tour.open) tour.close(true)
+  if (stopSequence) finishSequence()
+  else if (tour.open) tour.close(true)
   else if (demo) resume()
   else if (selection) {
     selection = ''
