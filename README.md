@@ -1,8 +1,8 @@
 # Adjudicate
 
-Decide a case between two cards. Keep the winner and file the loser under your ruling. The law you choose constrains later cases. When two laws pull in opposite directions you can uphold either one, but the overruled law can bind the next case.
+Each verdict can give the losing side a new law. Decide on color and the other color enters the code last, unless it already has a place. Decide on an emblem and the same applies to its counterpart.
 
-Tap a card in Chambers to see the score after each challenge. A plea lends the card for two verdicts. Repeal discards it and returns the law’s file to the docket. Win by retaining enough value in Chambers.
+When the laws disagree, compare the code and the two upcoming hearings above the verdicts. Whichever side loses gets a dissent seal on its highest opposing law. The oldest applicable seal binds a later hearing. Keep enough value in Chambers to win. A plea lends a winner for two verdicts. Repeal discards it and reopens the law’s file.
 
 ## Play
 
@@ -10,7 +10,7 @@ A new game draws from **192 verified shuffles**. Every card carries text. Choose
 
 **New run** draws three different shuffles. Pick one of three extra abilities after each of the first two wins. The ability follows its serial number in subsequent deals alongside the usual print. Rank rises by two per stage, capped at 8. A loss ends the run.
 
-**Practice** retains the original eight fixed puzzles, optional inscriptions and full undo. Previous saves remain available under Deals. A single deal, a run, a practice puzzle and a legacy run each have their own local save.
+**Practice** retains the original eight fixed puzzles, optional inscriptions and full undo. Existing ranked saves show **First edition** and keep their original cards, rules and targets. Start a new deal or run to play the revised edition. A single deal, a run, a practice puzzle and a legacy run each have their own local save.
 
 See [design and balance tests](DESIGN.md) for the rules, measurements and limitations.
 
@@ -23,7 +23,7 @@ Node 22.18 or newer.
 | `npm ci` | Installs what the build needs |
 | `npm run dev` | Serves the game while it is being worked on, without the offline parts |
 | `npm test` | Replays the guides at all eight ranks and runs the rule, save and frame tests |
-| `node scripts/benchmark.ts` | Compares three ways of playing the same shuffles |
+| `node scripts/benchmark.ts` | Compares editions, planners and the effect of reading card text |
 | `npm run frame -- check` | Verifies the shared frame is unchanged |
 | `npm run build` | Checks the types and builds into `dist/` |
 | `npm run preview` | Serves that build, offline parts included |
@@ -33,7 +33,7 @@ Anything merged into `main` is tested, built and published at <https://hamorjosh
 ## Maintenance
 
 - `src/cards.ts` defines the abilities. `src/stock.ts` fixes the print run and shuffling algorithm. `src/deals.ts` supplies the original templates and studies.
-- `src/planner.ts` makes decisions on visible information. `scripts/rank.ts` generates `src/catalogue.ts` offline. Keep previous print runs and catalogue indices stable when extending the card pool so old saves replay correctly.
+- `src/planner.ts` makes decisions on visible information. `scripts/rank.ts` generates `src/catalogue.ts` offline. The first edition uses `src/previous.ts` and `src/original.ts`. Keep previous print runs and catalogue indices stable when extending the card pool so old saves replay correctly.
 - `src/session.ts` deals cards, offers rewards and validates saves. `src/game.ts` lists and applies legal moves.
 - `src/main.ts` handles play, guides, saves and menus. The table and card movement live in `src/view.ts`, `src/pieces.ts`, `src/style.css` and `src/motion.ts`.
 - The [shared frame](src/frame/README.md) handles installation, updates, safe areas and offline assets. The game keeps its own saves under `adjudicate:v1:` on the shared origin.

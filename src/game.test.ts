@@ -1,3 +1,4 @@
+import { scene } from './view.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { initial, legal, play, ruling, score, outcome } from './game.ts'
@@ -134,4 +135,40 @@ test('the same winner remembers its chosen grounds, including a later repeal', (
   const repealed = play(t, moon, ['repeal', 2, 'Moon'])
   assert.equal(repealed.grounds[0], 'Moon')
   assert.equal(score(t, repealed), 8)
+})
+
+test('ruling gives the other color or emblem standing and presents the public evidence', () => {
+  const t = { ...tableFor(blank()), live: true, revised: true }
+  const s = initial(t)
+  const onColor = play(t, s, ['rule', 0, 'Red', 0])
+  assert.deepEqual(onColor.code, ['Red', 'Blue'])
+  assert.deepEqual(onColor.files, { Red: [1], Blue: [] })
+  const onMark = play(t, s, ['rule', 0, 'Moon', 0])
+  assert.deepEqual(onMark.code, ['Moon', 'Key'])
+  assert.ok(ruling(t, onMark).contested)
+  const board = scene(t, onMark, legal(t, onMark), '').body
+  const brief = board.slice(board.indexOf('class="evidence"'), board.indexOf('class="parties"'))
+  assert.match(brief, /1 Moon/)
+  assert.match(brief, /2 Key/)
+  for (const id of [4, 5, 6, 7]) assert.equal(board.split('data-piece="c' + id + '"').length, 2)
+  assert.doesNotMatch(brief, /data-piece="c8"/)
+})
+test('a dormant dissent allows a new one and the oldest applicable seal wins', () => {
+  const t = { ...tableFor(blank()), live: true, revised: true }
+  t.deck[1]!.power = 'Appeal'
+  t.deck[3]!.power = 'Redress'
+  const s = initial(t)
+  s.code = ['Gold', 'Red', 'Key']
+  s.files = { Gold: [], Red: [], Key: [] }
+  s.dissent = 'Gold'
+  const n = play(t, s, ['rule', 1, 'Key', -1])
+  assert.deepEqual(n.waiting, ['Red'])
+  assert.equal(score(t, n), t.deck[1]!.value + 9)
+  assert.equal(ruling(t, n).preferred?.law, 'Red')
+  const after = play(t, n, ['rule', 1, 'Red', -1])
+  assert.equal(score(t, after), score(t, n) + t.deck[3]!.value + 10)
+  assert.deepEqual(after.waiting, [])
+  assert.equal(after.dissent, 'Gold')
+  assert.equal(ruling(t, after).preferred?.law, 'Gold')
+  assert.equal(ruling(t, after).preferred?.side, 1)
 })
