@@ -1,0 +1,1192 @@
+{
+  "traits": {
+    "Red": "Heath",
+    "Blue": "River",
+    "Green": "Wood",
+    "Violet": "Fen",
+    "Gold": "Meadow",
+    "Moon": "Watch",
+    "Leaf": "Forage",
+    "Crown": "Guard",
+    "Star": "Guide",
+    "Key": "Dig"
+  },
+  "ability": {
+    "Exchange": {
+      "name": "Change places",
+      "when": "In council · Once",
+      "text": "With two pairs visible, swap one claimant with the one behind it on the same path."
+    },
+    "Priority": {
+      "name": "Pull rank",
+      "when": "In council · Once",
+      "text": "Swap two neighboring rights on the bough."
+    },
+    "Equity": {
+      "name": "Speak for any beast",
+      "when": "When lending",
+      "text": "You may lend this beast to waive any right you could cite, even if the beast lacks that trait."
+    },
+    "Registry": {
+      "name": "Gather the discontented",
+      "when": "In council",
+      "text": "Gain 1 voice for each beast waiting under this home’s right."
+    },
+    "Amnesty": {
+      "name": "Name a successor",
+      "when": "When renouncing",
+      "text": "When this beast gives up a right, you may seat the first beast it releases without a badge. The rest rejoin the path."
+    },
+    "Headnote": {
+      "name": "First among the trades",
+      "when": "In council",
+      "text": "Gain 3 voices while this duty is the first right on the bough."
+    },
+    "Bloc": {
+      "name": "Common cause",
+      "when": "In council",
+      "text": "Gain 4 voices if another present beast has the same admission badge as this one. Both need a badge."
+    },
+    "Advocate": {
+      "name": "A short absence",
+      "when": "When lending",
+      "text": "Return after this call instead of after two."
+    },
+    "Mandate": {
+      "name": "Call them back",
+      "when": "In council · Once",
+      "text": "Choose a right matching this beast. Return its whole waiting circle to the back of the path, in order. Keep the right and the seat."
+    },
+    "Writ": {
+      "name": "Send to the rear",
+      "when": "In council · Once",
+      "text": "With four or more in line, move either current claimant to fourth place."
+    },
+    "Appeal": {
+      "name": "Break through",
+      "when": "While waiting · Once",
+      "text": "Swap this beast with either current claimant. They take its exact place in the waiting circle."
+    },
+    "Redress": {
+      "name": "Yield the seat",
+      "when": "In council · Once",
+      "text": "Seat the first beast from any waiting circle. This beast joins that circle last. Neither keeps a badge."
+    }
+  },
+  "cards": [
+    {
+      "key": "O01",
+      "name": "Brindle",
+      "subject": "Otter",
+      "color": "Blue",
+      "emblem": "Star",
+      "value": 6,
+      "power": "Mandate",
+      "story": "He charges no fare for the return crossing. He knows perfectly well who sent you away.",
+      "design": "Seat him for River and he can recall the very beasts that right shuts out.",
+      "portrait": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "occupation": "Ferryman"
+    },
+    {
+      "key": "O02",
+      "name": "Fleet",
+      "subject": "Brown hare",
+      "color": "Red",
+      "emblem": "Star",
+      "value": 3,
+      "power": "Appeal",
+      "story": "She can deliver an objection before you have finished making up your mind.",
+      "design": "A tolerable first loss. From a waiting circle she can break up a later mismatch.",
+      "portrait": [
+        0,
+        1,
+        0,
+        2
+      ],
+      "occupation": "Express courier"
+    },
+    {
+      "key": "O03",
+      "name": "Toll",
+      "subject": "Beaver",
+      "color": "Blue",
+      "emblem": "Key",
+      "value": 3,
+      "power": "Advocate",
+      "story": "He can take a bridge apart and have it back under your feet by tea.",
+      "design": "A cheap waiver for River or Dig. He can come straight back to do it again.",
+      "portrait": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "occupation": "Bridge carpenter"
+    },
+    {
+      "key": "O04",
+      "name": "Mother Burr",
+      "subject": "Badger",
+      "color": "Green",
+      "emblem": "Key",
+      "value": 8,
+      "power": "Bloc",
+      "story": "“Do come in. Mind the lodgers on the stairs.”",
+      "design": "A second seat won on her grounds is worth four more voices. A second badger alone does nothing.",
+      "portrait": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "occupation": "Landlady"
+    },
+    {
+      "key": "O05",
+      "name": "Pip",
+      "subject": "Water vole",
+      "color": "Blue",
+      "emblem": "Leaf",
+      "value": 2,
+      "power": "Writ",
+      "story": "He sorts the queue in bundles of rushes. One tug and somebody is fourth.",
+      "design": "A poor return on a promised seat until he can move a rival to fourth.",
+      "portrait": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "occupation": "Rush merchant"
+    },
+    {
+      "key": "O06",
+      "name": "Nine Tines",
+      "subject": "Red stag",
+      "color": "Green",
+      "emblem": "Crown",
+      "value": 9,
+      "power": "Headnote",
+      "story": "He congratulated the court on his admission while the vote was still being taken.",
+      "design": "Twelve voices if Guard comes first. Giving him a Wood seat instead may help Mother Burr immediately.",
+      "portrait": [
+        0,
+        2,
+        1,
+        2
+      ],
+      "occupation": "Lord of the gate"
+    },
+    {
+      "key": "O07",
+      "name": "Widow Peel",
+      "subject": "White owl",
+      "color": "Red",
+      "emblem": "Moon",
+      "value": 5,
+      "power": "Priority",
+      "story": "She remembers who stood watch the night before the water rose.",
+      "design": "Move an adjacent duty to the top for a standard-bearer, or change which group will be owed a seat.",
+      "portrait": [
+        1,
+        0,
+        0,
+        4
+      ],
+      "occupation": "Night schoolmistress"
+    },
+    {
+      "key": "O08",
+      "name": "Sedge",
+      "subject": "Marsh harrier",
+      "color": "Violet",
+      "emblem": "Moon",
+      "value": 4,
+      "power": "Exchange",
+      "story": "“If I wave them both, do you suppose they will notice?”",
+      "design": "Reach one pair ahead. A promised seat can wait if the new rivals share a trait.",
+      "portrait": [
+        1,
+        1,
+        0,
+        4
+      ],
+      "occupation": "Signalwoman"
+    },
+    {
+      "key": "O09",
+      "name": "Old Teasel",
+      "subject": "Hedgehog",
+      "color": "Gold",
+      "emblem": "Leaf",
+      "value": 3,
+      "power": "Amnesty",
+      "story": "He keeps a bed for the first cold nose at the gate.",
+      "design": "Give up three voices to take the oldest animal refused under Meadow or Forage. Check its value first.",
+      "portrait": [
+        1,
+        2,
+        0,
+        4
+      ],
+      "occupation": "Keeper of the almshouse"
+    },
+    {
+      "key": "O10",
+      "name": "Bailiff Moss",
+      "subject": "Rook",
+      "color": "Gold",
+      "emblem": "Moon",
+      "value": 6,
+      "power": "Registry",
+      "story": "He has begun to look forward to complaints.",
+      "design": "Keep the Meadow circle full. A recall that looks free costs him one voice per animal.",
+      "portrait": [
+        1,
+        0,
+        1,
+        4
+      ],
+      "occupation": "Market bailiff"
+    },
+    {
+      "key": "O11",
+      "name": "Clove",
+      "subject": "Red squirrel",
+      "color": "Green",
+      "emblem": "Leaf",
+      "value": 4,
+      "power": "Redress",
+      "story": "She gives her counter to the first customer outside.",
+      "design": "Put a large claimant straight into the ring. Clove loses her badge and waits at the back.",
+      "portrait": [
+        1,
+        1,
+        1,
+        4
+      ],
+      "occupation": "Nut grocer"
+    },
+    {
+      "key": "O12",
+      "name": "Blackcap",
+      "subject": "Polecat",
+      "color": "Violet",
+      "emblem": "Crown",
+      "value": 6,
+      "power": "Mandate",
+      "story": "His favorite part of closing time is unlocking the gate again.",
+      "design": "Reopen Guard while leaving it first. Nine Tines keeps his three extra voices.",
+      "portrait": [
+        1,
+        2,
+        1,
+        4
+      ],
+      "occupation": "Boundary keeper"
+    },
+    {
+      "key": "O13",
+      "name": "Rootwife",
+      "subject": "Rabbit",
+      "color": "Red",
+      "emblem": "Key",
+      "value": 7,
+      "power": "Bloc",
+      "story": "All fourteen doors have one speaker, much to her annoyance.",
+      "design": "Her following rewards repeated Dig rulings, but a Dig debt can bind her own rivals.",
+      "portrait": [
+        1,
+        0,
+        2,
+        4
+      ],
+      "occupation": "Warren matron"
+    },
+    {
+      "key": "O14",
+      "name": "Pin",
+      "subject": "Mole",
+      "color": "Red",
+      "emblem": "Key",
+      "value": 1,
+      "power": "Redress",
+      "story": "The seat is quite wasted on him. He can barely see over the table.",
+      "design": "The smallest seat is the best one to trade. Getting him seated costs a whole call.",
+      "portrait": [
+        1,
+        1,
+        2,
+        4
+      ],
+      "occupation": "Chimney sweep"
+    },
+    {
+      "key": "O15",
+      "name": "Glasswing",
+      "subject": "Kingfisher",
+      "color": "Blue",
+      "emblem": "Moon",
+      "value": 4,
+      "power": "Exchange",
+      "story": "She always knows which boat should have left first.",
+      "design": "Change one side of a pair to make a dormant claim apply at once.",
+      "portrait": [
+        1,
+        2,
+        2,
+        4
+      ],
+      "occupation": "Ferry signaler"
+    },
+    {
+      "key": "O16",
+      "name": "The Reeve",
+      "subject": "Grey heron",
+      "color": "Violet",
+      "emblem": "Star",
+      "value": 7,
+      "power": "Registry",
+      "story": "He has been known to join his own queue to improve the figures.",
+      "design": "Fen refusals swell a valuable following. Compare the cost of a waiver with losing the whole circle.",
+      "portrait": [
+        1,
+        0,
+        3,
+        4
+      ],
+      "occupation": "Marsh reeve"
+    },
+    {
+      "key": "O17",
+      "name": "Sweet William",
+      "subject": "Dormouse",
+      "color": "Green",
+      "emblem": "Leaf",
+      "value": 2,
+      "power": "Appeal",
+      "story": "The instant he was left outside he became quite wide awake.",
+      "design": "Let him lose an early contest and wake him for a better one. He can take either claimant’s place.",
+      "portrait": [
+        1,
+        1,
+        3,
+        4
+      ],
+      "occupation": "Night porter"
+    },
+    {
+      "key": "O18",
+      "name": "Brace",
+      "subject": "Sheepdog",
+      "color": "Gold",
+      "emblem": "Crown",
+      "value": 7,
+      "power": "Writ",
+      "story": "Her eyes move first. Three sheep later the gate swings shut.",
+      "design": "Moves a claimant to fourth while retaining a strong Guard seat.",
+      "portrait": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "occupation": "Drover"
+    },
+    {
+      "key": "O19",
+      "name": "Raddle",
+      "subject": "Red fox",
+      "color": "Red",
+      "emblem": "Star",
+      "value": 5,
+      "power": "Equity",
+      "story": "Half the wood was born into her hands. The other half will listen too.",
+      "design": "Can waive a claim nobody else can reach. Five voices sit out the loan.",
+      "portrait": [
+        2,
+        0,
+        0,
+        4
+      ],
+      "occupation": "Country midwife"
+    },
+    {
+      "key": "O20",
+      "name": "Mallow",
+      "subject": "Harvest mouse",
+      "color": "Gold",
+      "emblem": "Leaf",
+      "value": 2,
+      "power": "Appeal",
+      "story": "She knows a gap in every fence at the fair.",
+      "design": "Useful when an old defeat lets her interrupt a binding contest. Almost no following if she wins.",
+      "portrait": [
+        2,
+        1,
+        0,
+        4
+      ],
+      "occupation": "Straw plaiter"
+    },
+    {
+      "key": "O21",
+      "name": "Keel",
+      "subject": "Greylag goose",
+      "color": "Blue",
+      "emblem": "Star",
+      "value": 8,
+      "power": "Headnote",
+      "story": "The entire flying club waits to see which way he will turn.",
+      "design": "Guide at the head of the bough gives eleven. Other guides become a political risk.",
+      "portrait": [
+        2,
+        2,
+        0,
+        4
+      ],
+      "occupation": "River pilot"
+    },
+    {
+      "key": "O22",
+      "name": "Silt",
+      "subject": "Great crested newt",
+      "color": "Violet",
+      "emblem": "Leaf",
+      "value": 2,
+      "power": "Amnesty",
+      "story": "He always saves the first place for the one who missed out.",
+      "design": "An inexpensive sacrifice if the first beast barred by Fen or Forage would otherwise never return.",
+      "portrait": [
+        2,
+        0,
+        1,
+        4
+      ],
+      "occupation": "Nursery master"
+    },
+    {
+      "key": "O23",
+      "name": "Tallow",
+      "subject": "Pine marten",
+      "color": "Green",
+      "emblem": "Moon",
+      "value": 5,
+      "power": "Writ",
+      "story": "“You, sir. Behind the other two.”",
+      "design": "Can move a dangerous party back without changing the customs. Needs a second pair still on the path.",
+      "portrait": [
+        2,
+        1,
+        1,
+        4
+      ],
+      "occupation": "Lamplighter"
+    },
+    {
+      "key": "O24",
+      "name": "High Nell",
+      "subject": "Skylark",
+      "color": "Gold",
+      "emblem": "Star",
+      "value": 4,
+      "power": "Mandate",
+      "story": "One descending phrase brings the scattered choir back to the green.",
+      "design": "Guide lets her recall beasts far outside the Meadow. She keeps her seat.",
+      "portrait": [
+        2,
+        2,
+        1,
+        4
+      ],
+      "occupation": "Choirmistress"
+    },
+    {
+      "key": "O25",
+      "name": "Crook",
+      "subject": "Ram",
+      "color": "Red",
+      "emblem": "Crown",
+      "value": 8,
+      "power": "Headnote",
+      "story": "His uniform requires a special door.",
+      "design": "Can share the reward for putting Guard first with another guard, even on a different admission badge.",
+      "portrait": [
+        2,
+        0,
+        2,
+        4
+      ],
+      "occupation": "Volunteer captain"
+    },
+    {
+      "key": "O26",
+      "name": "Rill",
+      "subject": "Brown trout",
+      "color": "Blue",
+      "emblem": "Star",
+      "value": 3,
+      "power": "Appeal",
+      "story": "The third time they refused her, she came in through the other door.",
+      "design": "A waiting Rill can move into a promised River seat. The displaced beast inherits her wait.",
+      "portrait": [
+        2,
+        1,
+        2,
+        4
+      ],
+      "occupation": "Lock keeper"
+    },
+    {
+      "key": "O27",
+      "name": "Hazel Tom",
+      "subject": "Jay",
+      "color": "Green",
+      "emblem": "Moon",
+      "value": 4,
+      "power": "Priority",
+      "story": "He can imitate every neighbor’s alarm and does so in the wrong order.",
+      "design": "Swap the first two customs to change a live bonus or the highest opposing claim.",
+      "portrait": [
+        2,
+        2,
+        2,
+        4
+      ],
+      "occupation": "Town crier"
+    },
+    {
+      "key": "O28",
+      "name": "Nettle",
+      "subject": "Water shrew",
+      "color": "Violet",
+      "emblem": "Leaf",
+      "value": 1,
+      "power": "Appeal",
+      "story": "They thought she had gone down the drain. She came up beside the chairman.",
+      "design": "At one voice she is easy to refuse. Wait until replacing a single claimant can silence an expensive promise.",
+      "portrait": [
+        2,
+        0,
+        3,
+        4
+      ],
+      "occupation": "Bath attendant"
+    },
+    {
+      "key": "O29",
+      "name": "Tin Bell",
+      "subject": "Dairy cow",
+      "color": "Gold",
+      "emblem": "Crown",
+      "value": 9,
+      "power": "Registry",
+      "story": "At the first clang every family on the common comes to complain.",
+      "design": "High immediate value. Lending her out costs every extra voice in the Meadow queue too.",
+      "portrait": [
+        2,
+        1,
+        3,
+        4
+      ],
+      "occupation": "Pasture warden"
+    },
+    {
+      "key": "O30",
+      "name": "Russet",
+      "subject": "Weasel",
+      "color": "Red",
+      "emblem": "Moon",
+      "value": 3,
+      "power": "Writ",
+      "story": "He counts to four with the toes of one paw.",
+      "design": "A small seat can rearrange the next two pairs without spending a larger following.",
+      "portrait": [
+        2,
+        2,
+        3,
+        4
+      ],
+      "occupation": "Usher"
+    },
+    {
+      "key": "O31",
+      "name": "Punt",
+      "subject": "Mallard",
+      "color": "Blue",
+      "emblem": "Leaf",
+      "value": 5,
+      "power": "Amnesty",
+      "story": "The first passenger always gets his own plank.",
+      "design": "A medium sacrifice. Look for a stronger first refusal or a winning score before the next call.",
+      "portrait": [
+        3,
+        0,
+        0,
+        4
+      ],
+      "occupation": "Raft skipper"
+    },
+    {
+      "key": "O32",
+      "name": "Sister Ash",
+      "subject": "Tawny owl",
+      "color": "Green",
+      "emblem": "Moon",
+      "value": 6,
+      "power": "Equity",
+      "story": "She knows exactly who cannot speak up for themselves.",
+      "design": "Can answer any debt for a call, but the lost six may delay acclamation.",
+      "portrait": [
+        3,
+        1,
+        0,
+        4
+      ],
+      "occupation": "Village nurse"
+    },
+    {
+      "key": "O33",
+      "name": "Rushlight",
+      "subject": "Bittern",
+      "color": "Violet",
+      "emblem": "Moon",
+      "value": 5,
+      "power": "Bloc",
+      "story": "He refuses to sing a duet alone.",
+      "design": "Pairs with another admission on the same ground. A badge-free rescue will not help.",
+      "portrait": [
+        3,
+        2,
+        0,
+        4
+      ],
+      "occupation": "Bass chorister"
+    },
+    {
+      "key": "O34",
+      "name": "Downy",
+      "subject": "Young rabbit",
+      "color": "Gold",
+      "emblem": "Key",
+      "value": 2,
+      "power": "Appeal",
+      "story": "“I was told this was the way in.”",
+      "design": "A buried applicant can displace the best animal in the next pair. Plan for its new place in the circle.",
+      "portrait": [
+        3,
+        0,
+        1,
+        4
+      ],
+      "occupation": "Tunnel apprentice"
+    },
+    {
+      "key": "O35",
+      "name": "Gorse",
+      "subject": "Wild boar",
+      "color": "Red",
+      "emblem": "Key",
+      "value": 8,
+      "power": "Mandate",
+      "story": "He pulls up the barrier with half the hillside still attached.",
+      "design": "Bring a Dig file back without retiring an eight. The right can still exclude its old opponents.",
+      "portrait": [
+        3,
+        1,
+        1,
+        4
+      ],
+      "occupation": "Excavation foreman"
+    },
+    {
+      "key": "O36",
+      "name": "Warden Pike",
+      "subject": "Pike",
+      "color": "Blue",
+      "emblem": "Crown",
+      "value": 7,
+      "power": "Writ",
+      "story": "He can make a traveler cross the same bridge twice.",
+      "design": "Can push a small inevitable winner behind a more profitable pair.",
+      "portrait": [
+        3,
+        2,
+        1,
+        4
+      ],
+      "occupation": "Toll collector"
+    },
+    {
+      "key": "O37",
+      "name": "Aunt Bracken",
+      "subject": "Fallow doe",
+      "color": "Green",
+      "emblem": "Star",
+      "value": 7,
+      "power": "Bloc",
+      "story": "Under her umbrella a whole class counts as one party.",
+      "design": "A possible ally for Mother Burr under Wood, or for a river guide under Guide.",
+      "portrait": [
+        3,
+        0,
+        2,
+        4
+      ],
+      "occupation": "School escort"
+    },
+    {
+      "key": "O38",
+      "name": "Mire",
+      "subject": "Marsh frog",
+      "color": "Violet",
+      "emblem": "Moon",
+      "value": 4,
+      "power": "Advocate",
+      "story": "He leaves the chorus for one croak. Nobody misses the beat.",
+      "design": "A short absence protects Fen or Watch. Even on the last call he can come back.",
+      "portrait": [
+        3,
+        1,
+        2,
+        4
+      ],
+      "occupation": "Chorus master"
+    },
+    {
+      "key": "O39",
+      "name": "Bramble Jack",
+      "subject": "Donkey",
+      "color": "Gold",
+      "emblem": "Star",
+      "value": 6,
+      "power": "Redress",
+      "story": "Once he has given way he will wait until the last cart has passed.",
+      "design": "Trades a decent following for a buried leader. He waits last, so a later recall matters.",
+      "portrait": [
+        3,
+        2,
+        2,
+        4
+      ],
+      "occupation": "Cart driver"
+    },
+    {
+      "key": "O40",
+      "name": "Crumb",
+      "subject": "Wood mouse",
+      "color": "Red",
+      "emblem": "Leaf",
+      "value": 4,
+      "power": "Amnesty",
+      "story": "Her clan kept a dry bed for the first stranger they found.",
+      "design": "Retire four voices to inherit a leader’s following. Check the first refusal before you grant a right.",
+      "portrait": [
+        3,
+        0,
+        3,
+        4
+      ],
+      "occupation": "Boardinghouse cook"
+    },
+    {
+      "key": "O41",
+      "name": "Mother Weir",
+      "subject": "Beaver",
+      "color": "Blue",
+      "emblem": "Key",
+      "value": 9,
+      "power": "Registry",
+      "story": "She has carved the height of every flood and the name of every objector into one tree.",
+      "design": "River exclusions are worth keeping. Brindle’s whistle can undo a whole season of support.",
+      "portrait": [
+        3,
+        1,
+        3,
+        4
+      ],
+      "occupation": "Dam proprietor"
+    },
+    {
+      "key": "O42",
+      "name": "Turnspit",
+      "subject": "Badger",
+      "color": "Green",
+      "emblem": "Key",
+      "value": 5,
+      "power": "Mandate",
+      "story": "The spoil heap he emptied at dawn is a door again at dusk.",
+      "design": "Recall the Dig circle while Mother Burr keeps her badge. The recalled beasts still have to win.",
+      "portrait": [
+        3,
+        2,
+        3,
+        4
+      ],
+      "occupation": "Cellar master"
+    },
+    {
+      "key": "O43",
+      "name": "Scythe",
+      "subject": "Crane",
+      "color": "Violet",
+      "emblem": "Star",
+      "value": 6,
+      "power": "Headnote",
+      "story": "His first dance describes the only dry way through the pools.",
+      "design": "Guide can be worth three extra here and three more across the river.",
+      "portrait": [
+        4,
+        0,
+        0,
+        2
+      ],
+      "occupation": "Ballroom master"
+    },
+    {
+      "key": "O44",
+      "name": "Bess of the Banks",
+      "subject": "Sand martin",
+      "color": "Blue",
+      "emblem": "Key",
+      "value": 3,
+      "power": "Redress",
+      "story": "She will give up her room to the first family turned out.",
+      "design": "Trades up even across duties and homes. A replacement that needs a seat badge may disappoint.",
+      "portrait": [
+        4,
+        1,
+        0,
+        2
+      ],
+      "occupation": "Innkeeper"
+    },
+    {
+      "key": "O45",
+      "name": "Rime",
+      "subject": "Mountain hare",
+      "color": "Red",
+      "emblem": "Moon",
+      "value": 4,
+      "power": "Advocate",
+      "story": "Before the door has closed he is at the window again.",
+      "design": "Repeat short absences for Watch or Heath. She has to win a seat before she can help.",
+      "portrait": [
+        4,
+        2,
+        0,
+        2
+      ],
+      "occupation": "Relief postman"
+    },
+    {
+      "key": "O46",
+      "name": "Spar",
+      "subject": "Sparrowhawk",
+      "color": "Green",
+      "emblem": "Crown",
+      "value": 6,
+      "power": "Advocate",
+      "story": "Her falling feather reaches the ground just after she gets back.",
+      "design": "Six voices would be costly to lend for two calls. A swift return makes her a good late intercessor.",
+      "portrait": [
+        4,
+        0,
+        1,
+        2
+      ],
+      "occupation": "Gate messenger"
+    },
+    {
+      "key": "O47",
+      "name": "Millstone",
+      "subject": "Ox",
+      "color": "Gold",
+      "emblem": "Crown",
+      "value": 8,
+      "power": "Mandate",
+      "story": "He drags the rail away and the gate is a gate no longer.",
+      "design": "Reopen Meadow at the expense of its organizers, or Guard without disturbing Meadow at all.",
+      "portrait": [
+        4,
+        1,
+        1,
+        2
+      ],
+      "occupation": "Miller"
+    },
+    {
+      "key": "O48",
+      "name": "Tuck",
+      "subject": "Stoat",
+      "color": "Violet",
+      "emblem": "Crown",
+      "value": 4,
+      "power": "Writ",
+      "story": "“Fourth from the front. I never said which front.”",
+      "design": "Move a dangerous foe two or three places while the promise remains on the bough.",
+      "portrait": [
+        4,
+        2,
+        1,
+        2
+      ],
+      "occupation": "Parade marshal"
+    }
+  ],
+  "rosters": [
+    {
+      "key": "O-1",
+      "title": "The broken ford",
+      "premise": "River and Heath bring fifteen of the twenty-four. Brindle wants the waiting circles open. Mother Weir profits while they stay full.",
+      "cards": [
+        "O01",
+        "O02",
+        "O03",
+        "O04",
+        "O05",
+        "O06",
+        "O07",
+        "O08",
+        "O09",
+        "O11",
+        "O13",
+        "O14",
+        "O19",
+        "O21",
+        "O26",
+        "O28",
+        "O29",
+        "O30",
+        "O31",
+        "O33",
+        "O35",
+        "O36",
+        "O41",
+        "O48"
+      ]
+    },
+    {
+      "key": "O-2",
+      "title": "Night watch",
+      "premise": "Seven watchers and only three guards. Use Hazel Tom to change whose right speaks first, then decide whether the low voices can afford to leave.",
+      "cards": [
+        "O10",
+        "O11",
+        "O12",
+        "O13",
+        "O14",
+        "O15",
+        "O17",
+        "O18",
+        "O23",
+        "O24",
+        "O26",
+        "O27",
+        "O28",
+        "O30",
+        "O31",
+        "O32",
+        "O34",
+        "O35",
+        "O36",
+        "O37",
+        "O38",
+        "O39",
+        "O40",
+        "O43"
+      ]
+    },
+    {
+      "key": "O-3",
+      "title": "Empty burrows",
+      "premise": "Pin brings one voice. Crumb brings four. Give either an early seat and their departure can bring in a leader.",
+      "cards": [
+        "O01",
+        "O09",
+        "O13",
+        "O14",
+        "O15",
+        "O16",
+        "O17",
+        "O18",
+        "O19",
+        "O20",
+        "O21",
+        "O22",
+        "O27",
+        "O29",
+        "O37",
+        "O38",
+        "O39",
+        "O40",
+        "O41",
+        "O42",
+        "O44",
+        "O45",
+        "O46",
+        "O47"
+      ]
+    },
+    {
+      "key": "O-4",
+      "title": "The common pasture",
+      "premise": "Meadow brings seven. Bailiff Moss and Tin Bell can both profit from the very same long queue.",
+      "cards": [
+        "O01",
+        "O02",
+        "O06",
+        "O08",
+        "O10",
+        "O18",
+        "O20",
+        "O21",
+        "O22",
+        "O23",
+        "O24",
+        "O25",
+        "O27",
+        "O29",
+        "O32",
+        "O33",
+        "O34",
+        "O42",
+        "O43",
+        "O44",
+        "O45",
+        "O46",
+        "O47",
+        "O48"
+      ]
+    },
+    {
+      "key": "O-5",
+      "title": "The antler gate",
+      "premise": "Two standard-bearers want Guard at the top. They can gain six between them even if neither took a Guard seat.",
+      "cards": [
+        "O03",
+        "O04",
+        "O05",
+        "O06",
+        "O07",
+        "O08",
+        "O09",
+        "O10",
+        "O11",
+        "O12",
+        "O25",
+        "O26",
+        "O28",
+        "O29",
+        "O30",
+        "O31",
+        "O32",
+        "O34",
+        "O35",
+        "O36",
+        "O37",
+        "O40",
+        "O46",
+        "O48"
+      ]
+    },
+    {
+      "key": "O-6",
+      "title": "The digging season",
+      "premise": "Eight diggers compete for shelter. A shared duty gives no grounds in a direct quarrel, but can still tie a coalition together.",
+      "cards": [
+        "O03",
+        "O04",
+        "O07",
+        "O08",
+        "O09",
+        "O10",
+        "O11",
+        "O12",
+        "O13",
+        "O16",
+        "O17",
+        "O19",
+        "O20",
+        "O25",
+        "O33",
+        "O34",
+        "O35",
+        "O36",
+        "O37",
+        "O38",
+        "O39",
+        "O41",
+        "O42",
+        "O44"
+      ]
+    },
+    {
+      "key": "O-7",
+      "title": "By the high path",
+      "premise": "Eight guides and only two guards. Fleet and Rill may have more influence waiting than sitting.",
+      "cards": [
+        "O02",
+        "O04",
+        "O05",
+        "O07",
+        "O14",
+        "O15",
+        "O16",
+        "O17",
+        "O18",
+        "O19",
+        "O20",
+        "O21",
+        "O22",
+        "O23",
+        "O24",
+        "O26",
+        "O38",
+        "O39",
+        "O40",
+        "O41",
+        "O42",
+        "O43",
+        "O45",
+        "O47"
+      ]
+    },
+    {
+      "key": "O-8",
+      "title": "The flood at dusk",
+      "premise": "Seven Fen beasts, seven watchers. The Reeve wants refusals, while Silt can erase a whole queue for a two-voice sacrifice.",
+      "cards": [
+        "O01",
+        "O02",
+        "O03",
+        "O05",
+        "O06",
+        "O12",
+        "O15",
+        "O16",
+        "O22",
+        "O23",
+        "O24",
+        "O25",
+        "O27",
+        "O28",
+        "O30",
+        "O31",
+        "O32",
+        "O33",
+        "O43",
+        "O44",
+        "O45",
+        "O46",
+        "O47",
+        "O48"
+      ]
+    }
+  ]
+}

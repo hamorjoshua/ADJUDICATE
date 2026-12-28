@@ -95,6 +95,7 @@ export const trade: Inscription[] = [
 ]
 export type Face = [Color, Emblem, number, Power]
 export type Card = {
+  printKey?: string
   legacy?: boolean
   id: number
   color: Color
@@ -103,7 +104,14 @@ export type Card = {
   power: Power | null
   extra?: Power[]
 }
-export type Table = { edition?: 1 | 2 | 3; live?: boolean; revised?: boolean; deck: Card[]; target: number }
+export type Table = {
+  set?: 'oak-1'
+  edition?: 1 | 2 | 3
+  live?: boolean
+  revised?: boolean
+  deck: Card[]
+  target: number
+}
 export function take<T>(items: T[], item: T) {
   const index = items.indexOf(item)
   if (index < 0) throw new Error('Item is missing from its source')
