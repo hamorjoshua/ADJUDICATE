@@ -60,6 +60,5 @@ export function sequence(t: Table, before: State, s: State, m: Move): Sequence |
     start,
     heading: 'Call ' + s.heard,
     cues: [{ at: 0 }, { at: 400 }, { at: 800 }, { at: 1200, score: result }],
-    holdMs: 4500,
   }
 }
