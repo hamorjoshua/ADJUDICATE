@@ -168,18 +168,15 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
       : hint('Tap a portrait for its talent. Choose a right below the beast you want to seat.'),
     tag(score(t, s) + ' voices')
   )
-  const waiting = s.code
-    .map((law) => {
-      const ids = s.files[law] ?? []
-      return ids.length
-        ? zone(
-            'Waiting under ' + trait(law),
-            board(ids.map((id) => portrait(id)).join('')),
-            tag('Oldest first')
-          )
-        : ''
-    })
-    .join('')
+  // Label each waiting card so the files can wrap without losing their order.
+  const files = s.code.flatMap((law) =>
+    (s.files[law] ?? []).map((id) =>
+      portrait(id, 'tile', '<span class="file-label">' + trait(law) + '</span>')
+    )
+  )
+  const waiting = files.length
+    ? zone('Waiting under', board(files.join('')), tag('Oldest first'))
+    : ''
   const gone = s.dust.length ? zone('Left the oak', board(s.dust.map((id) => portrait(id)).join(''))) : ''
   const id = Number(selection.slice(1))
   if (selection.startsWith('c') && card(id)) {
@@ -214,7 +211,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
         .join('') +
       '</div>'
   }
-  return { body: `<div class="gathering">${roots}<div>${council}${waiting}${gone}</div></div>`, dock }
+  return { body: `<div class="gathering">${roots}<div class="records">${council}${waiting}${gone}</div></div>`, dock }
 }
 
 export function history(t: Table, s: State, m: Move) {

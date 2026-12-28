@@ -26,7 +26,7 @@ import {
   type Save,
 } from './session.ts'
 import { btn, tag, hint, two } from './pieces.ts'
-import { capture, animate } from './motion.ts'
+import { capture, animate, settle } from './motion.ts'
 const presentation = (t: ReturnType<typeof tableFor>) => (t.set ? stage : archive)
 start()
 const app = document.querySelector<HTMLElement>('#app')!
@@ -108,7 +108,7 @@ function persist() {
   write(game.mode.kind, JSON.stringify(game))
   write('active', game.mode.kind)
 }
-function change(next: Save) {
+function change(next: Save, deal = true) {
   game = next
   table = tableFor(next.mode)
   states = replay(table, game.moves)
@@ -116,7 +116,7 @@ function change(next: Save) {
   demo = null
   dialog.close()
   persist()
-  drawBoard('new')
+  drawBoard(deal ? 'deal' : 'new')
 }
 function startNew(kind: 'challenge' | 'journey' | 'single') {
   const old = slots[kind]?.mode
@@ -223,7 +223,20 @@ function endPanel() {
     '</section>'
   )
 }
-function drawBoard(reason: 'new' | 'play' | 'select' | 'guide') {
+// Keep the same card sizes while inspecting a card. The drawer may
+// temporarily cover some table space, but should not rearrange the hand.
+function fitBoard() {
+  if (!app.classList.contains('named')) return
+  const wrap = main.querySelector<HTMLElement>('.wrap')!
+  const height = main.clientHeight + (footer.querySelector<HTMLElement>('.dock')?.offsetHeight ?? 0)
+  wrap.classList.remove('compact')
+  if (wrap.offsetHeight > height) wrap.classList.add('compact')
+}
+new ResizeObserver(fitBoard).observe(main)
+
+function drawBoard(reason: 'deal' | 'new' | 'play' | 'select' | 'guide') {
+  settle()
+  const reset = reason === 'new' || reason === 'deal'
   const before = reason === 'play' || reason === 'guide' ? capture() : new Map()
   const scroll = main.scrollTop
   const rails = new Map(
@@ -240,9 +253,12 @@ function drawBoard(reason: 'new' | 'play' | 'select' | 'guide') {
   const view = scene(t, state, legal(t, state), selection)
   app.classList.toggle('named', !!t.set)
   header.innerHTML =
-    '<div class="canopy"><h1>' +
+    '<div class="scoreline"><h1>' +
     title +
-    '</h1><div class="tally">' +
+    '</h1>' +
+    tag(modeLabel(mode)) +
+    tag(turn(state)) +
+    '<div class="tally">' +
     tag(units) +
     '<b>' +
     points +
@@ -267,10 +283,7 @@ function drawBoard(reason: 'new' | 'play' | 'select' | 'guide') {
     : ''
   const last = moves.length ? explain(t, line[line.length - 2]!, moves.at(-1)!) : ''
   main.innerHTML =
-    '<div class="wrap"><div class="status">' +
-    tag(modeLabel(mode)) +
-    tag(turn(state)) +
-    '</div>' +
+    '<div class="wrap">' +
     (!t.set && !demo
       ? '<div class="old-print">' +
         archive.title +
@@ -298,13 +311,14 @@ function drawBoard(reason: 'new' | 'play' | 'select' | 'guide') {
       '<div class="tools">' +
       toolbar() +
       '</div>'
-  if (reason !== 'new') {
+  fitBoard()
+  if (!reset) {
     for (const el of main.querySelectorAll<HTMLElement>('[data-rail]'))
       el.scrollLeft = rails.get(el.dataset.rail) ?? 0
   }
   // Selection and ordinary moves preserve the scroll container. Return to the
   // top only when a deal starts, the guide opens or an end result appears.
-  main.scrollTop = reason === 'new' || (reason === 'play' && ended) ? 0 : scroll
+  main.scrollTop = reset || (reason === 'play' && ended) ? 0 : scroll
   // A new dispute may start while the player is deep in the files.
   // Keep selections still, but bring newly contested evidence into view.
   if (reason === 'play' && !ended) {
@@ -317,7 +331,7 @@ function drawBoard(reason: 'new' | 'play' | 'select' | 'guide') {
     const update = app.querySelector<HTMLElement>('.live')
     if (update) update.textContent = last + ' · ' + points + ' of ' + t.target
   }
-  animate(before)
+  if (before.size || reason === 'deal') animate(main, before)
 }
 function show(heading: string, body: string, preserve = false) {
   const top = preserve ? dialog.scrollTop : 0
@@ -547,7 +561,7 @@ function select(button: HTMLButtonElement) {
       break
     case 'switch': {
       const s = slots[id as Mode['kind']]
-      if (s) change(s)
+      if (s) change(s, false)
       break
     }
     case 'practice':
@@ -628,4 +642,4 @@ live.className = 'live'
 live.setAttribute('role', 'status')
 app.append(live)
 persist()
-drawBoard('new')
+drawBoard(!active && !game.moves.length ? 'deal' : 'new')
