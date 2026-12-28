@@ -10,7 +10,7 @@ The ford is gone. Both banks have come to the last dry tree. Each time you seat 
 
 ## Play
 
-Tap the deal name to reread its story or a portrait to learn about the character. A ruling shows who takes the seat, where the other beast goes and how the council total changes. Tap **Skip animation** or press Escape to go straight to the board. Open **Rules** to turn these sequences off. They also respect reduced motion. After losing a standalone deal you can retry the same order and rank. A lost run still ends.
+Tap the deal name to reread its story or a portrait to learn about the character. A ruling shows who takes the seat, where the other beast goes and how the council total changes. The completed result stays visible for about four seconds. Tap **Skip animation** during the reveal, **Continue** afterward, or press Escape at any time to return to the board early. Open **Rules** to turn these sequences off. They also respect reduced motion. After losing a standalone deal you can retry the same order and rank. A lost run still ends.
 
 Tap **Tips** for a walkthrough of your own board. Use **Next** and **Back** or play a move at any time. New tips appear as you encounter new situations. **Skip tips** turns them off. Tap **Tips** to revisit the current position or open **Rules** to turn automatic tips back on or restart them. Players with a game already underway can opt in there. Tip preferences are separate from your moves and saves.
 

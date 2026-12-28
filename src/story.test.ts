@@ -33,8 +33,11 @@ test('Rulings account for the seat, bonuses and returning lenders across all dea
         [...turn.html.matchAll(/data-beat="(\d+)"/g)].map((m) => Number(m[1])),
         turn.cues.map((_, k) => k)
       )
+      assert.ok(turn.cues.length > 0)
+      // The last fade-in takes 320 ms. Leave at least four seconds after it.
+      assert.ok(turn.holdMs - 320 >= 4000)
       for (const [i, cue] of turn.cues.entries()) {
-        assert.ok(cue.at < turn.duration)
+        assert.ok(cue.at >= 0)
         if (i) assert.ok(turn.cues[i - 1]!.at < cue.at)
       }
     }
