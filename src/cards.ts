@@ -42,6 +42,14 @@ export const book = {
     value: ({ card, state }) =>
       state.grounds[card.id] === card.emblem && state.code.includes(card.emblem) ? 6 : 0,
   },
+  Appeal: {
+    text: '+9 if you upheld a lower law against a higher one.',
+    value: ({ state, card }) => (state.appeals.includes(card.id) ? 9 : 0),
+  },
+  Redress: {
+    text: '+10 if dissent decided this card’s case.',
+    value: ({ state, card }) => (state.redress.includes(card.id) ? 10 : 0),
+  },
 } satisfies Record<string, Clause>
 
 export type Power = keyof typeof book
@@ -77,7 +85,7 @@ export type Card = {
   power: Power | null
   extra?: Power[]
 }
-export type Table = { live?: boolean; deck: Card[]; target: number }
+export type Table = { live?: boolean; revised?: boolean; deck: Card[]; target: number }
 export function take<T>(items: T[], item: T) {
   const index = items.indexOf(item)
   if (index < 0) throw new Error('Item is missing from its source')

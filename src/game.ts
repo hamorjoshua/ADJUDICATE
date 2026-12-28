@@ -11,12 +11,15 @@ export interface State {
   // A loan retains the original grounds. Free verdicts and amnesty have none.
   grounds: Partial<Record<number, Trait>>
   files: Partial<Record<Trait, number[]>>
+  appeals: number[]
+  redress: number[]
   chambers: number[]
   dust: number[]
   used: number[]
   actionTaken: boolean
   // In live play the defeated law gets the next case it distinguishes.
   dissent: Trait | null
+  waiting: Trait[]
   stayed: { id: number; due: number }[]
   skipped: Trait | null
   heard: number
@@ -27,12 +30,15 @@ export function initial(t: Table): State {
     code: [],
     grounds: {},
     files: {},
+    appeals: [],
+    redress: [],
     chambers: [],
     dust: [],
     used: [],
     actionTaken: false,
     skipped: null,
     dissent: null,
+    waiting: [],
     stayed: [],
     heard: 0,
   }
@@ -58,7 +64,8 @@ export function ruling(t: Table, s: State) {
     const side = reasons.findIndex((list) => list.includes(law))
     return side >= 0 && law !== s.skipped ? [{ law, side }] : []
   })
-  const preferred = claims.find((c) => c.law === s.dissent)
+  // A different, dormant seal cannot silence a fresh objection.
+  const preferred = [s.dissent, ...s.waiting].flatMap((law) => claims.filter((c) => c.law === law))[0]
   const contested = new Set(claims.map((c) => c.side)).size === 2
   const options = preferred ? [preferred] : t.live && contested ? claims : claims.slice(0, 1)
   return {
@@ -70,6 +77,15 @@ export function ruling(t: Table, s: State) {
     law: options[0]?.law ?? null,
     reasons,
   }
+}
+// Deciding a case on color gives the other color standing. Deciding on
+// emblem does the same for the opposing emblem. Existing laws keep rank.
+export function reply(t: Table, s: State, side: number, law: Trait | null) {
+  if (!t.revised || !law) return null
+  const winner = t.deck[s.docket[side]!]!,
+    loser = t.deck[s.docket[1 - side]!]!
+  const trait = law === winner.color ? loser.color : loser.emblem
+  return trait === law || s.code.includes(trait) ? null : trait
 }
 export function legal(t: Table, s: State): Move[] {
   if (outcome(t, s) !== 'playing') return []
@@ -109,23 +125,57 @@ function swap<T>(items: T[], a: number, b: number) {
   items[a] = items[b]!
   items[b] = first
 }
+function clearSeal(s: State, law: Trait) {
+  if (s.dissent === law) s.dissent = s.waiting.shift() ?? null
+  else s.waiting = s.waiting.filter((next) => next !== law)
+}
 // Apply a move selected from legal(). Files persist for exactly one enactment.
 export function play(t: Table, state: State, m: Move): State {
-  const s = structuredClone(state)
+  const s: State = {
+    ...state,
+    code: [...state.code],
+    chambers: [...state.chambers],
+    used: [...state.used],
+    dust: [...state.dust],
+    docket: [...state.docket],
+    stayed: [...state.stayed],
+    grounds: { ...state.grounds },
+    files: { ...state.files },
+    appeals: [...state.appeals],
+    redress: [...state.redress],
+    waiting: [...state.waiting],
+  }
   switch (m[0]) {
     case 'rule': {
       const [, side, law, rank] = m
+      const counter = reply(t, s, side, law)
       if (t.live) {
         const { claims, preferred, contested } = ruling(t, s)
-        if (preferred) s.dissent = null
-        else if (contested && !s.dissent) s.dissent = claims.find((c) => c.side !== side)!.law
+        const winner = s.docket[side]!
+        if (preferred) s.redress.push(winner)
+        if (
+          law &&
+          contested &&
+          claims.some((c) => c.side !== side && s.code.indexOf(c.law) < s.code.indexOf(law))
+        )
+          s.appeals.push(winner)
+        if (preferred) clearSeal(s, preferred.law)
+        else if (contested) {
+          const losing = claims.find((c) => c.side !== side)!.law
+          if (!s.dissent) s.dissent = losing
+          else if (t.revised) s.waiting.push(losing)
+        }
       }
       const pair = s.docket.splice(0, 2)
       if (law && rank >= 0) s.code.splice(rank, 0, law)
+      if (counter) {
+        s.code.push(counter)
+        s.files[counter] = []
+      }
       s.chambers.push(pair[side]!)
       if (t.live && law) s.grounds[pair[side]!] = law
       const loser = pair[1 - side]!
-      if (law) (s.files[law] ??= []).push(loser)
+      if (law) s.files[law] = [...(s.files[law] ?? []), loser]
       else s.dust.push(loser)
       s.heard++
       s.chambers.push(...s.stayed.filter((c) => c.due === s.heard).map((c) => c.id))
@@ -137,18 +187,18 @@ export function play(t: Table, state: State, m: Move): State {
     case 'plead':
       if (t.live) {
         s.stayed.push({ id: take(s.chambers, m[1]), due: s.heard + 2 })
-        if (s.dissent === m[2]) s.dissent = null
+        clearSeal(s, m[2])
       } else s.docket.push(take(s.chambers, m[1]))
       s.skipped = m[2]
       return s
     case 'repeal':
     case 'keep': {
       const law = m[2],
-        released = s.files[law] ?? []
+        released = [...(s.files[law] ?? [])]
       s.dust.push(take(s.chambers, m[1]))
       delete s.grounds[m[1]]
       take(s.code, law)
-      if (s.dissent === law) s.dissent = null
+      clearSeal(s, law)
       if (m[0] === 'keep') s.chambers.push(released.shift()!)
       s.docket.push(...released)
       delete s.files[law]

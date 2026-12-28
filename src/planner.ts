@@ -1,60 +1,70 @@
-import { ruling, initial, play, score, outcome, legal, type Move, type State } from './game.ts'
+import { initial, play, legal, score, outcome, type Move, type State, value } from './game.ts'
 import type { Table } from './cards.ts'
 import { random } from './stock.ts'
-// The decision function only receives a projection of the public board.
-// The engine alone advances the actual stack when a move reveals cards.
-export function plan(t: Table, policy: number) {
-  const r = random(policy)
-  const moves: Move[] = []
-  let s = initial(t),
+import { visible } from './previous.ts'
+
+// Only this loop has the unexposed cards. The policy gets a fresh projection
+// on each decision. It does not receive the seed, guide or target.
+export function plan(t: Table, policy: number | null) {
+  // A null policy removes all random variation for the deterministic check.
+  const r = policy === null ? () => 0.5 : random(policy)
+  let state = initial(t),
     peak = 0
-  while (outcome(t, s) === 'playing') {
-    const open = visible(t, s)
-    const choices = legal(open, s)
-    let best = -Infinity,
-      winner: Move | undefined
-    for (const m of choices) {
-      const v = priority(open, s, m) + noise * (r() + r() - 1)
-      if (v > best) {
-        best = v
-        winner = m
-      }
-    }
-    if (!winner || moves.length > 240) throw Error('Unresolved decision')
-    moves.push(winner)
-    s = play(t, s, winner)
-    peak = Math.max(peak, score(t, s))
+  const moves: Move[] = []
+  while (outcome(t, state) === 'playing') {
+    const open = visible(t, state)
+    const m = choose({ ...open, target: Infinity }, state, r)
+    if (!m || moves.length > 240) throw Error('Unresolved decision')
+    state = play(t, state, m)
+    moves.push(m)
+    peak = Math.max(peak, score(t, state))
   }
   return { moves, peak }
 }
-function visible(t: Table, s: State): Table {
-  const known = new Set([
-    ...s.docket.slice(0, 6),
-    ...s.chambers,
-    ...s.dust,
-    ...s.stayed.map((c) => c.id),
-    ...Object.values(s.files).flat(),
-  ])
-  const deck: Table['deck'] = []
-  for (const id of known) deck[id] = t.deck[id]!
-  return { ...t, deck }
+// Evaluate verdicts after one intervention as well as direct verdicts.
+// Value a loan only if another hearing can actually bring it back.
+function held(t: Table, s: State) {
+  const left = Math.floor(s.docket.length / 2)
+  let v = score(t, s) + 3.6 * left
+  for (const { id, due } of s.stayed) if (s.heard + left >= due) v += value(t, s, id) * 0.91
+  return v
 }
-// Look through the public hearings only. Estimate the next two winners
-// using their face values, without simulating additional interventions.
-function forecast(t: Table, s: State, offset: number) {
-  const pair = s.docket.slice(offset, offset + 2)
-  if (pair.length < 2 || pair.some((id) => !t.deck[id])) return 0
-  const { options } = ruling(t, { ...s, docket: pair, skipped: offset === 0 ? s.skipped : null })
-  return Math.max(...(options.length ? options.map((c) => pair[c.side]!) : pair).map((i) => t.deck[i]!.value))
+function decisions(t: Table, s: State, deep: boolean) {
+  const rows: { m: Move; next: State; v: number }[] = []
+  const actions = legal(t, s)
+  function verdicts(start: State, choices: Move[], first?: Move) {
+    for (const v of choices) {
+      if (v[0] !== 'rule') continue
+      const next = play(t, start, v)
+      rows.push({ m: first ?? v, next, v: held(t, next) })
+    }
+  }
+  verdicts(s, actions)
+  for (const m of actions) {
+    if (m[0] === 'rule' || (!deep && m[0] !== 'plead')) continue
+    if (m[0] === 'exchange' && !t.deck[s.docket[m[2] + 2]!]) continue
+    const n = play(t, s, m)
+    verdicts(n, legal(t, n), m)
+  }
+  return rows
 }
-function priority(t: Table, s: State, m: Move) {
-  const n = play(t, s, m)
-  let v = score(t, n) - score(t, s)
-  if (m[0] === 'rule') return v + 0.63 * forecast(t, n, 0) + 0.32 * forecast(t, n, 2)
-  v += forecast(t, n, 0) + 0.63 * forecast(t, n, 2) + 0.32 * forecast(t, n, 4)
-  if (m[0] === 'plead') return v + t.deck[m[1]]!.value * 0.92 - 1
-  if (m[0] === 'repeal' || m[0] === 'keep')
-    return v + Math.min(4, (n.docket.length - s.docket.length) * 1.1) - 1.4
-  return v - 1.65
+export function choose(t: Table, s: State, r: () => number) {
+  const rows = decisions(t, s, true)
+  for (const row of rows) row.v += 0.85 * (r() - r())
+  rows.sort((a, b) => b.v - a.v)
+  let best = -Infinity,
+    winner = rows[0]!.m
+  for (const row of rows.slice(0, 4)) {
+    let v = row.v
+    const next = row.next
+    if (next.docket.length >= 2 && t.deck[next.docket[0]!] && t.deck[next.docket[1]!]) {
+      const replies = decisions(t, next, false)
+      v += 0.83 * (Math.max(...replies.map((x) => x.v)) - held(t, next))
+    }
+    if (v > best) {
+      best = v
+      winner = row.m
+    }
+  }
+  return winner
 }
-const noise = 1.6

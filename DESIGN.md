@@ -4,9 +4,11 @@
 
 Two parties face each other. The next four docket cards are public. Ignore traits both parties share. If no law distinguishes the pair, choose a side and insert one of its unique traits into the code. If the traits are identical, either side can win freely. Each button shows projected Chambers value, or the range across available ranks.
 
-When all applicable laws agree, the highest one decides. When opposing laws apply, cite a law on either side. If the dissent seal is vacant the highest opposing law takes it. The next time that law distinguishes two parties it decides the case and the seal clears. Intervening disputes cannot displace it. A plea against that law or its repeal also clears the seal.
+A verdict also gives the losing side standing. Cite or create a color law and the loser’s color enters last if absent. For an emblem, the corresponding emblem enters last. Existing laws keep their place. A free verdict creates neither law. The new law starts with an empty file.
 
-For example, suppose Red ranks above Key. Red Moon faces Blue Key. Choose Red and Key receives the seal. In a later case between Red Leaf and Blue Key, the lower-ranked Key now binds. Red still outranks it in the written code.
+When all applicable laws agree, the highest decides. When they conflict, the bench shows the ranked code, highlighted grounds, pending seals and the next two public pairs. Cite either side. The highest opposing law earns a seal. A law that cannot distinguish this pair waits while another law can receive or exercise a seal. The oldest applicable seal binds the verdict, then clears. A binding hearing creates no new seal. Pleading against a sealed law or repealing it clears that seal.
+
+For example, first rule on Red over Blue. Blue enters second. When a Red Moon faces a Blue Key, citing Blue against Red earns the winner’s Appeal bonus if printed. Red gains dissent. It will bind the next hearing it distinguishes unless an older applicable seal or a challenge intervenes. A winner with Redress gets 10 additional points when dissent decides its case. Appeal pays 9 when a lower law prevails over a higher opposing law.
 
 Keep the winner in Chambers. Record the deciding law and file the loser under that law, oldest first. Free verdicts send the loser to dust. Mandate and Writ ask whether the winner’s own color or emblem decided its case and remains in the code. Bloc asks whether another retained winner shares the same grounds. A free verdict and a card retained by Amnesty have no grounds.
 
@@ -20,32 +22,38 @@ Check the current value of Chambers after every action. Win immediately at targe
 
 ## Shuffles, ranks and runs
 
-The live catalogue has 192 entries. Each shuffles one of eight original card sets and assigns printed abilities from a ten-ability edition. A local bag draws without replacement. The catalogue is finite and its orders can recur in later cycles. The game saves the deal, starting rank, reward choices and move list. Reloading restores the same game. A fresh attempt draws another order.
+The live catalogue has 192 entries. Each shuffles one of eight original card sets and assigns printed abilities from a pool of twelve abilities. A local bag draws without replacement. The catalogue is finite and its orders can recur in later cycles. The game saves the deal, starting rank, reward choices and move list. Reloading restores the same game. A fresh attempt draws another order. New saves record edition 2. Unversioned ranked saves resume under the first edition, including reward offers and guide decisions. The original practice puzzles remain separate.
 
 In a three-deal run, each new stage adds two ranks up to rank 8. Offers depend on the draw and previous choice. A reward adds a scoring ability to a card serial for the rest of the run. The same recipient cannot receive both rewards, and no reward duplicates the recipient’s print. The reference line stays legal. A reward can bring victory forward.
 
-## What the bot can establish
+## Difficulty and card text
 
-The planner measures immediate changes in Chambers and estimates the next winners by face value. It sees the current hearing, the two public pairs, Chambers, loans, dust and the files.
+The planner compares a direct verdict with a verdict after one intervention. It checks a second hearing for the four most promising lines and discounts loans that may return. It sees the present hearing, two more pairs, Chambers, loans, dust and files. The decision function receives a new public projection on each move. It has no deck seed, solution or threshold.
 
-To regenerate the bank run `node scripts/rank.ts > candidate.ts` outside the app and compare with `src/catalogue.ts`. For each seed the script samples 30 trials with different decision seeds, ranks their peak scores and sets targets near the 8th through 78th percentiles in ten-point steps. Each target must exceed the last and the total span must be at least eight points. Reject a deal if the hardest threshold exceeds the best demonstrated score or if the best line can still beat the lowest threshold without text. The test suite replays a legal winning guide at all 1,536 shuffle and rank combinations.
+To reproduce the 192 shuffles, run `node scripts/rank.ts > candidate.ts` and compare with `src/catalogue.ts`. Fourteen trials of the earlier policy anchor the opening ranks. Eighteen trials of the new planner set the upper targets. Rank 8 takes the highest demonstrated peak. Require strictly increasing targets spanning at least 14 points. Reject the guide if it can still beat Rank 1 with all text stripped. The selected guide must include at least two freely disputed verdicts and one binding dissent. The tests replay winning guides at all 1,536 combinations of shuffle and rank.
 
-Run `node scripts/benchmark.ts` for ten other decision seeds per shuffle. Each of the 1,920 trials contributes to all eight thresholds. **Read** uses the legal moves and values on the printed cards. **Unread** replays decisions planned on plain faces, with the real card text still resolving. **Plain** disables abilities for both planning and scoring. Targets stay fixed throughout.
+Run `node scripts/benchmark.ts` for five other decision seeds per shuffle. All 960 attempts contribute to each rank. **Before** uses the new planner on the previous rules, decks and targets. **Read** uses that planner on the revised game. **Unread** plans on blank cards and replays those decisions with the printed effects still in force. **Plain** also removes the effects from scoring. **Earlier planner** runs the earlier policy on the revised game, with support for the available moves.
 
-| Rank | Read | Unread | Plain |
-| ---: | ---: | ---: | ---: |
-| 1 | 93.5% | 67.9% | 12.2% |
-| 2 | 81.4% | 54.7% | 7.5% |
-| 3 | 69.5% | 46% | 5.3% |
-| 4 | 57.3% | 37.4% | 2.8% |
-| 5 | 45.9% | 30.8% | 1.9% |
-| 6 | 35.2% | 25.1% | 1.1% |
-| 7 | 26.5% | 20.2% | 0.4% |
-| 8 | 19.7% | 15.1% | 0.1% |
+| Rank | Before | Read | Unread | Plain | Earlier planner |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 96.0% | 96.5% | 48.1% | 2.5% | 91.5% |
+| 2 | 91.4% | 93.3% | 38.6% | 1.1% | 70.7% |
+| 3 | 85.8% | 87.6% | 31.6% | 0.7% | 54.2% |
+| 4 | 79.6% | 81.3% | 19.1% | 0.0% | 30.8% |
+| 5 | 74.2% | 73.1% | 12.8% | 0.0% | 21.0% |
+| 6 | 65.9% | 48.4% | 5.6% | 0.0% | 10.2% |
+| 7 | 58.2% | 26.5% | 2.1% | 0.0% | 4.2% |
+| 8 | 49.3% | 13.3% | 0.5% | 0.0% | 1.4% |
 
-In the 192 rank 8 guides, 288 verdicts let the player choose between opposing laws and 84 enforced dissent. There were 602 pleas and 158 repeals, including 45 that kept the oldest loser. The original eight guides used 3 pleas and 32 repeals. A seal can be challenged or remain unused when no matching dispute follows.
+A second check removes random variation in the planner’s scores. It won 85 of 192 previous Rank 8 deals and 26 of 192 revised deals.
 
-The guide selector sees the complete trial results. The benchmark uses the same shuffles and planner family with different decision seeds. Filtering explicitly favors guides that rely on text. These comparisons measure this policy on this bank. They cannot establish human difficulty, prove that every winning route requires an ability or predict results for another bot. A run with extra abilities can be easier.
+## What happened in play
+
+The old guides had 288 open disputes and 84 binding dissents across 192 deals. The new guides have **875 open disputes** in 2,798 verdicts and **417 binding dissents**. Of those seals, 317 forced a result where the laws disagreed and 150 overrode the side favored by the highest law. The guides used 970 pleas and 457 repeals, including 74 with Amnesty.
+
+Across the 960 separate Rank 8 attempts, there were 3,835 open disputes and 1,428 binding dissents in 12,704 verdicts. Of the binding dissents, 1,078 settled a conflict and 540 reversed the highest law. A seal can expire on an uncontested hearing. These counts separate a free choice from a hearing where dissent removes that choice.
+
+The guide selector sees the final scores. The additional trials include wins and losses, use different decision seeds and share the same catalogue and planner family. These are repeated trials on selected decks. They cannot establish human difficulty, predict another bot’s win rate or prove that every winning route needs an ability. Run rewards can lower difficulty.
 
 ## Extending the cards
 

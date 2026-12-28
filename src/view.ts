@@ -1,4 +1,4 @@
-import { ruling, play, score, value, type State, type Move } from './game.ts'
+import { reply, ruling, play, score, value, type State, type Move } from './game.ts'
 import type { Table } from './cards.ts'
 import {
   choose,
@@ -51,7 +51,8 @@ export function explain(t: Table, s: State, m: Move): string {
           ? ' by free verdict'
           : m[3] < 0
             ? ' under ' + m[2]
-            : ' and rank ' + m[2] + ' at ' + (m[3] + 1))
+            : ' and rank ' + m[2] + ' at ' + (m[3] + 1)) +
+        (reply(t, s, m[1], m[2]) ? ' · add ' + reply(t, s, m[1], m[2]) + ' last' : '')
       )
     case 'plead':
       return (t.live ? 'Lend ' : 'Return ') + name(m[1]) + ' to skip ' + m[2]
@@ -78,7 +79,14 @@ export function rules(t: Table) {
   return [
     'Keep winners in chambers until their current total reaches the target. Each case has two parties. The next two hearings are public. Tap a party to see the effect of each possible verdict.',
     'If no law applies, choose a winner’s unique trait and insert it into the code. If the traits are identical you choose freely. A shared trait cannot decide.',
-    'When laws favor both sides, you may cite either side. The highest opposing law gets the dissent seal if vacant. A sealed law must win the next hearing it distinguishes, unless challenged. The seal then clears. Laws favoring just one side apply in order.',
+    ...(t.revised
+      ? [
+          'Each ruling also gives the losing party a precedent. Rule on color and the other color enters last. Rule on an emblem and the other emblem enters last. Laws already in the code keep their rank.',
+          'If both sides have grounds, cite either side. The highest opposing law earns a dissent seal. The oldest seal that distinguishes the parties binds the court, then clears. The ◆ numbers give seal order. Other seals wait. Pleading against or repealing a sealed law also clears its seal.',
+        ]
+      : [
+          'When laws favor both sides, you may cite either side. The highest opposing law gets the dissent seal if vacant. A sealed law must win the next hearing it distinguishes, unless challenged. The seal then clears. Laws favoring just one side apply in order.',
+        ]),
     'Tap a card in chambers to challenge a law. A plea lends the card for two verdicts, skips the law for this case and keeps its file intact. When no other law applies choose freely. Only one plea per hearing.',
     'Before a plea, you may take one chamber action. Repeal costs a matching card permanently. All losing parties filed under that law return to the docket in order. Exchange and Priority are alternative actions.',
     'File the loser under the deciding law or send it to dust on a free verdict. Winners remember the law that decided their case. A free verdict or amnesty supplies no law. Check bonuses after each move. Below target, you lose with fewer than two docket cards left.',
@@ -107,25 +115,27 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
       .map((law) => {
         const options = choices.filter((m) => m[2] === law),
           m = options[0]!
+        const standing = m[0] === 'rule' ? reply(t, s, i, m[2]) : null
+        const counter = standing ? hint(standing + ' enters last') : ''
         if (options.length > 1) {
           const totals = options.map(price)
           const low = Math.min(...totals),
             high = Math.max(...totals)
           return choose(
             'rank-' + i + '-' + law,
-            'Write ' + law + ' · ' + low + (low === high ? '' : '–' + high) + ' ›',
+            'Write ' + law + ' · ' + low + (low === high ? '' : '–' + high) + ' ›' + counter,
             'primary'
           )
         }
         const name = law ? (m[3] === -1 ? 'Cite ' : 'Favor ') + law : 'Keep ' + party.value
         const seal =
-          t.live && decision?.contested && !decision.preferred && !s.dissent
+          t.live && decision?.contested && !decision.preferred && (t.revised || !s.dissent)
             ? decision.claims.find((c) => c.side !== i)?.law
             : null
         return commit(
           moves,
           m,
-          name + ' · ' + price(m) + (seal ? hint(seal + ' gets dissent') : ''),
+          name + ' · ' + price(m) + counter + (seal ? hint(seal + ' gets dissent') : ''),
           'primary'
         )
       })
@@ -146,26 +156,62 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
         : s.skipped
           ? 'Free verdict'
           : 'Hear the parties'
-  let consequence =
-    decision?.contested && t.live && !decision.preferred
-      ? s.dissent
-        ? s.dissent + ' already holds the seal. Choose either side.'
-        : 'Choose either side. The leading opposing law gets the next dispute it can decide.'
-      : s.skipped
-        ? 'The plea suspends ' + s.skipped + ' for this case.'
-        : decision?.law
-          ? 'Only the controlling law may decide. Challenge it from chambers.'
-          : 'Your reason becomes law. Numbers on verdicts show the new total.'
+  let consequence = s.skipped
+    ? 'The plea suspends ' + s.skipped + ' for this case.'
+    : decision?.law
+      ? 'Only the controlling law may decide. Challenge it from chambers.'
+      : 'Your reason becomes law. Numbers on verdicts show the new total.'
   if (!decision?.reasons[0]?.length && active)
     consequence = 'The two parties share both traits. Keep either without a law.'
+  const seals = [s.dissent, ...s.waiting].filter((law) => law !== null)
+  const dispute = t.live && (decision?.contested || decision?.preferred)
+  // Use the same physical docket cards here instead of rendering a second copy.
+  const evidence = dispute
+    ? '<section class="evidence" aria-label="Evidence"><div class="law-order">' +
+      tag('Code') +
+      s.code
+        .map((law, i) => {
+          const ground = decision?.claims.find((c) => c.law === law)
+          const seal = seals.indexOf(law)
+          return (
+            '<span class="' +
+            (law === s.skipped ? 'stayed' : ground ? 'argued' : '') +
+            '">' +
+            (i + 1) +
+            ' ' +
+            law +
+            (seal < 0 ? '' : '<b aria-label="Dissent ' + (seal + 1) + '">◆' + (seal + 1) + '</b>') +
+            '</span>'
+          )
+        })
+        .join('') +
+      '</div>' +
+      [2, 4]
+        .filter((i) => s.docket[i + 1] !== undefined)
+        .map(
+          (i) =>
+            '<div class="brief">' +
+            tag(i === 2 ? 'Next' : 'Then') +
+            card(s.docket[i]!) +
+            card(s.docket[i + 1]!) +
+            '</div>'
+        )
+        .join('') +
+      (s.docket.length < 4 ? hint('Final pair on the docket') : '') +
+      '</section>'
+    : ''
   const bench = active
-    ? '<div class="bench"><div class="bench-title">' +
-      tag('In session') +
+    ? '<div class="bench' +
+      (dispute ? ' dispute' : '') +
+      '"><div class="bench-title">' +
+      (dispute ? '' : tag('In session')) +
       '<h2>' +
       argument +
       '</h2>' +
-      hint(consequence) +
-      '</div><div class="parties">' +
+      (dispute ? '' : hint(consequence)) +
+      '</div>' +
+      evidence +
+      '<div class="parties">' +
       caseSide(0) +
       caseSide(1) +
       '</div></div>'
@@ -213,12 +259,16 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
         const files = s.files[law] ?? []
         return (
           '<div class="law ' +
-          (s.dissent === law ? 'sealed' : '') +
+          (seals.includes(law) ? 'sealed' : '') +
           '">' +
           row(
             '<strong>' + String(i + 1) + '</strong>',
             stamp(law),
-            hint((s.dissent === law ? 'Dissent · ' : '') + files.length + ' filed')
+            hint(
+              (seals.includes(law) ? 'Dissent ' + (seals.indexOf(law) + 1) + ' · ' : '') +
+                files.length +
+                ' filed'
+            )
           ) +
           (files.length ? rail(law, files.map((id) => card(id)).join('')) : '') +
           '</div>'
@@ -252,7 +302,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string): Sce
     chamber +
     stayed +
     '</div><div>' +
-    next +
+    (dispute ? '' : next) +
     code +
     dust +
     '</div></div>'
