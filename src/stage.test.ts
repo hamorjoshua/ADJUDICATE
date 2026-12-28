@@ -7,7 +7,9 @@ import { explain, scene, turn } from './stage.ts'
 import { projection, talentMarks } from './voices.ts'
 import { orders } from './print.ts'
 
-const mode = challenge(0, 7)
+// Use the first printing for these particular board positions and totals.
+// The full intervention/projection sweep below runs on the current catalogue.
+const mode = { ...challenge(0, 7), set: 'oak-1' as const }
 const table = tableFor(mode)
 const line = replay(table, guideFor(mode))
 function view(step: number, selection = '', target = table.target) {

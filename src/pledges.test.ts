@@ -1,0 +1,93 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { deal, orders, printed } from './print.ts'
+import { initial, legal, play, value, type Move } from './game.ts'
+import { pledgeBonus, pledgeText } from './pledges.ts'
+import { projection } from './voices.ts'
+import { face, wording } from './faces.ts'
+
+test('home pledges look at different parts of the same public board', () => {
+  // Crook, Brindle, Aunt Bracken, Mire, Bailiff Moss, Clove, Sedge
+  const t = deal(['O25', 'O01', 'O37', 'O38', 'O10', 'O11', 'O08', 'O02', 'O03'], Infinity)
+  const s = initial(t)
+  s.chambers = [0, 1, 2, 3, 4]
+  s.docket = [5, 6, 7, 8]
+  const bonuses = () => s.chambers.slice(0, 5).map((id) => pledgeBonus(t, s, t.deck[id]!))
+  assert.deepEqual(bonuses(), [0, 0, 0, 0, 0]) // A Wood beast cannot be its own ally.
+  s.code = ['Blue', 'Crown', 'Star']
+  s.files.Blue = [6]
+  s.chambers.push(5)
+  s.docket = [7, 8]
+  assert.deepEqual(bonuses(), [2, 2, 2, 2, 0])
+  s.code = ['Blue', 'Star', 'Crown']
+  s.files.Blue.push(s.chambers.pop()!)
+  assert.deepEqual(bonuses(), [0, 0, 0, 2, 2])
+  assert.ok(legal(t, s).some((m) => m.join() === 'reopen,1,Blue'))
+  const result = projection(t, s, ['reopen', 1, 'Blue'])
+  assert.deepEqual([1, 3, 4].map((i) => pledgeBonus(t, result.after, t.deck[i]!)), [2, 0, 0])
+  assert.match(result.lines.join(' '), /Brindle \+2.*Mire −2.*Bailiff Moss −2/)
+})
+
+test('pledges are printed on both choices and explained in the drawer, only in this printing', () => {
+  for (const i of orders.keys()) {
+    for (const c of printed(i, 0).deck.slice(0, 2)) {
+      const text = pledgeText(c)!
+      assert.ok(face(c, 'hero').includes(text.label))
+      assert.ok(wording(c).includes(text.condition))
+    }
+    for (const c of printed(i, 0, 'oak-1').deck) {
+      assert.equal(pledgeText(c), undefined)
+      assert.doesNotMatch(wording(c), /pledge|permanent voices|first return/)
+    }
+  }
+})
+
+test('a swift lender earns three once, even after two trips, and a ribbon alone pays nothing', () => {
+  for (const ribbon of [false, true]) {
+    const t = deal(['O02', 'O01', 'O45', 'O36', 'O25', 'O06'], Infinity)
+    if (ribbon) {
+      t.deck[0]!.power = 'Priority'
+      t.deck[0]!.extra = ['Advocate']
+    }
+    let s = initial(t)
+    const moves: Move[] = [
+      ['rule', 0, 'Red', 0], ['plead', 0, 'Red'], ['rule', 1, null, -1],
+      ['plead', 0, 'Red'], ['rule', 1, null, -1],
+    ]
+    for (const move of moves) {
+      assert.ok(legal(t, s).some((m) => m.join() === move.join()))
+      s = play(t, s, move)
+      if (move[0] === 'rule' && s.heard > 1) assert.equal(value(t, s, 0), ribbon ? 1 : 4)
+    }
+  }
+})
+
+test('a successor takes the seat without a badge and carries three extra voices', () => {
+  const t = deal(['O09', 'O02', 'O06', 'O12'], Infinity)
+  const s = play(t, initial(t), ['rule', 0, 'Leaf', 0])
+  const result = projection(t, s, ['keep', 0, 'Leaf'])
+  assert.deepEqual(result.after.chambers, [1])
+  assert.equal(result.after.grounds[1], undefined)
+  assert.equal(result.points, 4)
+  assert.ok(result.lines.includes('+3 · named successor'))
+  assert.deepEqual(s.successors, [])
+})
+
+test('speaking for another home earns support only when the loan returns', () => {
+  const t = deal(['O17', 'O01', 'O45', 'O36', 'O25', 'O06', 'O41', 'O28'], Infinity)
+  let s = initial(t)
+  const moves: Move[] = [
+    ['rule', 0, 'Green', 0],
+    ['rule', 0, 'Red', 0],
+    ['plead', 0, 'Red'],
+    ['rule', 1, 'Green', -1],
+    ['rule', 0, 'Blue', 0],
+  ]
+  for (const [i, m] of moves.entries()) {
+    assert.ok(legal(t, s).some((candidate) => candidate.join() === m.join()), m.join())
+    const result = projection(t, s, m)
+    if (i === 3) assert.ok(!result.after.chambers.includes(0))
+    if (i === 4) assert.match(result.lines.join(' '), /Sweet William returns .*\+3 · first return/)
+    s = result.after
+  }
+})

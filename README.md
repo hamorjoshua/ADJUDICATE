@@ -8,6 +8,10 @@ The ford is gone. Both banks have come to the last dry tree. Each time you seat 
 
 **Use the council.** Tap a portrait for its talent. Lend a beast to waive one claim or give it up for good to renounce a right and return its waiting circle to the path. Only the voices of seated beasts count toward the target.
 
+**Read the pledge.** Each beast has a personal way to earn two more voices while seated. Heath cares about the first two rights, River about short queues and Meadow about long ones. Wood looks for company in council. Fen looks for a beast in a waiting circle. Tap a face for the exact condition.
+
+For example, when two beasts wait under River, Brindle can send them back to the path. He gains two voices for clearing the queue, but Mother Weir loses one for each beast who leaves. Check **Compare voices** for the effect of each possible seat.
+
 ## Play
 
 Tap the deal name to reread its story or a portrait to learn about the character. A ruling shows who takes the seat, where the other beast goes and how the council total changes. Tap **Skip animation** or press Escape to go straight to the board. Open **Rules** to turn these sequences off. They also respect reduced motion. After losing a standalone deal you can retry the same order and rank. A lost run still ends.
@@ -18,7 +22,7 @@ Tap **Tips** for a walkthrough of your own board. Use **Next** and **Back** or p
 
 Portrait marks show ready actions, passive effects, scoring bonuses, effects awaiting a trigger and spent actions. Tap a portrait for the full text or open **Rules** for the key.
 
-Open **Deals** to set a rank or meet all 48 characters. Each has a fixed portrait, name, pair of traits, value and talent. Each deal uses 24 of them. The game draws from 192 tested orders without replacement. Each has eight increasing targets. Undo stops at new information and the end of a live deal.
+Open **Deals** to set a rank or meet all 48 characters. Each has a fixed portrait, name, pair of traits, value, talent and pledge. Each story draws 24 different casts of 24 beasts from the full pack. The game deals all 192 tested orders without replacement. Each rank adds at least three voices to the target. Undo stops at new information and the end of a live deal.
 
 **New run** draws three orders. Each win offers three ribbons. Choose one to add a talent to the same position for the rest of the run, alongside the character’s own print. The rank rises by two per stage, up to 8.
 
@@ -35,6 +39,7 @@ Node 22.18 or newer.
 | `npm ci` | Installs what the build needs |
 | `npm run dev` | Serves the game while it is being worked on, without the offline parts |
 | `npm test` | Replays the guides at all eight ranks and runs the rule, save and frame tests |
+| `node scripts/impact.ts` | Replays both printings with one talent removed at a time |
 | `node scripts/benchmark.ts` | Measures the fixed cast with printed, ignored and blank abilities |
 | `node scripts/benchmark.ts 5 192 --archive` | Repeats the previous generated-deck benchmark |
 | `npm run frame -- check` | Verifies the shared frame is unchanged |
@@ -45,8 +50,8 @@ Anything merged into `main` is tested, built and published at <https://hamorjosh
 
 ## Maintenance
 
-- `src/cast.json` holds the named cards, traits, talents and eight lists. `src/orders.json` stores the orders, targets and top guides. Each order is a list of print keys. Preserve the order indices for saved games.
-- `src/print.ts` assigns each print a local position. `src/session.ts` manages the bag, ranks, rewards and restore checks. `src/cards.ts` and `src/game.ts` still define the same rules.
+- `src/cast.json` holds the named cards, traits, talents, pledges and eight story themes. `src/orders.json` stores the orders, targets and top guides. Each order is a list of print keys. Preserve the order indices for saved games.
+- `src/print.ts` assigns each print a local position. `src/session.ts` manages the bag, ranks, rewards and restore checks. `src/cards.ts`, `src/game.ts` and `src/pledges.ts` define the rules.
 - `src/tips.ts` chooses examples from visible cards and legal moves. `src/tour.ts` places the tips and tracks which ones have appeared.
 - `src/main.ts` handles the shell. `src/stage.ts`, `src/faces.ts` and `src/world.css` draw the board using images in `public/art/`. `src/motion.ts` follows a face when it changes places.
 - `src/stock.ts`, `src/view.ts`, past catalogues and guide policies remain for earlier saves, practice and comparisons. Never regenerate an existing set in place.

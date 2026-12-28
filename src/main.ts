@@ -2,7 +2,7 @@ import { start } from './frame/start.ts'
 import './style.css'
 import { inscription, powers, presets, type Power } from './cards.ts'
 import { deals } from './deals.ts'
-import { cast, orders, rosters, person, print, setID, setName, title } from './print.ts'
+import { cast, orders, rosterFor, person, print, talentText, setID, setName, title } from './print.ts'
 import { icon } from './icons.ts'
 import { directory, image, legend } from './faces.ts'
 import * as stage from './stage.ts'
@@ -123,9 +123,7 @@ function finishSequence() {
   explainBoard()
 }
 function rosterOf(mode: Mode) {
-  return fresh(mode) && mode.set
-    ? rosters.find((r) => r.key === orders[mode.order[indexOf(mode)]!]!.roster)
-    : undefined
+  return fresh(mode) && mode.set ? rosterFor(mode.order[indexOf(mode)]!, mode.set) : undefined
 }
 function illustrations(ids: number[]) {
   return '<div class="cameos">' + ids.map((id) => image(person(table.deck[id]!))).join('') + '</div>'
@@ -148,7 +146,7 @@ function playbill() {
       '</p></div>'
   )
 }
-function openingCard(roster: (typeof rosters)[number]) {
+function openingCard(roster: { premise: string }) {
   return (
     '<div class="invitation">' +
     illustrations([0, 1]) +
@@ -183,7 +181,7 @@ function change(next: Save, deal = true) {
 }
 function startNew(kind: 'challenge' | 'journey' | 'single') {
   const old = slots[kind]?.mode
-  const avoid = old && fresh(old) ? old.order : []
+  const avoid = old && fresh(old) && old.set === setID ? old.order : []
   const mode: Mode =
     kind === 'single'
       ? { kind, index: practice, enabled }
@@ -480,6 +478,7 @@ function setup(keep = false) {
     'Play',
     (roster
       ? tag('Playing · ' + roster.title) +
+        (table.set === 'oak-1' ? '<p>This save uses the first printing. New deals use the revised cast.</p>' : '') +
         '<p>' +
         roster.premise +
         '</p>' +
@@ -552,7 +551,10 @@ function reward() {
   const next = tableFor(
     m.kind === 'run'
       ? blank(indexOf(m) + 1)
-      : challenge(m.order[indexOf(m) + 1]!, Math.min(7, rankOf(m) + 2), m.set ? undefined : m.edition)
+      : {
+          ...challenge(m.order[indexOf(m) + 1]!, Math.min(7, rankOf(m) + 2), m.edition),
+          set: m.set,
+        }
   )
   show(
     'Choose a reward',
@@ -644,7 +646,7 @@ function select(button: HTMLButtonElement) {
       undo()
       break
     case 'cast':
-      show(setName, directory())
+      show(setName, directory(table.set))
       break
     case 'rules':
       show(
@@ -670,7 +672,7 @@ function select(button: HTMLButtonElement) {
                 '<p><b>' +
                 (table.set ? print[p].name : p) +
                 '</b> · ' +
-                (table.set ? print[p].text : inscription(table.deck[0]!, p)) +
+                (table.set ? talentText(p, table.set === setID) : inscription(table.deck[0]!, p)) +
                 '</p>'
             )
             .join('')

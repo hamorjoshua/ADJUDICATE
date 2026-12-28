@@ -957,3 +957,11 @@
     font-size: 13px;
   }
 }
+
+.hero .pledge {
+  color: var(--deep);
+  font-weight: 650;
+  font-size: 13px;
+  line-height: 1.2;
+  margin-top: 2px;
+}

@@ -1,3 +1,4 @@
+import { earnsReturn } from './pledges.ts'
 import type { Table, Trait } from './cards.ts'
 import { contribution, projection, signed, talentMarks, voices } from './voices.ts'
 import { ruling, score, value, loanTerm, outcome, type Move, type State } from './game.ts'
@@ -14,9 +15,13 @@ export const opening = (t: Table) => `${nameOf(t.deck[0]!)} and ${nameOf(t.deck[
 export const rewardLabel = (t: Table, id: number) => `Arrival ${id + 1} · ${nameOf(t.deck[id]!)}`
 export const ending = (t: Table, s: State) =>
   `${s.chambers.length} beasts hold ${score(t, s)} of the ${t.target} voices needed after ${s.heard} calls.`
-export function rules() {
+export function rules(t?: Table) {
   return [
     'Seat one of each pair at the oak. Reach the target in voices before the path runs out. Only beasts in council count. Tap any portrait to read its talent.',
+    ...(t?.set === 'oak-2' ? [
+      'Each seated beast can earn 2 extra voices for its pledge. Heath wants a right in the top two. River wants a right with at most one waiting beast. Meadow wants at least two. Wood looks for a fellow council member and Fen for a waiting beast. Tap a portrait for the exact condition.',
+      'Beasts with “A short absence” or “Speak for any beast” gain 3 voices on their first return from lending. A ribbon gives only the quicker return.',
+    ] : []),
     'Choose a home or duty that belongs to just one claimant. Grant that trait a right and place it on the bough, highest first. The other beast waits under it. Tap a right to see its badge holders, waiting beasts and matching claimants on the path. A red number shows its place in the debt queue. Without a distinct trait, seat either beast without a badge. The other leaves.',
     'An existing right can claim a seat. Cite the highest applicable right, choose either side in a conflict, or grant a fresh right to a claimant. The first opposing right you defeat is owed a seat. The oldest applicable debt binds the next choice and creates no new debt.',
     'Before a call, use one intervention or renounce a matching right. Renouncing costs the seated beast forever, clears the debt and returns the waiting circle to the path. Open Interventions to choose an effect and review its cost. Tap Council or Waiting on a phone to find a beast. Compare voices explains the totals under each pair.',
@@ -30,8 +35,11 @@ export function explain(t: Table, s: State, m: Move): string {
   switch (m[0]) {
     case 'rule':
       return `Seat ${who}${m[2] ? (m[3] < 0 ? ' by ' : ' and grant ') + trait(m[2]) + (m[3] < 0 ? '' : ' at ' + (m[3] + 1)) : ' without a badge'}`
-    case 'plead':
-      return `Lend ${who} through call ${s.heard + loanTerm(t, m[1])} to waive ${trait(m[2])}`
+    case 'plead': {
+      const gains = earnsReturn(t.deck[m[1]]!) && !s.lent.includes(m[1])
+      return `Lend ${who} through call ${s.heard + loanTerm(t, m[1])} to waive ${trait(m[2])}` +
+        (gains ? ' · +3 on return' : '')
+    }
     case 'repeal':
     case 'keep': {
       const ids = s.files[m[2]] ?? []

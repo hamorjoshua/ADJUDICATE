@@ -4,15 +4,48 @@
 
 Every deal brings 24 of the 48 beasts to the oak. The bough orders rights from highest to lowest. The number in a red loop is a debt’s place in the queue. The number on a face is its printed value. Under a seated beast, its badge and current contribution can change separately.
 
-The eight rosters each supply 24 orders. We retained 135 of the first 192 candidates and continued in seed order to fill the remaining slots. The last selected seed was 327. The first target is at least 47 and the span to rank 8 is at least 14. A qualifying top guide must grant at least four rights, present two open conflicts and resolve a debt. These describe the stored lines. Different choices can produce different counts.
+### Second printing
 
-Each character belongs to exactly four lists. Every list includes every talent. A new ranked deal shuffles which order you see next. It never rerolls a character’s attributes. The same position can belong to different people in consecutive deals. Only a run ribbon follows that position between deals.
+Every home has its own reason to back a council. Each beast names a different trait within its home. A pledge adds two voices while the condition holds and the beast is seated. No pledge checks unrevealed cards.
 
-The set identifier `oak-1` is independent of rules edition 3. A saved game without a set identifier loads through its original catalogue. The printed orders carry complete top-rank guides. Replay stops at the chosen target, including when a ribbon brings a win forward.
+| Home | What earns two voices | Example |
+| --- | --- | --- |
+| Heath | The named right ranks first or second | Crook wants Guard high. His talent adds another three for first place. |
+| River | The named right exists with zero or one waiting | Brindle can empty the River circle himself. |
+| Wood | Another seated beast has the trait | Mother Burr wants a forager. A shared badge earns another four. |
+| Fen | Someone with the trait waits in any circle | Sedge can rearrange the path to bring a River beast into a contest. |
+| Meadow | Two or more beasts wait under the right | Tin Bell counts every refusal under Meadow and gains an extra two at the second. |
 
-`src/print.test.ts` checks every order at all eight ranks, each top guide against the controls, and all nine reward choices for each final order with a fixed pair of preceding orders. Every top guide includes a choice that depends on a talent. Removing the talents prevents that line from reaching even the first target. This says nothing about whether a different blank-card line could win.
+Each home shares three to five of the twelve talents. No two beasts with the same talent and a shared trait are within one base voice of each other. Sweet William can now speak for anyone. Mallow can give up her seat to name a successor.
 
-The public-information benchmark now reads these 192 orders by default. Its historical comparison is available with `--archive`. Earlier measurements below describe the original catalogues and use the engine’s original vocabulary.
+The first time a beast with a printed **A short absence** or **Speak for any beast** returns from lending, it brings three more voices for the rest of the deal. A swift return granted by a ribbon by itself earns no bonus. **Name a successor** gives the incoming beast three permanent voices once, even if it later changes seats. Both bonuses follow the individual. The rules for earning them are independent of badges and pledges.
+
+### Building a season
+
+The eight stories each have 24 distinct groups of 24, drawn from the entire pack. A story favors particular homes or duties. Each pledge has potential partners in that group, including at least two possible bearers of a right for a Meadow pledge. The draw does not force a copy of every talent. The bag deals tested orders without replacement. Ribbons follow arrival positions across a run.
+
+Run `node scripts/season.ts > /tmp/oak-2.json` to reproduce this printing and compare the result with `src/orders.json`. The generator draws each candidate by seed, samples 14 baseline and 18 planner attempts, and uses the second-lowest baseline score and highest planner score as endpoints. Rank 1 must ask for at least 47 voices. Every step adds at least three. The top guide must grant four rights, present two open conflicts, honor a debt, need a talent for a legal move and fail at Rank 1 with the same moves on blank cards. Other solutions may exist.
+
+The set identifier `oak-2` is independent of rules edition 3. Preserve the original order indices, targets, stories, guides and reward offers for `oak-1` in `src/oak-1.json` and `src/oak-1-cast.json`. Earlier saves without set identifiers still use their original catalogues.
+
+### Checking the cards
+
+`npm test` replays 1,536 order/rank combinations per printing. It also checks all nine ribbon paths with fixed preceding deals for each new final order, every top guide through the controls, and the projected change in voices for every legal move on those routes.
+
+`node scripts/impact.ts` replays each Rank 8 win with a single card’s talent removed, keeping that card’s pledge. It counts a broken line when a move becomes illegal or the same choices fail to win. This measures reliance on the talent along a specific route. Players may find other ways to win.
+
+| Talent removed | Broken lines in the first printing | Broken lines in the second printing |
+| --- | ---: | ---: |
+| A short absence | 11/384 (3%) | 153/481 (32%) |
+| Speak for any beast | 52/192 (27%) | 186/373 (50%) |
+| Name a successor | 74/384 (19%) | 59/196 (30%) |
+| Common cause | 358/384 (93%) | 331/388 (85%) |
+
+The printings have different casts and winning lines. A percentage counts appearances of a carrier, so the same winning deal can contribute more than one observation. In the second printing each beast appears in 80–117 deals. In 130 deals at least one talent is absent.
+
+Across 960 additional attempts with `node scripts/benchmark.ts 5`, the planner won 100%, 99.2%, 95.8%, 89.8%, 76.4%, 52.6%, 27.1% and 7.9% from Rank 1 through 8. The simpler policy won 92.2% at Rank 1 and 68.3% at Rank 2. The planner is also used for calibration, so these rates cannot establish human difficulty.
+
+The public-information benchmark reads this printing by default. Its historical comparison is available with `--archive`. Earlier measurements below describe the original catalogues and use the engine’s original vocabulary.
 
 ## Earlier rules and experiments
 
