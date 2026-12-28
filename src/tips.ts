@@ -3,9 +3,7 @@ import { nameOf } from './faces.ts'
 import { ruling, score, type State, type Move } from './game.ts'
 import { trait } from './print.ts'
 import type { Tip } from './tour.ts'
-import { projection } from './voices.ts'
-
-const voices = (n: number) => n + (n === 1 ? ' voice' : ' voices')
+import { projection, voices } from './voices.ts'
 
 // Use the same ruling and move indices as the visible buttons. The tour
 // doesn't know the solution or inspect any beast beyond the visible path.
@@ -53,9 +51,19 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
   if (selection === 'interventions') {
     add(
       'actors',
-      '.actors .actor',
-      'See who can act',
-      'Tap a beast to compare its moves. Renouncing a right costs that beast forever. Lending takes its voices away until it returns.'
+      '.purposes .purpose',
+      'Choose what to change',
+      'Choose an effect to see the beasts who can help and the cost in voices. You can review each move before you confirm.'
+    )
+    return steps
+  }
+  if (selection.startsWith('group-') || selection.startsWith('plan-') || selection === 'scores') {
+    add(
+      'review',
+      '.dock .row',
+      'Compare the totals',
+      'These totals include bonuses and changes to other beasts. You can close the drawer to leave your council as it is.',
+      false
     )
     return steps
   }
@@ -156,7 +164,7 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
       'intervene',
       'button.interventions',
       'Before you rule',
-      'Open Interventions to see who can change this call. You can use a talent, lend a beast or renounce a right when those moves are available.',
+      'Choose an effect under Interventions to see who can act. Review the cost in voices before you commit.',
       s.heard >= 2
     )
   }
