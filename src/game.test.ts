@@ -172,3 +172,64 @@ test('a dormant dissent allows a new one and the oldest applicable seal wins', (
   assert.equal(ruling(t, after).preferred?.law, 'Gold')
   assert.equal(ruling(t, after).preferred?.side, 1)
 })
+
+function liveTable() {
+  const t = { ...tableFor(blank()), live: true, revised: true, edition: 3 as const, target: 999 }
+  for (const c of t.deck) c.legacy = false
+  return t
+}
+
+test('write against a citation, then honor the seal without drafting another law', () => {
+  const t = liveTable()
+  const s = play(t, initial(t), ['rule', 0, 'Red', 0])
+  assert.deepEqual(s.code, ['Red'])
+  assert.deepEqual(s.files, { Red: [1] })
+  const options = legal(t, s)
+  assert.ok(options.some((m) => m.join() === 'rule,1,Red,-1'))
+  assert.ok(options.some((m) => m.join() === 'rule,0,Blue,0'))
+  const board = scene(t, s, options, '').body
+  assert.match(board, /class="evidence".*class="judgment".*class="docket-paper"/)
+  assert.match(board, /Write Blue/)
+  assert.match(board, /Red dissents/)
+  const next = play(t, s, ['rule', 0, 'Blue', 0])
+  assert.deepEqual(next.code, ['Blue', 'Red'])
+  assert.equal(next.dissent, 'Red')
+  assert.deepEqual(
+    legal(t, next).filter((m) => m[0] === 'rule'),
+    [['rule', 0, 'Red', -1]]
+  )
+  const end = play(t, next, ['rule', 0, 'Red', -1])
+  assert.equal(end.dissent, null)
+  end.docket = end.docket.slice(0, 2)
+  assert.match(scene(t, end, legal(t, end), '').body, /class="final-pair">Final pair on the docket/)
+})
+test('a filed Appeal swaps places, Redress trades a winner and Mandate releases a file', () => {
+  const t = liveTable()
+  t.deck[1]!.power = 'Appeal'
+  const start = play(t, initial(t), ['rule', 0, 'Red', 0])
+  assert.ok(legal(t, start).some((m) => m.join() === 'appeal,1,1'))
+  const returned = play(t, start, ['appeal', 1, 1])
+  assert.deepEqual(returned.docket.slice(0, 2), [2, 1])
+  assert.deepEqual(returned.files.Red, [3])
+  assert.deepEqual(start.files.Red, [1])
+  assert.ok(returned.used.includes(1) && returned.actionTaken)
+  t.deck[0]!.power = 'Redress'
+  assert.ok(legal(t, start).some((m) => m.join() === 'trade,0,Red'))
+  const traded = play(t, start, ['trade', 0, 'Red'])
+  assert.deepEqual(traded.chambers, [1])
+  assert.deepEqual(traded.files.Red, [0])
+  assert.equal(traded.grounds[0], undefined)
+  t.deck[0]!.power = 'Mandate'
+  assert.ok(legal(t, start).some((m) => m.join() === 'reopen,0,Red'))
+  const called = play(t, start, ['reopen', 0, 'Red'])
+  assert.deepEqual(called.code, ['Red'])
+  assert.deepEqual(called.files.Red, [])
+  assert.equal(called.docket.at(-1), 1)
+  assert.deepEqual(called.chambers, [0])
+  t.deck[0]!.power = 'Writ'
+  assert.deepEqual(play(t, start, ['delay', 0, 0]).docket.slice(0, 4), [3, 4, 5, 2])
+  t.deck[0]!.power = 'Advocate'
+  const loan = play(t, start, ['plead', 0, 'Red'])
+  assert.deepEqual(loan.stayed, [{ id: 0, due: 2 }])
+  assert.deepEqual(play(t, loan, ['rule', 0, null, -1]).chambers, [2, 0])
+})

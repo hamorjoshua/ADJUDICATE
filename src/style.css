@@ -495,31 +495,6 @@ dialog::backdrop {
   outline: 3px solid #c47520;
   outline-offset: 0;
 }
-.face.large {
-  min-height: 185px;
-  padding: 9px;
-  gap: 4px;
-  height: 100%;
-  align-content: start;
-}
-.large .corners b {
-  font-size: 29px;
-}
-.large .seal {
-  width: 60px;
-  margin: -8px 0 4px;
-}
-.large .card-name {
-  font-size: 18px;
-}
-.large .print {
-  font-size: 14px;
-  color: var(--hue);
-}
-.effect {
-  font: 450 13px/1.26 system-ui;
-  color: var(--ink);
-}
 @media (max-width: 360px) {
   .card-name {
     font-size: 12px;
@@ -527,12 +502,6 @@ dialog::backdrop {
   .print {
     font-size: 12px;
     letter-spacing: -0.04em;
-  }
-  .large .seal {
-    width: 46px;
-  }
-  .large .card-name {
-    font-size: 16px;
   }
 }
 /* Each half of the bench is a party and its available grounds. */
@@ -543,59 +512,89 @@ dialog::backdrop {
 #app > main {
   background: #eeeae2;
 }
+
 .bench {
+  display: grid;
+  gap: 10px;
+}
+.judgment {
+  padding: 14px;
   background: #343e49;
-  color: var(--ivory);
-  border-radius: 5px;
+  color: #fff9ea;
+  border-radius: 7px;
   box-shadow:
     inset 0 0 0 4px #343e49,
     inset 0 0 0 5px #bba277;
-  padding: 15px;
 }
-.bench-title {
+.judgment h2 {
+  color: inherit;
+  font: 500 22px/1.15 var(--serif);
   text-align: center;
-  padding: 0 1px 13px;
-}
-.bench-title .eyebrow {
-  color: #ecd3a3;
-  letter-spacing: 0.19em;
-}
-.bench-title h2 {
-  color: var(--ivory);
-  font-size: 24px;
-  margin: 3px auto;
-}
-.bench-title .minor {
-  color: #f0eee5;
+  margin: 0 0 11px;
 }
 .parties,
-.forecast,
-.hearing,
-.challenges,
-.law-picks {
+.law-picks,
+.challenges {
   display: grid;
-  gap: 9px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 .litigant {
-  display: grid;
-  gap: 8px;
-  align-content: start;
-  grid-template-rows: minmax(194px, 1fr);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+.litigant .face {
+  min-height: 111px;
+  gap: 3px;
+}
+.litigant .seal {
+  width: 43px;
+  margin: -11px 0 2px;
+}
+.litigant .card-name {
+  font-size: 17px;
+}
+.litigant .print {
+  font-size: 14px;
 }
 .litigant button.primary {
-  color: var(--ivory);
-  border: 1px solid #cdac80;
-  background: #54352f;
-  padding: 8px 4px;
-  font-size: 14px;
+  font-size: 15px;
+  min-height: 44px;
+  line-height: 1.1;
+  background: #693a2d;
+  color: #fff8e7;
+  border: 1px solid #d4b280;
   border-radius: 5px;
+  padding: 6px 2px;
 }
-.litigant button.primary:only-of-type {
-  background: var(--bar);
+.litigant .primary.draft {
+  background: #f4e3c0;
+  color: #493120;
 }
-.litigant .card-button {
-  width: 100%;
+.litigant .minor,
+.objection,
+.barred {
+  color: #ffebc4;
+  font: 500 13px/1.2 system-ui;
+}
+.barred {
+  padding: 14px 0;
+}
+.objection {
+  margin-top: auto;
+}
+.calls {
+  display: flex;
+  overflow-x: auto;
+  gap: 7px;
+  padding-top: 9px;
+}
+.calls button {
+  flex: none;
+  color: #753c24;
+  font-size: 14px;
 }
 .zone {
   background: #fefcf6;
@@ -624,19 +623,6 @@ dialog::backdrop {
   text-align: center;
   display: grid;
   gap: 4px;
-}
-.forecast {
-  gap: 12px;
-}
-.hearing {
-  gap: 5px;
-  margin: 5px 0;
-}
-.hearing .face {
-  height: 100%;
-}
-.forecast .eyebrow {
-  font-weight: 560;
 }
 .law {
   border-bottom: 1px solid var(--line);
@@ -674,26 +660,6 @@ dialog::backdrop {
 .challenges button:only-child {
   grid-column: 1/-1;
 }
-@media (max-width: 374px) {
-  .bench {
-    padding: 11px;
-  }
-  .forecast {
-    display: block;
-  }
-  .hearing {
-    grid-template-columns: 1fr 1fr;
-  }
-  .litigant button.primary {
-    padding: 6px 2px;
-  }
-  .face.large {
-    padding: 7px;
-  }
-  .effect {
-    font-size: 13px;
-  }
-}
 @media (min-width: 760px) {
   .court {
     display: grid;
@@ -706,71 +672,53 @@ dialog::backdrop {
   .court > div:nth-child(2) > .zone:first-child {
     margin-top: 0;
   }
-  .large .seal {
-    width: 80px;
-  }
-  .bench {
-    padding: 18px;
-  }
-  .litigant button.primary {
-    font-size: 16px;
-  }
-}
-.barred {
-  font-size: 14px;
-  color: #f1d7b0;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  min-height: 48px;
-}
-.litigant button.primary .minor {
-  font-size: 12px;
-  margin-top: 3px;
-}
-
-/* The code, four public parties and both sides' grounds share the bench. */
-.dispute .bench-title {
-  padding: 0 0 5px;
-}
-.dispute h2 {
-  font-size: 21px;
-  margin: 0;
 }
 .evidence {
-  display: grid;
-  gap: 5px;
-  margin-bottom: 9px;
-}
-.evidence .eyebrow {
-  color: #efdbb4;
-  letter-spacing: 0.04em;
+  padding: 8px 0;
+  border-block: 1px solid #ada187;
 }
 .law-order {
   display: flex;
+  gap: 4px 7px;
   align-items: center;
   flex-wrap: wrap;
-  gap: 3px 5px;
-  color: #e2dbcf;
-  font: 500 12px/1.4 system-ui;
+  font: 500 13px/1.3 system-ui;
+  color: #534b3f;
 }
 .law-order span {
   white-space: nowrap;
 }
 .law-order span:not(.eyebrow) {
-  padding: 1px 3px;
+  padding: 2px 3px;
 }
 .law-order .argued {
-  background: #faedcd;
-  color: var(--ink);
+  color: #fffdf6;
+  background: #813f32;
   border-radius: 3px;
-  font-weight: 700;
 }
 .law-order .stayed {
   text-decoration: line-through;
 }
 .law-order b {
   margin-left: 2px;
+}
+.evidence .eyebrow,
+.brief .eyebrow {
+  color: #623e29;
+  letter-spacing: 0.04em;
+}
+.docket-paper {
+  display: grid;
+  gap: 6px;
+}
+.final-pair {
+  color: #2d3542;
+  background: #fffbef;
+  border: 1px solid #cab698;
+  font: 600 15px/1.25 var(--serif);
+  text-align: center;
+  margin: 0;
+  padding: 11px;
 }
 .brief {
   display: grid;
@@ -800,97 +748,69 @@ dialog::backdrop {
 .brief .card-name {
   font-size: 13px;
 }
-.dispute .litigant {
-  gap: 5px;
-  grid-template-rows: 1fr;
-}
-.dispute .litigant .primary {
-  display: grid;
-  align-content: center;
-  padding: 5px 1px;
-  line-height: 1.15;
-}
-.dispute .litigant .primary .minor {
-  color: #f4e6d3;
-  margin: 1px 0 0;
-  font-weight: 500;
-}
-@media (max-width: 759px) {
-  .dispute {
-    padding: 12px;
-  }
-  .dispute .large {
-    min-height: 138px;
-    gap: 2px;
-    padding: 7px;
-  }
-  .dispute .large .seal {
-    width: 35px;
-    margin: -17px 0 0;
-  }
-  .dispute .large .card-name {
-    font-size: 16px;
-  }
-  .dispute .large .corners b {
-    font-size: 22px;
-  }
-}
-@media (max-width: 360px), (max-height: 710px) and (max-width: 759px) {
-  .dispute {
-    padding: 9px;
-  }
-  .dispute h2 {
-    font-size: 18px;
-  }
-  .dispute .large {
-    min-height: 0;
-    padding: 6px 4px;
-  }
-  .dispute .large .seal {
-    width: 24px;
-    margin: -19px 0 0;
-  }
-  .dispute .large .effect {
-    font-size: 12px;
-  }
-  .dispute .large .print,
-  .dispute .litigant .primary {
-    font-size: 13px;
-  }
-  .law-order {
-    gap: 1px 3px;
+
+@media (max-width: 360px) {
+  .brief {
+    grid-template-columns: 37px repeat(2, minmax(0, 1fr));
   }
   .brief .card-name {
     font-size: 12px;
   }
-  .brief {
-    grid-template-columns: 36px repeat(2, minmax(0, 1fr));
-    gap: 3px;
+  .law-order {
+    gap: 2px 4px;
+    font-size: 12px;
   }
-  .evidence {
-    gap: 3px;
-    margin-bottom: 5px;
+  .parties {
+    gap: 8px;
+  }
+  .litigant button.primary {
+    font-size: 14px;
+  }
+  .litigant .card-name {
+    font-size: 15px;
+  }
+  .judgment {
+    padding: 11px;
   }
 }
-
-@media (max-height: 650px) and (max-width: 759px) {
-  .wrap:has(.dispute) .status {
+@media (max-height: 669px) and (max-width: 759px) {
+  .wrap .status {
     padding: 3px 0;
   }
-  .dispute .litigant .primary {
-    min-height: 44px;
-    padding: 2px;
+  .bench {
+    gap: 5px;
   }
-  .dispute .large {
-    gap: 1px;
+  .judgment {
+    padding: 9px;
   }
-  .dispute .large .effect {
-    line-height: 1.15;
+  .judgment h2 {
+    font-size: 18px;
+    margin: 0 0 5px;
   }
-  .dispute .bench-title {
-    padding-bottom: 2px;
+  .litigant {
+    gap: 4px;
   }
-  .dispute .law-order {
+  .litigant .face {
+    min-height: 73px;
+    gap: 0;
+    padding: 5px;
+  }
+  .litigant .seal {
+    width: 27px;
+    margin: -18px 0 1px;
+  }
+  .litigant .print,
+  .objection {
+    font-size: 12px;
+  }
+  .evidence {
+    padding: 3px 0;
+  }
+  .law-order {
+    gap: 1px 3px;
     line-height: 1.2;
+  }
+  .docket-paper {
+    gap: 4px;
   }
 }

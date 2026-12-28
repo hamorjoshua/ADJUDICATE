@@ -3,7 +3,8 @@ import { clauses, take, type Card, type Face, type Table, type Trait } from './c
 export type Move =
   | ['rule', side: number, law: Trait | null, rank: number]
   | ['plead' | 'repeal' | 'keep', card: number, law: Trait]
-  | ['exchange' | 'priority', card: number, index: number]
+  | ['exchange' | 'priority' | 'appeal' | 'delay', card: number, index: number]
+  | ['reopen' | 'trade', card: number, law: Trait]
 export type Deal = { deck: Face[]; target: number; guide: Move[] }
 export interface State {
   docket: number[]
@@ -78,18 +79,18 @@ export function ruling(t: Table, s: State) {
     reasons,
   }
 }
-// Deciding a case on color gives the other color standing. Deciding on
-// emblem does the same for the opposing emblem. Existing laws keep rank.
+// Second edition only. The third edition never inserts a law on its own.
 export function reply(t: Table, s: State, side: number, law: Trait | null) {
-  if (!t.revised || !law) return null
+  if (t.edition === 3 || !t.revised || !law) return null
   const winner = t.deck[s.docket[side]!]!,
     loser = t.deck[s.docket[1 - side]!]!
   const trait = law === winner.color ? loser.color : loser.emblem
   return trait === law || s.code.includes(trait) ? null : trait
 }
+export const loanTerm = (t: Table, id: number) => clauses(t.deck[id]!).find((c) => c.loan)?.loan ?? 2
 export function legal(t: Table, s: State): Move[] {
   if (outcome(t, s) !== 'playing') return []
-  const { options, reasons } = ruling(t, s),
+  const { options, reasons, preferred, contested } = ruling(t, s),
     moves: Move[] = []
   if (options.length) for (const { side, law } of options) moves.push(['rule', side, law, -1])
   else
@@ -99,8 +100,21 @@ export function legal(t: Table, s: State): Move[] {
         for (const reason of list)
           for (let rank = 0; rank <= s.code.length; rank++) moves.push(['rule', i, reason, rank])
     })
+  // The court may write a fresh ground for either party while the
+  // question is open. An existing dissent or a plea closes drafting.
+  if (t.edition === 3 && options.length && !preferred && !s.skipped) {
+    for (const [side, grounds] of reasons.entries())
+      for (const law of grounds)
+        if (!s.code.includes(law))
+          for (let rank = 0; rank <= s.code.length; rank++) moves.push(['rule', side, law, rank])
+  }
   // A plea closes the chamber, even if another precedent now decides.
   if (s.skipped) return moves
+  if (t.edition === 3 && !s.actionTaken)
+    for (const id of Object.values(s.files).flat()) {
+      if (!s.used.includes(id) && clauses(t.deck[id]!).some((c) => c.fromFile))
+        moves.push(['appeal', id, 0], ['appeal', id, 1])
+    }
   for (const id of s.chambers) {
     const card = t.deck[id]!
     const hooks = clauses(card)
@@ -113,6 +127,14 @@ export function legal(t: Table, s: State): Move[] {
         if (hooks.some((c) => c.retainFirst) && s.files[rule]?.length) moves.push(['keep', id, rule])
       }
     if (s.used.includes(id)) continue
+    if (hooks.some((c) => c.action === 'trade')) {
+      for (const law of s.code) if (s.files[law]?.length) moves.push(['trade', id, law])
+    }
+    if (hooks.some((c) => c.action === 'reopen')) {
+      for (const law of s.code) if (bears(card, law) && s.files[law]?.length) moves.push(['reopen', id, law])
+    }
+    if (hooks.some((c) => c.action === 'delay') && s.docket.length >= 4)
+      moves.push(['delay', id, 0], ['delay', id, 1])
     if (hooks.some((c) => c.action === 'exchange') && s.docket.length >= 4)
       moves.push(['exchange', id, 0], ['exchange', id, 1])
     if (hooks.some((c) => c.action === 'priority'))
@@ -160,7 +182,7 @@ export function play(t: Table, state: State, m: Move): State {
         )
           s.appeals.push(winner)
         if (preferred) clearSeal(s, preferred.law)
-        else if (contested) {
+        else if (contested || (t.edition === 3 && rank >= 0 && claims.some((c) => c.side !== side))) {
           const losing = claims.find((c) => c.side !== side)!.law
           if (!s.dissent) s.dissent = losing
           else if (t.revised) s.waiting.push(losing)
@@ -186,11 +208,38 @@ export function play(t: Table, state: State, m: Move): State {
     }
     case 'plead':
       if (t.live) {
-        s.stayed.push({ id: take(s.chambers, m[1]), due: s.heard + 2 })
+        s.stayed.push({ id: take(s.chambers, m[1]), due: s.heard + loanTerm(t, m[1]) })
         clearSeal(s, m[2])
       } else s.docket.push(take(s.chambers, m[1]))
       s.skipped = m[2]
       return s
+    case 'appeal': {
+      const file = Object.values(s.files).find((ids) => ids.includes(m[1]))!
+      const law = s.code.find((key) => s.files[key] === file)!
+      const copy = [...file]
+      copy[copy.indexOf(m[1])] = s.docket[m[2]]!
+      s.files[law] = copy
+      s.docket[m[2]] = m[1]
+      s.used.push(m[1])
+      break
+    }
+    case 'trade': {
+      const file = s.files[m[2]]!
+      s.files[m[2]] = [...file.slice(1), take(s.chambers, m[1])]
+      s.chambers.push(file[0]!)
+      delete s.grounds[m[1]]
+      s.used.push(m[1])
+      break
+    }
+    case 'delay':
+      s.docket.splice(3, 0, s.docket.splice(m[2], 1)[0]!)
+      s.used.push(m[1])
+      break
+    case 'reopen':
+      s.docket.push(...s.files[m[2]]!)
+      s.files[m[2]] = []
+      s.used.push(m[1])
+      break
     case 'repeal':
     case 'keep': {
       const law = m[2],
