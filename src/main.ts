@@ -3,6 +3,7 @@ import './style.css'
 import { inscription, powers, presets, type Power } from './cards.ts'
 import { deals } from './deals.ts'
 import { cast, orders, rosters, print, setID, setName, title } from './print.ts'
+import { icon } from './icons.ts'
 import { directory } from './faces.ts'
 import * as stage from './stage.ts'
 import * as archive from './view.ts'
@@ -257,8 +258,9 @@ function drawBoard(reason: 'deal' | 'new' | 'play' | 'select' | 'guide') {
     title +
     '</h1>' +
     tag(modeLabel(mode)) +
-    tag(turn(state)) +
+    tag(turn(state, ended)) +
     '<div class="tally">' +
+    (t.set ? icon('Oak') : '') +
     tag(units) +
     '<b>' +
     points +
