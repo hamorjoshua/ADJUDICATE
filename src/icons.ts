@@ -2,6 +2,11 @@ import type { Trait } from './cards.ts'
 
 // Keep visible text beside every symbol. The drawing is decorative.
 const glyphs = {
+  Ready: '<path fill="currentColor" d="M14 2 4 14h7l-1 8 10-13h-7Z"/>',
+  Passive: '<path d="M4 11a8 8 0 0 1 14-4l2 3m0-6v6h-6M20 13a8 8 0 0 1-14 4l-2-3m0 6v-6h6"/>',
+  Bonus: '<path fill="currentColor" d="m12 2 3 6.5 7 .8-5.2 5 1.5 7.2-6.3-3.6-6.3 3.6 1.5-7.2-5.2-5 7-.8z"/>',
+  Timed: '<path d="M5 3h14M5 21h14M7 3v3c0 5 10 7 10 12v3M17 3v3c0 5-10 7-10 12v3M9 18h6"/>',
+  Spent: '<path stroke-width="3" d="m4 13 5 5L20 6"/>',
   Heath: '<path d="M2 18 9 7l4 6 3-4 6 9ZM6 12l3 1 2-2"/>',
   River: '<path d="M2 7q3-3 7 0t7 0q3-3 6 0M2 12q3-3 7 0t7 0q3-3 6 0M2 17q3-3 7 0t7 0q3-3 6 0"/>',
   Wood: '<path d="M12 2 5 11h3l-5 7h18l-5-7h3ZM12 18v4"/>',

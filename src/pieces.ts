@@ -81,4 +81,4 @@ export function face(c: Card) {
     '</span>'
   )
 }
-export type Scene = { body: string; dock?: string; sheet?: { title: string; content: string } }
+export type Scene = { body: string; dock?: string; notice?: string; sheet?: { title: string; content: string } }
