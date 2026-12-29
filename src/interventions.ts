@@ -1,8 +1,8 @@
 import { icon, traitIcon } from './icons.ts'
 import type { Card, Power, Table, Trait } from './cards.ts'
-import { detail, image, nameOf } from './faces.ts'
+import { image, nameOf } from './faces.ts'
 import { type Move, type State } from './game.ts'
-import { choose, commit, hint, row } from './pieces.ts'
+import { btn, choose, commit, hint, row } from './pieces.ts'
 import { person, print, trait } from './print.ts'
 import { gained, projection, signed } from './voices.ts'
 
@@ -84,8 +84,8 @@ function choice(t: Table, s: State, m: Move) {
   }
 }
 
-// Three screens: who can act, what that beast can do, and a review. Every
-// choice keeps the engine's move index from the first screen to the last.
+// Two screens: who can act, then one beast's choices with Confirm below. Every
+// choice keeps the engine's move index from its card to the button.
 export function interventionMenu(
   t: Table,
   s: State,
@@ -125,7 +125,7 @@ export function interventionMenu(
               .join(' · ')}</em>`
           : `<span class="laws">${rights.map((law) => traitIcon(law)).join('')}</span>`
       return choose(
-        own.length === 1 ? 'plan-' + own[0]!.key : `actor-${group}-${card.id}`,
+        `actor-${group}-${card.id}`,
         portrait(card) + `<b class="who">${nameOf(card)}</b>` + line + effect(own.map((o) => o.delta)),
         'action-card'
       )
@@ -137,64 +137,60 @@ export function interventionMenu(
     )
   }
 
-  const actor = selection.match(/^actor-(\w+)-(\d+)$/)
-  if (actor) {
-    const own = of(actor[1]!, Number(actor[2]))
-    if (!own.length) return ''
-    const card = t.deck[own[0]!.m[1]]!
-    const heir = own.some(({ m }) => m[0] === 'keep')
-    const cards = [...own]
-      .sort((a, b) => Number(b.m[0] === 'keep') - Number(a.m[0] === 'keep') || b.delta - a.delta)
-      .map(({ m, key, delta }) => {
-        const [picture, title, note] = choice(t, s, m)
-        return choose(
-          'plan-' + key,
-          `${picture}<b class="who">${title}</b><em>${note}</em>${effect([delta])}`,
-          'action-card'
-        )
-      })
-    const question = {
-      act: own.map(({ m }) => print[verbs[m[0]]!]?.name)[0] ?? '',
-      lend: 'Which right to waive?',
-      give: heir ? `A successor, or just a right to give up? A successor gains ${card.value} voices.` : 'Which right to give up?',
-    }[actor[1] as Group]
-    return (
-      row(choose('group-' + actor[1], icon('Back') + ' Back', 'link-btn'), close) +
-      `<div class="actor">${portrait(card)}<span><b class="who">${nameOf(card)}</b>${hint(question)}</span></div>` +
-      `<div class="action-cards">${cards.join('')}</div>`
-    )
-  }
-
+  // One beast's screen: its choices as cards, with the chosen one confirmed
+  // below them. A beast with a single choice arrives with it chosen.
   const picked = options.find((o) => selection === 'plan-' + o.key)
-  if (!picked) return ''
-  const { m, group, after, delta, lines } = picked
-  const card = t.deck[m[1]]!
+  const [, group, id] = picked
+    ? ['', picked.group, picked.m[1]]
+    : (selection.match(/^actor-(\w+)-(\d+)$/) ?? [])
+  if (group === undefined) return ''
+  const own = of(group, Number(id))
+  const chosen = picked ?? (own.length === 1 ? own[0]! : undefined)
+  if (!own.length) return ''
+  const card = t.deck[own[0]!.m[1]]!
+  const cards = own
+    .sort((a, b) => Number(b.m[0] === 'keep') - Number(a.m[0] === 'keep') || b.delta - a.delta)
+    .map((o) => {
+      const [picture, title, note] = choice(t, s, o.m)
+      return btn(
+        `${picture}<b class="who">${title}</b><em>${note}</em>${effect([o.delta])}`,
+        'select',
+        'plan-' + o.key,
+        'action-card' + (o === chosen ? ' chosen' : ''),
+        false,
+        o === chosen
+      )
+    })
+  const question = {
+    act: own.map(({ m }) => print[verbs[m[0]]!]?.name)[0] ?? '',
+    lend: 'Which right to waive?',
+    give: own.some(({ m }) => m[0] === 'keep')
+      ? `A successor, or just a right to give up? A successor gains ${card.value} voices.`
+      : 'Which right to give up?',
+  }[group as Group]
+  const screen =
+    row(choose('group-' + group, icon('Back') + ' Back', 'link-btn'), close) +
+    `<div class="actor">${portrait(card)}<span><b class="who">${nameOf(card)}</b>${chosen ? `<strong>${explain(chosen.m)}</strong>` : hint(question)}</span></div>` +
+    `<div class="action-cards">${cards.join('')}</div>`
+  if (!chosen) return screen
+
+  const { m, after, delta, lines } = chosen
   const debt = [s.dissent, ...s.waiting].find((x) => x && x !== after.dissent && !after.waiting.includes(x))
-  const clears = debt ? hint('Clears the seat owed to ' + trait(debt) + '.') : ''
   const cost =
     group === 'give'
-      ? 'Permanent · ' + nameOf(card) + ' leaves the oak.'
+      ? 'Permanent. ' + nameOf(card) + ' leaves the oak.'
       : group === 'lend'
         ? 'No further interventions or new rights this call.'
         : 'Uses this call’s intervention.'
   return (
-    row(
-      choose(
-        of(group, card.id).length > 1 ? `actor-${group}-${card.id}` : 'group-' + group,
-        icon('Back') + ' Back',
-        'link-btn'
-      ),
-      close
-    ) +
+    screen +
     '<div class="review">' +
-    detail(card) +
-    '<strong>' +
-    explain(m) +
-    '</strong>' +
     hint(cost) +
-    clears +
+    (debt ? hint('Clears the seat owed to ' + trait(debt) + '.') : '') +
     (lines.length ? hint(lines.join(' · ')) : '') +
     '</div>' +
-    commit(moves, m, 'Confirm · ' + (delta ? gained([delta]) : 'no change'), group === 'give' ? 'warn' : 'primary')
+    '<div class="confirm">' +
+    commit(moves, m, 'Confirm · ' + (delta ? gained([delta]) : 'no change'), group === 'give' ? 'warn' : 'primary') +
+    '</div>'
   )
 }

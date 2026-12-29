@@ -48,16 +48,16 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
     )
     return steps
   }
-  if (selection === 'interventions') {
+  if (selection === 'interventions' || selection.startsWith('group-')) {
     add(
       'actors',
       '.action-cards .action-card',
       'Choose who acts',
-      'These beasts can act now. The tabs separate abilities, loans and beasts you can give up for good. Tap one to see its choices. You review each move before you confirm.'
+      'These beasts can act now. The tabs separate abilities, loans and beasts you can give up for good. Tap one to see its choices. Nothing happens until you confirm.'
     )
     return steps
   }
-  if (/^(group|actor|plan)-/.test(selection) || selection === 'scores') {
+  if (/^(actor|plan)-/.test(selection) || selection === 'scores') {
     add(
       'review',
       '.dock .row',
