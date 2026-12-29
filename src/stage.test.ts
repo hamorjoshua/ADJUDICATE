@@ -164,14 +164,16 @@ test('every legal intervention has one review route and every projected score ma
         [...html.matchAll(new RegExp(`data-key="(${kind}-[^"]+)"`, 'g'))].map((match) => match[1]!)
       const routes: number[] = []
       for (const group of keys(dock ?? '', 'group')) {
-        // One choice goes straight to its review. Several open the beast's own cards.
-        for (const from of [group, ...keys(menu(group), 'actor')]) {
-          const screen = menu(from)
-          assert.doesNotMatch(screen, /data-action="move"/)
-          for (const plan of keys(screen, 'plan')) {
+        assert.doesNotMatch(menu(group), /data-action="move"/)
+        for (const actor of keys(menu(group), 'actor')) {
+          const plans = keys(menu(actor), 'plan')
+          // Several choices wait for a pick. A single one arrives chosen.
+          assert.equal(/data-action="move"/.test(menu(actor)), plans.length === 1)
+          for (const plan of plans) {
             const review = menu(plan)
             const index = plan.slice(5)
-            assert.ok(review.includes(`data-key="${from}"`), `Back from ${plan} should reach ${from}`)
+            assert.ok(review.includes(`data-key="${group}"`), `Back from ${plan} should reach ${group}`)
+            assert.deepEqual(keys(review, 'plan'), plans)
             const ready = [...review.matchAll(/data-action="move" data-key="(\d+)"/g)]
             assert.deepEqual(ready.map((match) => match[1]), [index])
             routes.push(Number(index))
