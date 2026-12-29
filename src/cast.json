@@ -27,12 +27,12 @@
     "Exchange": {
       "name": "Change places",
       "when": "In council · Once",
-      "text": "With two pairs visible, swap one claimant with the one behind it on the same path."
+      "text": "With two pairs visible, swap one claimant with the one behind it on the same path. Gain 1 voice for good."
     },
     "Priority": {
       "name": "Pull rank",
       "when": "In council · Once",
-      "text": "Swap two neighboring rights on the bough."
+      "text": "Choose any right and put it on top. For good, gain 1 voice and 1 more for each beast waiting under it."
     },
     "Equity": {
       "name": "Speak for any beast",
@@ -72,7 +72,7 @@
     "Writ": {
       "name": "Send to the rear",
       "when": "In council · Once",
-      "text": "With four or more in line, move either current claimant to fourth place."
+      "text": "With four or more in line, move either claimant to fourth place. Gain 1 voice for good."
     },
     "Appeal": {
       "name": "Break through",
@@ -82,7 +82,7 @@
     "Redress": {
       "name": "Yield the seat",
       "when": "In council · Once",
-      "text": "Seat the first beast in any circle. Take the last place there. Neither keeps a badge."
+      "text": "Seat any waiting beast in this one’s place. It wears the badge of the right it waited under, and this beast takes the last place there."
     }
   },
   "cards": [

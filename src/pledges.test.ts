@@ -127,17 +127,54 @@ test('Woodkin read the badge beside them, Fenkin the front of a group, and both 
   assert.match(face(t.deck[3]!, 'hero', [], true, true), /class="bonus earned"[^>]*>\+3</)
 })
 
-test('Yield the seat is a plain exchange under any badge', () => {
-  const t = deal(['O05', 'O02', 'O06', 'O12'], Infinity)
-  for (const law of ['Blue', 'Steward'] as const) {
-    const s = play(t, initial(t), ['rule', 0, law, 0])
-    const result = projection(t, s, ['trade', 0, law])
-    assert.equal(result.points, 3)
-    assert.equal(result.after.grounds[0], undefined)
-    assert.equal(result.after.grounds[1], undefined)
-    assert.deepEqual(result.after.files[law], [0])
-    assert.deepEqual(result.after.estates, {})
+test('Yield seats any waiting beast under the badge it waited for, with no voices passed on', () => {
+  const t = deal(['O05', 'O02', 'O06', 'O12', 'O04', 'O01'], Infinity)
+  const s = initial(t)
+  s.docket = [3, 5]
+  s.chambers = [0]
+  s.code = ['Blue']
+  s.grounds[0] = 'Blue'
+  s.files.Blue = [1, 2, 4]
+  const seats = legal(t, s).filter((m) => m[0] === 'trade')
+  assert.deepEqual(seats.map((m) => m[3]), [1, 2, 4])
+  const after = play(t, s, ['trade', 0, 'Blue', 2])
+  assert.deepEqual(after.chambers, [2])
+  assert.deepEqual(after.files.Blue, [1, 4, 0])
+  assert.equal(after.grounds[0], undefined)
+  assert.equal(after.grounds[2], 'Blue')
+  assert.deepEqual([after.estates, after.earned], [{}, {}])
+})
+
+test('Pull rank puts any right on top and earns one voice plus one for each beast waiting under it', () => {
+  const t = deal(['O01', 'O02', 'O06', 'O12', 'O04', 'O09'], Infinity)
+  t.deck[0]!.power = 'Priority'
+  const s = initial(t)
+  s.docket = [3, 5]
+  s.chambers = [0]
+  s.code = ['Blue', 'Red', 'Star']
+  s.files = { Blue: [], Red: [], Star: [1, 2] }
+  assert.deepEqual(legal(t, s).filter((m) => m[0] === 'priority').map((m) => m[2]), [0, 1, 2])
+  const after = play(t, s, ['priority', 0, 2])
+  assert.deepEqual(after.code, ['Star', 'Blue', 'Red'])
+  assert.equal(after.earned[0], 3)
+  assert.match(projection(t, s, ['priority', 0, 2]).lines.join(' '), /\+3 · earned by acting/)
+  // The voices stay even when the circle later empties.
+  assert.equal(value(t, { ...after, files: {} }, 0), value(t, { ...s, code: after.code, files: {} }, 0) + 3)
+})
+
+test('moving a claimant earns a Guide one lasting voice, and only in the third printing', () => {
+  const act = (t: ReturnType<typeof deal>, power: 'Exchange' | 'Writ', m: Move) => {
+    t.deck[4]!.power = power
+    const s = initial(t)
+    s.docket = [0, 1, 2, 3]
+    s.chambers = [4]
+    return play(t, s, m)
   }
+  const cast = ['O05', 'O02', 'O06', 'O12', 'O04']
+  assert.deepEqual(act(deal(cast, Infinity), 'Exchange', ['exchange', 4, 0]).docket, [2, 1, 0, 3])
+  assert.deepEqual(act(deal(cast, Infinity), 'Exchange', ['exchange', 4, 0]).earned, { 4: 1 })
+  assert.deepEqual(act(deal(cast, Infinity), 'Writ', ['delay', 4, 0]).earned, { 4: 1 })
+  assert.deepEqual(act(deal(cast, Infinity, 'oak-2'), 'Writ', ['delay', 4, 0]).earned, {})
 })
 
 test('any waiting beast can succeed, the rest rejoin the path, and no one inherits twice', () => {
