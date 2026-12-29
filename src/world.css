@@ -210,21 +210,23 @@
 }
 .picture {
   display: block;
+  flex: none;
   position: relative;
   overflow: hidden;
   border-radius: 4px;
   isolation: isolate;
   box-shadow: 0 0 0 1px #83653575;
 }
+/* Each cell in the printed sheets is a 3:2 scene. Let the painting size its frame. */
 .portrait {
+  box-sizing: content-box;
   display: block;
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 2;
   background-repeat: no-repeat;
   background-color: #e5d8b6;
 }
 .picture .portrait {
   width: 100%;
-  transform: scale(1.035);
 }
 .denom {
   position: absolute;
@@ -306,10 +308,6 @@
 .peek .power {
   display: none;
 }
-.tile .picture,
-.peek .picture {
-  aspect-ratio: 1;
-}
 .identity {
   display: flex;
   gap: 10px;
@@ -322,7 +320,7 @@
   color: var(--deep);
 }
 .identity .portrait {
-  flex: 0 0 52px;
+  flex: 0 0 72px;
   border-radius: 9px;
   border: 1px solid var(--line);
 }
@@ -560,9 +558,7 @@
   height: 100%;
 }
 .hero .picture {
-  border-radius: 20% 20% 3px 3px / 15% 15% 3px 3px;
-  aspect-ratio: 1.2;
-  flex: none;
+  border-radius: 10px 10px 3px 3px;
 }
 .hero .denom {
   bottom: 4px;
@@ -766,7 +762,7 @@
 }
 .history-entry .portrait {
   flex: none;
-  width: 44px;
+  width: 60px;
   align-self: start;
   border-radius: 6px;
 }
@@ -807,13 +803,6 @@
 .compact .peek .caption b {
   font-size: 13px;
   letter-spacing: -0.035em;
-}
-.compact .hero .picture {
-  aspect-ratio: 1.25;
-}
-.compact .peek .picture,
-.compact .tile .picture {
-  aspect-ratio: 1.28;
 }
 @media (max-width: 759px) {
   .compact .circle {
@@ -940,7 +929,7 @@
     padding-block: 6px;
   }
   .dock .identity .portrait {
-    flex-basis: 42px;
+    flex-basis: 54px;
   }
   .dock .talent,
   .dock .intervene button {
