@@ -471,7 +471,7 @@ function setup(keep = false) {
     'Play',
     (roster
       ? tag('Playing · ' + roster.title) +
-        (table.set === 'oak-1' ? '<p>This save uses the first printing. New deals use the revised cast.</p>' : '') +
+        (table.set && table.set !== setID ? '<p>This save keeps its original cast. New deals use the third printing.</p>' : '') +
         '<p>' +
         roster.premise +
         '</p>' +
@@ -637,7 +637,7 @@ function select(button: HTMLButtonElement) {
       undo()
       break
     case 'cast':
-      show(setName, directory(table.set))
+      show(setName, directory(table.set, id === 'color' ? 'color' : 'emblem'))
       break
     case 'rules':
       show(
@@ -663,7 +663,7 @@ function select(button: HTMLButtonElement) {
                 '<p><b>' +
                 (table.set ? print[p].name : p) +
                 '</b> · ' +
-                (table.set ? talentText(p, table.set === setID) : inscription(table.deck[0]!, p)) +
+                (table.set ? talentText(p, table.set) : inscription(table.deck[0]!, p)) +
                 '</p>'
             )
             .join('')

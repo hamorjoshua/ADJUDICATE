@@ -15,7 +15,7 @@ function wins(t: Table, guide: Move[]) {
   return outcome(t, state) === 'won'
 }
 
-for (const set of ['oak-1', setID] as const) {
+for (const set of ['oak-1', 'oak-2', setID] as const) {
   const report: Record<string, { appearances: number; broken: number }> = {}
   for (const [i, row] of ordersFor(set).entries()) {
     const t = printed(i, 7, set)

@@ -43,3 +43,10 @@ test('classic cards keep both printed traits and distinguish a run reward', () =
   assert.ok(earned.includes(icon('Reward')))
   assert.match(earned, /aria-label="Run reward"/)
 })
+
+test('the new duties keep separate marks from the archived trades', () => {
+  for (const duty of ['Herald', 'Steward', 'Warden'] as const)
+    assert.ok(traitIcon(duty).includes('data-mark="' + duty + '"'))
+  assert.match(directory(), /data-mark="Herald"/)
+  assert.match(directory('oak-2'), /data-mark="Moon"/)
+})

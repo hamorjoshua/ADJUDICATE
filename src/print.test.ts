@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { powers } from './cards.ts'
 import { initial, legal, outcome, play } from './game.ts'
-import { cast, orders, person, print, rosters, setID } from './print.ts'
+import { cast, castFor, orders, person, print, rosters, setID } from './print.ts'
 import { challenge, guideFor, replay, restore, same, tableFor, type Fresh } from './session.ts'
 import { scene, explain } from './stage.ts'
 import { directory } from './faces.ts'
@@ -22,14 +22,40 @@ test('all 48 beasts have distinct illustrations and pledges, with no near twins'
     assert.ok(existsSync('public/art/' + sheet + '.webp') && x >= 0 && x < 3 && y >= 0 && y < h)
     assert.ok(orders.some((r) => r.order.includes(c.key)))
     assert.equal(cast.filter((d) => d.color === c.color && d.pledge === c.pledge).length, 1)
+    const old = castFor('oak-2').find((d) => d.key === c.key)!
+    assert.deepEqual([c.subject, c.color, c.portrait], [old.subject, old.color, old.portrait])
     for (const d of cast) {
-      if (d === c || d.power !== c.power || (c.color !== d.color && c.emblem !== d.emblem)) continue
+      // Talents now imply the duty. Compare near twins within one home.
+      if (d === c || d.power !== c.power || c.color !== d.color) continue
       assert.ok(Math.abs(c.value - d.value) >= 2, c.name + ' and ' + d.name)
     }
   }
   assert.deepEqual(new Set(cast.map((c) => c.power)), new Set(powers))
   for (const home of new Set(cast.map((c) => c.color))) {
-    assert.ok(new Set(cast.filter((c) => c.color === home).map((c) => c.power)).size <= 5)
+    assert.deepEqual(new Set(cast.filter((c) => c.color === home).map((c) => c.emblem)), new Set(['Star', 'Herald', 'Warden', 'Steward', 'Key']))
+  }
+})
+
+test('each duty owns its talents, and both directories show every beast once', () => {
+  const duties = {
+    Star: ['Mandate', 'Writ', 'Exchange'],
+    Herald: ['Advocate', 'Equity'],
+    Warden: ['Priority', 'Headnote', 'Registry'],
+    Steward: ['Redress', 'Amnesty'],
+    Key: ['Appeal', 'Bloc'],
+  }
+  assert.equal(new Set(Object.values(duties).flat()).size, powers.length)
+  for (const [emblem, abilities] of Object.entries(duties)) {
+    const cards = cast.filter((c) => c.emblem === emblem)
+    assert.equal(cards.length, ['Herald', 'Steward'].includes(emblem) ? 9 : 10)
+    assert.deepEqual(new Set(cards.map((c) => c.power)), new Set(abilities))
+  }
+  for (const group of ['color', 'emblem'] as const) {
+    const book = directory(setID, group)
+    assert.equal(book.split('<h3>').length - 1, 5)
+    assert.equal(book.split('<details>').length - 1, 48)
+    for (const c of cast) assert.equal(book.split('<strong>' + c.name + '</strong>').length - 1, 1)
+    assert.doesNotMatch(book, /Warden Pike|Watchers?|Foragers?|\bGuards?\b|undefined/)
   }
 })
 
@@ -46,6 +72,7 @@ test('each story gets 24 distinct casts drawn from the whole pack', () => {
       assert.equal(new Set(order).size, 24)
       const cards = cast.filter((c) => order.includes(c.key))
       assert.equal(cards.length, 24)
+      if (r.focus.includes('Steward')) assert.ok(cards.filter((c) => c.emblem === 'Steward').length >= 6)
       for (const c of cards) {
         const peers = cards.filter((d) => d.color === c.pledge || d.emblem === c.pledge)
         assert.ok(peers.some((d) => d !== c), c.name)

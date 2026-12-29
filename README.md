@@ -8,9 +8,11 @@ The ford is gone. Both banks have come to the last dry tree. Each time you seat 
 
 **Use the council.** Tap a portrait for its talent. Lend a beast to waive one claim or give it up for good to renounce a right and return its waiting circle to the path. Only the voices of seated beasts count toward the target.
 
-**Read the pledge.** Each beast has a personal way to earn two more voices while seated. Heathkin care about the first two rights, Riverkin about short queues and Meadowkin about long ones. Woodkin look for company in council. Fenkin look for a beast in a waiting circle. Tap a face for the exact condition.
+**Read the home and duty.** Home sets the pledge. Heathkin want a particular right in the top two. Riverkin want a right with at most one waiting. Woodkin look for another seated beast wearing a particular badge. Fenkin look for a beast at the head of a waiting circle of at least two. These pledges earn two voices each. Meadowkin earn three for two or more waiting under the named right.
 
-For example, when two beasts wait under Riverkin, Brindle can send them back to the path. He gains two voices for clearing the queue, but Mother Weir loses one for each beast who leaves. Check **Compare voices** for the effect of each possible seat.
+A duty tells you what a beast can do. Guides move beasts along the path. Heralds lend their voices and return. Wardens handle rank and refusals. Stewards give up their seats. Diggers break out of waiting circles or work together under one badge. Tap a right for a reminder or use **Deals → Meet the cast** to browse by duty or home.
+
+For example, seat Pip under Stewards. He can yield to the first beast in any waiting circle and pass on three permanent voices. Under Riverkin he can still yield, but the replacement gets no inheritance. A Steward who names a successor can pass the voices on regardless of badge. Each beast can inherit only once.
 
 ## Play
 
@@ -39,7 +41,8 @@ Node 22.18 or newer.
 | `npm ci` | Installs what the build needs |
 | `npm run dev` | Serves the game while it is being worked on, without the offline parts |
 | `npm test` | Replays the guides at all eight ranks and runs the rule, save and frame tests |
-| `node scripts/impact.ts` | Replays both printings with one talent removed at a time |
+| `node scripts/impact.ts` | Replays all three printings with one talent removed at a time |
+| `node scripts/duties.ts` | Compares opening rights and counts pledges, seats and inheritances |
 | `node scripts/benchmark.ts` | Measures the fixed cast with printed, ignored and blank abilities |
 | `node scripts/benchmark.ts 5 192 --archive` | Repeats the previous generated-deck benchmark |
 | `npm run frame -- check` | Verifies the shared frame is unchanged |
@@ -50,7 +53,7 @@ Anything merged into `main` is tested, built and published at <https://hamorjosh
 
 ## Maintenance
 
-- `src/cast.json` holds the named cards, traits, talents, pledges and eight story themes. `src/orders.json` stores the orders, targets and top guides. Each order is a list of print keys. Preserve the order indices for saved games.
+- `src/cast.json` holds the named cards, traits, talents, pledges and eight story themes. `src/orders.json` stores the orders, targets and top guides. Each order is a list of print keys. New games use `oak-3`. Keep the frozen `oak-1` and `oak-2` files and their order indices for saved games.
 - `src/fonts` holds the digits 0–9 from Gelasio, with even heights and Georgia’s line metrics. They stand ahead of Georgia in `--serif`, whose own digits hang below the line. Gelasio is under the SIL Open Font License in the same folder.
 - `src/print.ts` assigns each print a local position. `src/session.ts` manages the bag, ranks, rewards and restore checks. `src/cards.ts`, `src/game.ts` and `src/pledges.ts` define the rules.
 - `src/tips.ts` chooses examples from visible cards and legal moves. `src/tour.ts` places the tips and tracks which ones have appeared.

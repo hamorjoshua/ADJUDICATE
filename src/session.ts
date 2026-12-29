@@ -170,7 +170,7 @@ export function guideFor(mode: Mode): Move[] {
 const choice = (x: unknown) => typeof x === 'number' && Number.isInteger(x) && x >= 0 && x < 3
 function validMode(m: Mode) {
   if (fresh(m)) {
-    if (m.set !== undefined && ((m.set !== setID && m.set !== 'oak-1') || m.edition !== 3)) return false
+    if (m.set !== undefined && ((m.set !== setID && m.set !== 'oak-1' && m.set !== 'oak-2') || m.edition !== 3)) return false
     const length = m.set ? ordersFor(m.set).length : bank(m).length
     const count = m.kind === 'journey' ? 3 : 1
     return (

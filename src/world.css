@@ -923,3 +923,27 @@
   line-height: 1.2;
   margin-top: 2px;
 }
+
+/* The old eye and leaf still belong to Watchers and Foragers in saved deals. */
+.sigil[data-mark='Herald'],
+.sigil[data-mark='Steward'] {
+  background-size: contain;
+  background-position: center;
+}
+.sigil[data-mark='Herald'] { background-image: url('./herald.svg'); }
+.sigil[data-mark='Steward'] { background-image: url('./steward.svg'); }
+.cast-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.cast-list h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 16px 6px;
+}
+.cast-list h3 + p {
+  margin-bottom: 8px;
+  color: var(--sub);
+}
