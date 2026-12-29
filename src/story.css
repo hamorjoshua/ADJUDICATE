@@ -106,13 +106,13 @@
 .cameos .portrait,
 .duet .portrait,
 .verdict-face .portrait {
-  border-radius: 50%;
+  border-radius: 6px;
   border: 2px solid #fff1bc;
   box-shadow:
     0 0 0 1px #946623,
     0 2px 5px #351b1436;
   flex: none;
-  width: 76px;
+  width: clamp(72px, 26vw, 104px);
   transform: rotate(-6deg);
 }
 .cameos .portrait + .portrait,
@@ -121,13 +121,13 @@
   transform: rotate(6deg);
 }
 .invitation .portrait {
-  width: 44px;
+  width: 46px;
 }
 .invitation .portrait:first-child {
   margin-top: -12px;
 }
 .invitation .portrait + .portrait {
-  margin: 12px 0 0 -20px;
+  margin: 12px 0 0 -12px;
 }
 .named .tool {
   font-size: 13px;
@@ -182,7 +182,7 @@
     gap: 7px;
   }
   .invitation .portrait {
-    width: 36px;
+    width: 38px;
   }
   .named .portrait-card .power {
     font-size: 14px;
@@ -200,7 +200,7 @@
     display: none;
   }
   .invitation .portrait {
-    width: 36px;
+    width: 38px;
   }
 }
 @media (max-height: 475px) {
@@ -437,7 +437,7 @@
   gap: 8px;
 }
 .verdict-face .portrait {
-  width: clamp(82px, 28vw, 143px);
+  width: min(100% - 4px, 36vw, 168px);
   transform: none;
 }
 .verdict-face strong {
@@ -519,9 +519,6 @@
 }
 .named .party .portrait-btn {
   flex: none;
-}
-.named .hero .picture {
-  aspect-ratio: 1.45;
 }
 .named .hero .caption {
   justify-content: center;
@@ -641,8 +638,8 @@
   flex: 1;
 }
 .plan .portrait {
-  width: 42px;
-  border-radius: 50%;
+  flex: 0 0 54px;
+  border-radius: 5px;
   box-shadow: 0 0 0 1px #997134;
 }
 .plan b {
@@ -722,12 +719,6 @@
   }
   .named .hero .caption b {
     font-size: 19px;
-  }
-  .named .peek .picture {
-    aspect-ratio: 1.35;
-  }
-  .named .hero .picture {
-    aspect-ratio: 1.56;
   }
   .named .hero .marks {
     font-size: 14px;
