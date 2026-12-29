@@ -1,15 +1,27 @@
 {
   "traits": {
-    "Red": "Heath",
-    "Blue": "River",
-    "Green": "Wood",
-    "Violet": "Fen",
-    "Gold": "Meadow",
-    "Moon": "Watch",
-    "Leaf": "Forage",
+    "Red": "Heathkin",
+    "Blue": "Riverkin",
+    "Green": "Woodkin",
+    "Violet": "Fenkin",
+    "Gold": "Meadowkin",
+    "Moon": "Watchers",
+    "Leaf": "Foragers",
+    "Crown": "Guards",
+    "Star": "Guides",
+    "Key": "Diggers"
+  },
+  "members": {
+    "Red": "Heathkin",
+    "Blue": "Riverkin",
+    "Green": "Woodkin",
+    "Violet": "Fenkin",
+    "Gold": "Meadowkin",
+    "Moon": "Watcher",
+    "Leaf": "Forager",
     "Crown": "Guard",
     "Star": "Guide",
-    "Key": "Dig"
+    "Key": "Digger"
   },
   "ability": {
     "Exchange": {
@@ -83,7 +95,7 @@
       "value": 5,
       "power": "Mandate",
       "story": "He charges no fare for the return crossing. He knows perfectly well who sent you away.",
-      "design": "Call the River circle back when it reaches two. Brindle keeps his seat and gains two voices.",
+      "design": "Call back the circle under Riverkin when it reaches two. Brindle keeps his seat and gains two voices.",
       "portrait": [
         0,
         0,
@@ -102,7 +114,7 @@
       "value": 1,
       "power": "Advocate",
       "story": "She can deliver an objection before you have finished making up your mind.",
-      "design": "Lend her for Heath or Guide. She brings back at least four voices, even on the last call.",
+      "design": "Lend her for Heathkin or Guides. She brings back at least four voices, even on the last call.",
       "portrait": [
         0,
         1,
@@ -121,7 +133,7 @@
       "value": 3,
       "power": "Mandate",
       "story": "He can take a bridge apart and have it back under your feet by tea.",
-      "design": "If two beasts wait under Dig, let them cross together. Toll earns his pledge and Dig stays on the bough.",
+      "design": "If two beasts wait under Diggers, let them cross together. Toll earns his pledge and Diggers stay on the bough.",
       "portrait": [
         0,
         2,
@@ -140,7 +152,7 @@
       "value": 9,
       "power": "Bloc",
       "story": "“Do come in. Mind the lodgers on the stairs.”",
-      "design": "Seat her and a Wood forager with Wood badges to earn both bonuses. Lend that neighbor and check what she loses.",
+      "design": "Seat her and a Woodkin forager with Woodkin badges to earn both bonuses. Lend that neighbor and check what she loses.",
       "portrait": [
         0,
         0,
@@ -159,7 +171,7 @@
       "value": 2,
       "power": "Exchange",
       "story": "He ties the rushes in two bundles. One tug and the boat at the back is at the front.",
-      "design": "If another forager is right behind a rival, bring them forward. You can keep Forage from deciding the pair.",
+      "design": "If another forager is right behind a rival, bring them forward. You can keep Foragers from deciding the pair.",
       "portrait": [
         0,
         1,
@@ -178,7 +190,7 @@
       "value": 6,
       "power": "Headnote",
       "story": "He had a medal struck for the first guard to cross the river. He wears it for safekeeping.",
-      "design": "Put Guard first and seat a River beast to bring him to eleven voices. His own badge can still be Wood.",
+      "design": "Put Guards first and seat one of the Riverkin to bring him to eleven voices. His own badge can still be Woodkin.",
       "portrait": [
         0,
         2,
@@ -197,7 +209,7 @@
       "value": 5,
       "power": "Priority",
       "story": "She remembers who stood watch the night before the water rose.",
-      "design": "If Watch slips to third, swap it back to second. She needs no Watch badge herself.",
+      "design": "If Watchers slip to third, swap them back to second. She needs no Watcher badge herself.",
       "portrait": [
         1,
         0,
@@ -216,7 +228,7 @@
       "value": 4,
       "power": "Exchange",
       "story": "“If I wave them both, do you suppose they will notice?”",
-      "design": "Bring a River beast into a losing contest. Its spot in any waiting circle adds two voices to Sedge.",
+      "design": "Bring one of the Riverkin into a losing contest. Its spot in any waiting circle adds two voices to Sedge.",
       "portrait": [
         1,
         1,
@@ -235,7 +247,7 @@
       "value": 3,
       "power": "Amnesty",
       "story": "He keeps a bed for the first cold nose at the gate.",
-      "design": "After a single refusal under Forage, his successor inherits as many voices as he gives up. A second refusal makes the trade costlier.",
+      "design": "After a single refusal under Foragers, his successor inherits as many voices as he gives up. A second refusal makes the trade costlier.",
       "portrait": [
         1,
         2,
@@ -254,7 +266,7 @@
       "value": 3,
       "power": "Registry",
       "story": "He has begun to look forward to complaints.",
-      "design": "He counts every beast under Meadow, but a second refusal under River is worth two more.",
+      "design": "He counts every beast under Meadowkin, but a second refusal under Riverkin is worth two more.",
       "portrait": [
         1,
         0,
@@ -273,7 +285,7 @@
       "value": 3,
       "power": "Equity",
       "story": "“Half the customers at my counter can’t reach the bell. I ring it for them.”",
-      "design": "She can lend for any right. With a Meadow beast beside her, the first loan takes five voices away.",
+      "design": "She can lend for any right. With one of the Meadowkin beside her, the first loan takes five voices away.",
       "portrait": [
         1,
         1,
@@ -311,7 +323,7 @@
       "value": 6,
       "power": "Headnote",
       "story": "All fourteen doors have one speaker, much to her annoyance.",
-      "design": "First place for Dig brings both bonuses. Second place keeps two voices if Guard must come first.",
+      "design": "First place for Diggers brings both bonuses. Second place keeps two voices if Guards must come first.",
       "portrait": [
         1,
         0,
@@ -330,7 +342,7 @@
       "value": 1,
       "power": "Redress",
       "story": "The seat is quite wasted on him. He can barely see over the table.",
-      "design": "When Wood is far down the bough, trading Pin away costs just one voice.",
+      "design": "When Woodkin are far down the bough, trading Pin away costs just one voice.",
       "portrait": [
         1,
         1,
@@ -349,7 +361,7 @@
       "value": 7,
       "power": "Exchange",
       "story": "She always knows which boat should have left first.",
-      "design": "Swap one side to keep two watchers together. If both are watchers, neither can win by Watch.",
+      "design": "Swap one side to keep two watchers together. If both are watchers, neither can win by that right.",
       "portrait": [
         1,
         2,
@@ -368,7 +380,7 @@
       "value": 6,
       "power": "Redress",
       "story": "He has been known to join his own queue just to see how fast it moves.",
-      "design": "Before yielding his seat, look for a Meadow beast waiting behind the first. The front beast takes the seat.",
+      "design": "Before yielding his seat, look for one of the Meadowkin waiting behind the first. The front beast takes the seat.",
       "portrait": [
         1,
         0,
@@ -406,7 +418,7 @@
       "value": 5,
       "power": "Registry",
       "story": "Her eyes move first. Three sheep later the gate swings shut.",
-      "design": "Seat her by Meadow if you can. Every refusal at the pasture gate counts, and a second under Guard is worth two more.",
+      "design": "Seat her with a Meadowkin badge if you can. Every refusal at the pasture gate counts, and a second under Guards is worth two more.",
       "portrait": [
         1,
         2,
@@ -425,7 +437,7 @@
       "value": 3,
       "power": "Advocate",
       "story": "Half the wood was born into her hands. She has never been late to a second call.",
-      "design": "Leave Fen near the top and lend her for Heath or Guide. Her first trip earns three extra voices.",
+      "design": "Leave Fenkin near the top and lend her for Heathkin or Guides. Her first trip earns three extra voices.",
       "portrait": [
         2,
         0,
@@ -444,7 +456,7 @@
       "value": 5,
       "power": "Amnesty",
       "story": "She knows a gap in every fence at the fair.",
-      "design": "If Watch has a long queue, count the extra two voices before giving her seat to a successor.",
+      "design": "If Watchers have a long queue, count the extra two voices before giving her seat to a successor.",
       "portrait": [
         2,
         1,
@@ -463,7 +475,7 @@
       "value": 9,
       "power": "Writ",
       "story": "He banks sharply. The last goose in the flight finds itself leading the way.",
-      "design": "Send the likeliest Guide winner back to fourth to keep the Guide queue short a little longer.",
+      "design": "Send the likeliest winner among the guides back to fourth to keep the queue under Guides short a little longer.",
       "portrait": [
         2,
         2,
@@ -501,7 +513,7 @@
       "value": 7,
       "power": "Priority",
       "story": "“I light the lamps in order. Who decides the order? Well, I have the matches.”",
-      "design": "Swap two rights to put an ally first. A seated Heath beast adds two voices whichever right brought it in.",
+      "design": "Swap two rights to put an ally first. Any of the Heathkin in council adds two voices, whichever right brought it in.",
       "portrait": [
         2,
         1,
@@ -520,7 +532,7 @@
       "value": 2,
       "power": "Redress",
       "story": "One descending phrase and a voice from the back of the choir takes the solo.",
-      "design": "She can give up the conductor’s seat for a stronger voice. A long Guide queue makes the trade costlier.",
+      "design": "She can give up the conductor’s seat for a stronger voice. A long queue under Guides makes the trade costlier.",
       "portrait": [
         2,
         2,
@@ -539,7 +551,7 @@
       "value": 8,
       "power": "Headnote",
       "story": "His uniform requires a special door.",
-      "design": "Guard at the top makes him worth thirteen. Second place still keeps ten.",
+      "design": "Guards at the top make him worth thirteen. Second place still keeps ten.",
       "portrait": [
         2,
         0,
@@ -558,7 +570,7 @@
       "value": 4,
       "power": "Writ",
       "story": "She takes the long boats through first. Everyone else has time to admire the lock.",
-      "design": "Send a Fen rival to fourth and save the next place in line for a crossing that pays better.",
+      "design": "Send a Fenkin rival to fourth and save the next place in line for a crossing that pays better.",
       "portrait": [
         2,
         1,
@@ -615,7 +627,7 @@
       "value": 9,
       "power": "Registry",
       "story": "At the first clang every family on the common comes to complain.",
-      "design": "A second refusal under Meadow adds three voices at once. Reopening the circle then costs four.",
+      "design": "A second refusal under Meadowkin adds three voices at once. Reopening the circle then costs four.",
       "portrait": [
         2,
         1,
@@ -634,7 +646,7 @@
       "value": 3,
       "power": "Priority",
       "story": "“The ferry goes before the carts today. Pass it back.”",
-      "design": "Put River in the top two without taking the first place away from Guard.",
+      "design": "Put Riverkin in the top two without taking first place away from Guards.",
       "portrait": [
         2,
         2,
@@ -653,7 +665,7 @@
       "value": 5,
       "power": "Exchange",
       "story": "He has two planks. Which one is the gangway depends on who is asking.",
-      "design": "Bring a rival forager forward so a Meadow beast need not win by Meadow a second time.",
+      "design": "Bring a rival forager forward so a Meadowkin claimant need not win by that right a second time.",
       "portrait": [
         3,
         0,
@@ -672,7 +684,7 @@
       "value": 7,
       "power": "Equity",
       "story": "She knows exactly who cannot speak up for themselves.",
-      "design": "Any claim can call her away. With a Fen beast still seated, she can bring twelve voices back.",
+      "design": "Any claim can call her away. With one of the Fenkin still seated, she can bring twelve voices back.",
       "portrait": [
         3,
         1,
@@ -710,7 +722,7 @@
       "value": 5,
       "power": "Redress",
       "story": "“I was told this was the way in.”",
-      "design": "Exchange a modest seat for a stronger one. If you take the first beast under Wood, the others still wait.",
+      "design": "Exchange a modest seat for a stronger one. If you take the first beast under Woodkin, the others still wait.",
       "portrait": [
         3,
         0,
@@ -729,7 +741,7 @@
       "value": 8,
       "power": "Mandate",
       "story": "He pulls up the barrier with half the hillside still attached.",
-      "design": "Put Heath near the top and bring back the beasts it bars. An empty circle still keeps his pledge.",
+      "design": "Put Heathkin near the top and bring back the beasts they bar. An empty circle still keeps his pledge.",
       "portrait": [
         3,
         1,
@@ -748,7 +760,7 @@
       "value": 7,
       "power": "Writ",
       "story": "He can make a traveler cross the same bridge twice.",
-      "design": "Send an expensive Guard contest back a pair. His pledge survives as long as Guard stays a right with at most one waiting.",
+      "design": "Send an expensive contest over Guards back a pair. His pledge survives while Guards keep their right and at most one beast waits under it.",
       "portrait": [
         3,
         2,
@@ -767,7 +779,7 @@
       "value": 7,
       "power": "Bloc",
       "story": "Under her umbrella a whole class counts as one party.",
-      "design": "Seat her and another beast with Wood badges to earn both bonuses. Two Wood beasts with different badges earn only the pledge.",
+      "design": "Seat her and another beast with Woodkin badges to earn both bonuses. Two Woodkin with different badges earn only the pledge.",
       "portrait": [
         3,
         0,
@@ -786,7 +798,7 @@
       "value": 3,
       "power": "Advocate",
       "story": "He leaves the chorus for one croak. Nobody misses the beat.",
-      "design": "A Fen beast waiting anywhere gives Mire two more voices. His swift return can add three even on the last call.",
+      "design": "One of the Fenkin waiting anywhere gives Mire two more voices. His swift return can add three even on the last call.",
       "portrait": [
         3,
         1,
@@ -824,7 +836,7 @@
       "value": 3,
       "power": "Redress",
       "story": "Her clan kept a dry bed for the first stranger they found.",
-      "design": "Trade her seat for a stronger voice while keeping the Forage right in place for her return.",
+      "design": "Trade her seat for a stronger voice while keeping the right for Foragers in place for her return.",
       "portrait": [
         3,
         0,
@@ -843,7 +855,7 @@
       "value": 9,
       "power": "Registry",
       "story": "She has carved the height of every flood and the name of every objector into one tree.",
-      "design": "A full River circle and a short Heath circle suit her. Brindle can empty the first with a single call.",
+      "design": "A full circle under Riverkin and a short one under Heathkin suit her. Brindle can empty the first with a single call.",
       "portrait": [
         3,
         1,
@@ -900,7 +912,7 @@
       "value": 1,
       "power": "Mandate",
       "story": "She keeps the key on the outside so anyone turned away can let themselves back in.",
-      "design": "A cheap seat can bring an entire River or Dig circle back. Bess keeps the room open for the next crossing.",
+      "design": "A cheap seat can bring back the entire circle under Riverkin or Diggers. Bess keeps the room open for the next crossing.",
       "portrait": [
         4,
         1,
@@ -919,7 +931,7 @@
       "value": 5,
       "power": "Advocate",
       "story": "Before the door has closed he is at the window again.",
-      "design": "Put Guide near the top before lending her for Watch or Heath. On her first return she can reach ten voices.",
+      "design": "Put Guides near the top before lending her for Watchers or Heathkin. On her first return she can reach ten voices.",
       "portrait": [
         4,
         2,
@@ -957,7 +969,7 @@
       "value": 7,
       "power": "Registry",
       "story": "The mill wheel is still. He has put the whole queue to work turning it.",
-      "design": "He counts Meadow refusals one by one. The second beast waiting under Dig brings two more.",
+      "design": "He counts refusals under Meadowkin one by one. The second beast waiting under Diggers brings two more.",
       "portrait": [
         4,
         1,
@@ -976,7 +988,7 @@
       "value": 5,
       "power": "Appeal",
       "story": "“A place in line is a place in line. Nobody said it had to be mine.”",
-      "design": "If displaced, trade places with a Heath beast. Its wait can earn him two voices in the new contest.",
+      "design": "If displaced, trade places with one of the Heathkin. Its wait can earn him two voices in the new contest.",
       "portrait": [
         4,
         2,
@@ -991,7 +1003,7 @@
     {
       "key": "O-1",
       "title": "The broken ford",
-      "premise": "River and Heath crowd the broken ford. River wants short queues. Heath wants its rights near the top.",
+      "premise": "Riverkin and Heathkin crowd the broken ford. Riverkin want short queues. Heathkin want their rights near the top.",
       "focus": [
         "Blue",
         "Red"
@@ -1001,7 +1013,7 @@
     {
       "key": "O-2",
       "title": "Night watch",
-      "premise": "The night patrol has seen lights on the far bank. Watch beasts can change the order of rights or lend a voice.",
+      "premise": "The night patrol has seen lights on the far bank. Watchers can change the order of rights or lend a voice.",
       "focus": [
         "Moon"
       ],
@@ -1010,7 +1022,7 @@
     {
       "key": "O-3",
       "title": "Empty burrows",
-      "premise": "The burrows are filling with water. Wood beasts want company. Who will you seat beside them?",
+      "premise": "The burrows are filling with water. Woodkin want company. Who will you seat beside them?",
       "focus": [
         "Green",
         "Leaf"
@@ -1020,7 +1032,7 @@
     {
       "key": "O-4",
       "title": "The common pasture",
-      "premise": "The common is under water. Meadow beasts draw strength from long waiting circles.",
+      "premise": "The common is under water. Meadowkin draw strength from long waiting circles.",
       "focus": [
         "Gold"
       ],
@@ -1038,7 +1050,7 @@
     {
       "key": "O-6",
       "title": "The digging season",
-      "premise": "The bank needs shoring up. Dig can unite the work crews, but it cannot decide between two diggers.",
+      "premise": "The bank needs shoring up. A Digger badge can unite the work crews, but it cannot decide between two diggers.",
       "focus": [
         "Key"
       ],
@@ -1047,7 +1059,7 @@
     {
       "key": "O-7",
       "title": "By the high path",
-      "premise": "The high path is narrowing. With so many guides, a right for Guide can decide seats on both banks.",
+      "premise": "The high path is narrowing. With so many guides, a right for Guides can decide seats on both banks.",
       "focus": [
         "Star"
       ],

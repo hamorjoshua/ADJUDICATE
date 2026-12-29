@@ -47,16 +47,18 @@ export function pledgeText(c: Card) {
   const key = pledge(c)
   if (!key) return
   const name = source.traits[key]
+  const member = source.members[key]
+  const kin = member === name
   switch (c.color) {
     case 'Red':
-      return { label: name + ' in top two', condition: name + ' ranks first or second' }
+      return { label: name + ' in top two', condition: name + ' rank first or second' }
     case 'Blue':
-      return { label: name + ' · 0–1 waiting', condition: name + ' is a right with at most one beast waiting under it' }
+      return { label: name + ' · 0–1 waiting', condition: name + ' have a right with at most one beast waiting under it' }
     case 'Green':
-      return { label: name + ' ally', condition: 'another seated beast has the ' + name + ' trait' }
+      return { label: member + ' ally', condition: 'another seated beast is ' + (kin ? '' : 'a ') + member }
     case 'Violet':
-      return { label: name + ' beast waiting', condition: 'a beast with the ' + name + ' trait waits in any circle' }
+      return { label: member + ' waiting', condition: (kin ? 'one of the ' : 'a ') + member + ' waits in any circle' }
     case 'Gold':
-      return { label: name + ' · 2+ waiting', condition: 'two or more beasts wait under the ' + name + ' right' }
+      return { label: name + ' · 2+ waiting', condition: 'two or more beasts wait under ' + name }
   }
 }

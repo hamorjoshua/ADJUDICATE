@@ -20,7 +20,10 @@ export function talentText(power: Power, revised: boolean) {
     return base + ' The successor gains 3 permanent voices, once per beast.'
   return base
 }
+// A right belongs to a whole group: Riverkin, Guards. A single beast or its
+// badge takes the member's name: Riverkin, a Guard.
 export const trait = (t: Trait) => source.traits[t]
+export const member = (t: Trait) => source.members[t]
 export const rosters = source.rosters
 export const cast = source.cards as ((typeof source.cards)[number] &
   Pick<Card, 'color' | 'emblem' | 'value'> & { power: Power })[]

@@ -75,11 +75,11 @@ test('the grant example uses an actual choice and free seats teach the exception
 })
 
 test('lessons match the current dispute and active drawer', () => {
-  assert.match(tips(0)[2]!.text, /Guide.*Scythe.*9 voices \(6 base \+ 3 bonus\).*Sister Ash/)
-  assert.match(tips(1).find((t) => t.id === 'rights')!.text, /Guide ranks first/)
-  assert.match(tips(1, 'rank-0-Leaf')[0]!.text, /Above Guide.*8 voices.*Last gives you 11/)
+  assert.match(tips(0)[2]!.text, /Guides.*Scythe.*9 voices \(6 base \+ 3 bonus\).*Sister Ash/)
+  assert.match(tips(1).find((t) => t.id === 'rights')!.text, /Guides rank first/)
+  assert.match(tips(1, 'rank-0-Leaf')[0]!.text, /Above Guides.*8 voices.*Last gives you 11/)
   assert.equal(tips(4)[1]!.id, 'conflict')
-  assert.match(tips(17)[1]!.text, /Wood.*Clove/)
+  assert.match(tips(17)[1]!.text, /Woodkin.*Clove/)
   assert.equal(tips(18)[1]!.id, 'waived')
   assert.equal(tips(22, 'interventions')[0]!.id, 'actors')
 })

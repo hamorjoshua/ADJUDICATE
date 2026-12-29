@@ -5,7 +5,7 @@ import { ruling, score, value, loanTerm, outcome, type Move, type State } from '
 import { image, face, detail, nameOf, wording } from './faces.ts'
 import { icon, traitIcon } from './icons.ts'
 import { btn, choose, commit, hint, row, tag, zone, type Scene } from './pieces.ts'
-import { trait, person } from './print.ts'
+import { member, person, trait } from './print.ts'
 import { interventionMenu } from './interventions.ts'
 
 export const units = 'Voices'
@@ -19,7 +19,7 @@ export function rules(t?: Table) {
   return [
     'Seat one of each pair at the oak. Reach the target in voices before the path runs out. Only beasts in council count. Tap any portrait to read its talent.',
     ...(t?.set === 'oak-2' ? [
-      'Each seated beast can earn 2 extra voices for its pledge. Heath wants a right in the top two. River wants a right with at most one waiting beast. Meadow wants at least two. Wood looks for a fellow council member and Fen for a waiting beast. Tap a portrait for the exact condition.',
+      'Each seated beast can earn 2 extra voices for its pledge. Heathkin want a right in the top two. Riverkin want a right with at most one waiting beast. Meadowkin want at least two. Woodkin look for a fellow council member and Fenkin for a waiting beast. Tap a portrait for the exact condition.',
       'Beasts with “A short absence” or “Speak for any beast” gain 3 voices on their first return from lending. A ribbon gives only the quicker return.',
     ] : []),
     'Choose a home or duty that belongs to just one claimant. Grant that trait a right and place it on the bough, highest first. The other beast waits under it. Tap a right to see its badge holders, waiting beasts and matching claimants on the path. A red number shows its place in the debt queue. Without a distinct trait, seat either beast without a badge. The other leaves.',
@@ -114,7 +114,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
   const lead = !judgment
     ? 'Council closed'
     : favored
-      ? `${trait(favored.law)} ${judgment.preferred ? 'requires' : 'favors'} <em>${n(s.docket[favored.side]!)}</em>`
+      ? `${trait(favored.law)} ${judgment.preferred ? 'require' : 'favor'} <em>${n(s.docket[favored.side]!)}</em>`
       : judgment.contested
         ? 'Rival claims'
         : s.skipped
@@ -188,7 +188,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
               '</div>'
           }
           const scores = [...new Set(group.map(({ points }) => points))].sort((a, b) => a - b)
-          const label = scores.length === 1 ? voices(scores[0]!) : scores.join(' or ') + ' voices'
+          const label = scores.length === 1 ? voices(scores[0]!) : scores.slice(0, -1).join(', ') + ' or ' + scores.at(-1) + ' voices'
           const result = group[0]!
           const delta = scores.length === 1 ? change(result.delta) : ''
           const caption = `<b>${text}</b><small>${label}${delta}</small>`
@@ -204,7 +204,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
       let note = ''
       const debt = options[0]?.debt
       if (actions && options.every((choice) => choice.debt === debt)) {
-        if (debt) note = `<div class="debt">${traitIcon(debt)}You’ll owe ${trait(debt)} a seat</div>`
+        if (debt) note = `<div class="debt">${traitIcon(debt)}You’ll owe ${trait(debt)}</div>`
         else if (favored?.side === side && decisions.some((choice) => choice.debt))
           note = `<div class="honor">${traitIcon(favored.law)}No new debt</div>`
       }
@@ -264,7 +264,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
   const seated = s.chambers
     .map((id) => {
       const law = s.grounds[id]
-      const label = law ? traitIcon(law) + trait(law) : 'No badge'
+      const label = law ? traitIcon(law) + member(law) : 'No badge'
       return portrait(id, 'tile', `<span class="contribution">${label} · ${value(t, s, id)}</span>`)
     })
     .join('')
@@ -333,7 +333,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
     const related = companions.length ? hint('Sharing the badge · ' + companions.map(n).join(', ')) : ''
     const valueNow = s.chambers.includes(id)
       ? tag(
-          (s.grounds[id] ? trait(s.grounds[id]!) + ' badge' : 'No badge') +
+          (s.grounds[id] ? member(s.grounds[id]!) + ' badge' : 'No badge') +
             ' · ' +
             value(t, s, id) +
             ' voices now'

@@ -10,11 +10,11 @@ Every home has its own reason to back a council. Each beast names a different tr
 
 | Home | What earns two voices | Example |
 | --- | --- | --- |
-| Heath | The named right ranks first or second | Crook wants Guard high. His talent adds another three for first place. |
-| River | The named right exists with zero or one waiting | Brindle can empty the River circle himself. |
-| Wood | Another seated beast has the trait | Mother Burr wants a forager. A shared badge earns another four. |
-| Fen | Someone with the trait waits in any circle | Sedge can rearrange the path to bring a River beast into a contest. |
-| Meadow | Two or more beasts wait under the right | Tin Bell counts every refusal under Meadow and gains an extra two at the second. |
+| Heathkin | The named right ranks first or second | Crook wants Guards high. His talent adds another three for first place. |
+| Riverkin | The named right exists with zero or one waiting | Brindle can empty the circle under Riverkin himself. |
+| Woodkin | Another seated beast has the trait | Mother Burr wants a forager. A shared badge earns another four. |
+| Fenkin | Someone with the trait waits in any circle | Sedge can rearrange the path to bring one of the Riverkin into a contest. |
+| Meadowkin | Two or more beasts wait under the right | Tin Bell counts every refusal under Meadowkin and gains an extra two at the second. |
 
 Each home shares three to five of the twelve talents. No two beasts with the same talent and a shared trait are within one base voice of each other. Sweet William can now speak for anyone. Mallow can give up her seat to name a successor.
 
@@ -22,7 +22,7 @@ The first time a beast with a printed **A short absence** or **Speak for any bea
 
 ### Building a season
 
-The eight stories each have 24 distinct groups of 24, drawn from the entire pack. A story favors particular homes or duties. Each pledge has potential partners in that group, including at least two possible bearers of a right for a Meadow pledge. The draw does not force a copy of every talent. The bag deals tested orders without replacement. Ribbons follow arrival positions across a run.
+The eight stories each have 24 distinct groups of 24, drawn from the entire pack. A story favors particular homes or duties. Each pledge has potential partners in that group, including at least two possible bearers of a right for a Meadowkin pledge. The draw does not force a copy of every talent. The bag deals tested orders without replacement. Ribbons follow arrival positions across a run.
 
 Run `node scripts/season.ts > /tmp/oak-2.json` to reproduce this printing and compare the result with `src/orders.json`. The generator draws each candidate by seed, samples 14 baseline and 18 planner attempts, and uses the second-lowest baseline score and highest planner score as endpoints. Rank 1 must ask for at least 47 voices. Every step adds at least three. The top guide must grant four rights, present two open conflicts, honor a debt, need a talent for a legal move and fail at Rank 1 with the same moves on blank cards. Other solutions may exist.
 
