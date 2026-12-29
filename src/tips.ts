@@ -51,13 +51,13 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
   if (selection === 'interventions') {
     add(
       'actors',
-      '.purposes .purpose',
-      'Choose what to change',
-      'Choose an effect to see the beasts who can help and the cost in voices. You can review each move before you confirm.'
+      '.action-cards .action-card',
+      'Choose who acts',
+      'These beasts can act now. The tabs separate abilities, loans and beasts you can give up for good. Tap one to see its choices. You review each move before you confirm.'
     )
     return steps
   }
-  if (selection.startsWith('group-') || selection.startsWith('plan-') || selection === 'scores') {
+  if (/^(group|actor|plan)-/.test(selection) || selection === 'scores') {
     add(
       'review',
       '.dock .row',
@@ -164,7 +164,7 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
       'intervene',
       'button.interventions',
       'Before you rule',
-      'Choose an effect under Interventions to see who can act. Review the cost in voices before you commit.',
+      'Open Interventions to see who can act. Review the cost in voices before you commit.',
       s.heard >= 2
     )
   }

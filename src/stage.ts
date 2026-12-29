@@ -375,7 +375,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
   }
   const actors = new Set(interventions.map((m) => m[1])).size
   const open =
-    selection === 'interventions' || /^(group|plan|heirs)-/.test(selection)
+    selection === 'interventions' || /^(group|plan|actor)-/.test(selection)
   const warning = shortfall
     ? 'Ruling now falls ' + (decisions.length > 1 ? 'at least ' : '') + shortfall + ' short'
     : ''

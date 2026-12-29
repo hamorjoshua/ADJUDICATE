@@ -135,11 +135,12 @@ test('the last-pair warning leads to available interventions without advancing t
   const before = structuredClone(line[22]!)
   const { notice, dock } = view(22, 'interventions')
   assert.match(notice!, /Ruling now falls 6 short/)
-  assert.match(dock!, /data-key="group-path".*Bring back waiting beasts/)
-  const group = view(22, 'group-path').dock!
-  const id = group.match(/data-key="(plan-\d+)"/)![1]!
-  assert.match(group, /High Nell returns 2 from Guides.*87 voices/)
-  assert.match(view(22, id).dock!, /High Nell returns 2 from Guides.*Confirm · 87 voices/)
+  assert.match(dock!, /Abilities <b>\d+<.*High Nell/)
+  const nellKey = dock!.match(/data-key="(actor-act-\d+)"[^>]*>(?:(?!<button).)*High Nell/)![1]!
+  const choices = view(22, nellKey).dock!
+  assert.match(choices, /Guides<\/b><em>2 return<\/em>/)
+  const id = choices.match(/data-key="(plan-\d+)"[^>]*>(?:(?!<button).)*Guides<\/b>/)![1]!
+  assert.match(view(22, id).dock!, /High Nell returns 2 from Guides.*Confirm · (no change|[+−]\d+ Voices?)/)
   assert.doesNotMatch(dock!, /data-action="move"/)
   const nell = view(22, 'c4')
   assert.match(nell.dock!, /High Nell returns 2 from Guides.*87 voices after this/)
@@ -159,25 +160,22 @@ test('every legal intervention has one review route and every projected score ma
       const moves = legal(t, s)
       const { notice, dock } = scene(t, s, moves, 'interventions')
       const menu = (key: string) => interventionMenu(t, s, moves, key, (move) => explain(t, s, move))
+      const keys = (html: string, kind: string) =>
+        [...html.matchAll(new RegExp(`data-key="(${kind}-[^"]+)"`, 'g'))].map((match) => match[1]!)
       const routes: number[] = []
-      for (const [, group] of (dock ?? '').matchAll(/data-key="(group-[^"]+)"/g)) {
-        const list = menu(group!)
-        // Several possible successors open a list of their own.
-        const screens = [group!, ...[...list.matchAll(/data-key="(heirs-[^"]+)"/g)].map((match) => match[1]!)]
-        const plans = screens.flatMap((from) => {
-          assert.doesNotMatch(menu(from), /data-action="move"/)
-          return [...menu(from).matchAll(/data-key="plan-(\d+)"/g)].map((match) => [from, match[1]!] as const)
-        })
-        assert.ok(plans.length)
-        for (const [from, index] of plans) {
-          const review = menu('plan-' + index)
-          assert.match(review, new RegExp('data-key="' + from + '"'))
-          const keys = [...review.matchAll(/data-action="move" data-key="(\d+)"/g)]
-          assert.deepEqual(
-            keys.map((match) => match[1]),
-            [index]
-          )
-          routes.push(Number(index))
+      for (const group of keys(dock ?? '', 'group')) {
+        // One choice goes straight to its review. Several open the beast's own cards.
+        for (const from of [group, ...keys(menu(group), 'actor')]) {
+          const screen = menu(from)
+          assert.doesNotMatch(screen, /data-action="move"/)
+          for (const plan of keys(screen, 'plan')) {
+            const review = menu(plan)
+            const index = plan.slice(5)
+            assert.ok(review.includes(`data-key="${from}"`), `Back from ${plan} should reach ${from}`)
+            const ready = [...review.matchAll(/data-action="move" data-key="(\d+)"/g)]
+            assert.deepEqual(ready.map((match) => match[1]), [index])
+            routes.push(Number(index))
+          }
         }
       }
       const expected = moves.flatMap((move, i) => (move[0] === 'rule' ? [] : [i]))

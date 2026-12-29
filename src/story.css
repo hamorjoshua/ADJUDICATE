@@ -1286,3 +1286,154 @@
     transition: none;
   }
 }
+
+/* Interventions, as cards: tabs, then the beasts who can act, then one beast's
+   choices. */
+.named .dock:has(.action-cards) {
+  max-height: min(64dvh, 520px);
+}
+.named .action-head {
+  position: sticky;
+  top: -10px;
+  z-index: 2;
+  display: flex;
+  margin: -10px 0 -4px;
+  padding: 10px 0 6px;
+  background: var(--paper);
+  gap: 6px;
+  align-items: center;
+}
+.named .action-head .tab {
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--ink);
+  background: #fffdf6;
+  border: 1px solid #cbbf9d;
+  border-radius: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.named .action-head .tab b {
+  font-family: var(--serif);
+}
+.named .action-head .tab.current {
+  color: #fffaf0;
+  background: var(--deep, #1f4a35);
+  border-color: transparent;
+}
+.named .action-head .link-btn {
+  margin-left: auto;
+}
+.named .action-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  padding-bottom: 3px;
+}
+.named .action-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  align-items: center;
+  min-width: 0;
+  padding: 4px 4px 7px;
+  color: var(--ink);
+  background: #fffdf6;
+  border: 1px solid #cbb98a;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px #38250c33;
+  text-align: center;
+}
+.named .shot {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.named .shot .portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 7px;
+}
+.named .shot > b {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  color: #fff;
+  background: var(--hue);
+  border: 1.5px solid #f7e6b4;
+  border-radius: 50%;
+  font: 700 14px/21px var(--serif);
+  text-align: center;
+}
+.named .shot.seals {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 2;
+  background: #f3ecd4;
+  border-radius: 7px;
+}
+.named .shot.seals .sigil {
+  width: 40px;
+  height: 40px;
+}
+.named .action-card .who {
+  margin-top: 3px;
+  font: 700 15px/17px var(--serif);
+}
+.named .action-card em {
+  color: var(--sub);
+  font: italic 12.5px/15px var(--serif);
+}
+.named .action-card .laws {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+}
+.named .action-card .laws .sigil {
+  width: 18px;
+  height: 18px;
+}
+.named .action-card .effect {
+  margin-top: auto;
+  padding-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.named .action-card .effect.up {
+  color: #1d5a34;
+}
+.named .action-card .effect.down {
+  color: #8c2f22;
+}
+.named .actor {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.named .actor .shot {
+  flex: none;
+  width: 72px;
+}
+.named .actor .who {
+  display: block;
+  font: 700 18px/20px var(--serif);
+}
+@media (max-width: 350px) {
+  .named .action-head {
+    gap: 4px;
+  }
+  .named .action-head .tab {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  .named .action-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+}
