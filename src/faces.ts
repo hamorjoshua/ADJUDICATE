@@ -1,13 +1,13 @@
 import type { Card, Power, Table, Trait } from './cards.ts'
-import { pledgeText } from './pledges.ts'
-import { cast, castFor, member, person, print, talentText } from './print.ts'
+import { pledgeText, pledgeValue } from './pledges.ts'
+import { cast, castFor, familyText, member, person, print, setID, talentText, trait } from './print.ts'
 import { badgeIcon, icon, traitIcon } from './icons.ts'
-import { tag, hint } from './pieces.ts'
+import { btn, tag, hint } from './pieces.ts'
 
 type Member = (typeof cast)[number]
 export const nameOf = (c: Card) => person(c).name
-const ability = (p: Power, revised: boolean) =>
-  '<b>' + print[p].name + '</b> · ' + talentText(p, revised)
+const ability = (p: Power, set?: Table['set']) =>
+  '<b>' + print[p].name + '</b> · ' + talentText(p, set)
 export const talentLabels = {
   Ready: 'Action ready',
   Passive: 'Passive effect',
@@ -27,11 +27,11 @@ export function wording(c: Card, marks?: TalentMark[]) {
       const mark = marks?.[i]
       const status = mark ? icon(mark) + ' ' + talentLabels[mark] + ' · ' : ''
       const when = tag(status + (i ? 'Ribbon · ' : '') + print[p].when)
-      return '<span class="talent">' + when + ability(p, !!promise && !i) + '</span>'
+      return '<span class="talent">' + when + ability(p, i ? undefined : c.archive ?? setID) + '</span>'
     })
     .join('')
   return talents + (promise
-    ? '<span class="talent"><b>' + member(c.color) + ' pledge</b> · Gain 2 voices in council while ' + promise.condition + '.</span>'
+    ? '<span class="talent"><b>' + member(c.color) + ' pledge</b> · Gain ' + pledgeValue(c) + ' voices in council while ' + promise.condition + '.</span>'
     : '')
 }
 
@@ -90,7 +90,7 @@ export function face(c: Card, style = 'tile', marks: TalentMark[] = [], track = 
     '<span class="power">' +
     print[c.power!].name +
     '</span>' +
-    (promise ? '<span class="pledge">+2 · ' + promise.label + '</span>' : '') +
+    (promise ? '<span class="pledge">+' + pledgeValue(c) + ' · ' + promise.label + '</span>' : '') +
     '</span></span>'
   )
 }
@@ -104,29 +104,36 @@ export const detail = (c: Card) =>
   hint('<span class="marks ' + c.color + '">' + traits(c) + '</span>') +
   '</div></div>'
 
-export function directory(set?: Table['set']) {
-  return (
-    '<div class="cast-list">' +
-    castFor(set)
-      .map((m) => {
-        const c = { ...m, id: 0, printKey: m.key, firstPrint: set === 'oak-1' }
-        const role = m.subject + ' · ' + m.occupation
-        return (
-          '<details><summary>' +
-          detail(c) +
-          icon('Expand') +
-          icon('Collapse') +
-          '</summary><div class="bio">' +
-          tag(m.key + ' · ' + role) +
-          wording(c) +
-          '<p><i>' +
-          m.story +
-          '</i></p>' +
-          hint(m.design) +
-          '</div></details>'
-        )
-      })
-      .join('') +
-    '</div>'
+export function directory(set: Table['set'] = setID, group: 'emblem' | 'color' = 'emblem') {
+  const entry = (m: Member) => {
+    const c: Card = { ...m, id: 0, printKey: m.key, archive: set === setID ? undefined : set }
+    const role = m.subject + ' · ' + m.occupation
+    return (
+      '<details><summary>' +
+      detail(c) +
+      icon('Expand') +
+      icon('Collapse') +
+      '</summary><div class="bio">' +
+      tag(m.key + ' · ' + role) +
+      wording(c) +
+      '<p><i>' +
+      m.story +
+      '</i></p>' +
+      hint(m.design) +
+      '</div></details>'
+    )
+  }
+  if (set !== setID) return '<div class="cast-list">' + castFor(set).map(entry).join('') + '</div>'
+  const byDuty = group === 'emblem'
+  const filters = (['emblem', 'color'] as const).map((key) =>
+    btn(key === 'emblem' ? 'By duty' : 'By home', 'cast', key, key === group ? 'selected' : 'soft', false, key === group)
   )
+  const keys: Trait[] = byDuty ? ['Star', 'Herald', 'Warden', 'Steward', 'Key'] : ['Red', 'Blue', 'Green', 'Violet', 'Gold']
+  const chapters = keys.map((key) => {
+    const cards = cast.filter((m) => m[group] === key)
+    cards.sort((a, b) => a.power.localeCompare(b.power) || a.value - b.value)
+    return '<h3>' + traitIcon(key) + ' ' + trait(key) + ' · ' + cards.length + '</h3>' +
+      '<p>' + familyText(key) + '</p>' + cards.map(entry).join('')
+  })
+  return '<div class="cast-list"><div class="cast-tabs">' + filters.join('') + '</div>' + chapters.join('') + '</div>'
 }

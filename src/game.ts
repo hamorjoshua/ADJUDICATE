@@ -236,7 +236,12 @@ export function play(t: Table, state: State, m: Move): State {
     case 'trade': {
       const file = s.files[m[2]]!
       s.files[m[2]] = [...file.slice(1), take(s.chambers, m[1])]
-      s.chambers.push(file[0]!)
+      const incoming = file[0]!
+      s.chambers.push(incoming)
+      // A Steward who earned the duty badge can pass on the same support
+      // as a named successor. Neither gift stacks on the same recipient.
+      if (s.grounds[m[1]] === 'Steward' && !s.successors.includes(incoming))
+        s.successors = [...s.successors, incoming]
       delete s.grounds[m[1]]
       s.used.push(m[1])
       break
@@ -261,7 +266,7 @@ export function play(t: Table, state: State, m: Move): State {
       if (m[0] === 'keep') {
         const successor = released.shift()!
         s.chambers.push(successor)
-        if (t.set === 'oak-2' && !s.successors.includes(successor)) {
+        if ((t.set === 'oak-2' || t.set === 'oak-3') && !s.successors.includes(successor)) {
           s.successors = [...s.successors, successor]
         }
       }

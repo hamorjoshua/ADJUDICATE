@@ -1,5 +1,5 @@
 export type Color = 'Red' | 'Blue' | 'Green' | 'Violet' | 'Gold'
-export type Emblem = 'Moon' | 'Leaf' | 'Crown' | 'Star' | 'Key'
+export type Emblem = 'Moon' | 'Leaf' | 'Crown' | 'Star' | 'Key' | 'Herald' | 'Steward' | 'Warden'
 export type Trait = Color | Emblem
 
 import type { State } from './game.ts'
@@ -96,7 +96,7 @@ export const trade: Inscription[] = [
 export type Face = [Color, Emblem, number, Power]
 export type Card = {
   printKey?: string
-  firstPrint?: boolean
+  archive?: 'oak-1' | 'oak-2'
   legacy?: boolean
   id: number
   color: Color
@@ -106,7 +106,7 @@ export type Card = {
   extra?: Power[]
 }
 export type Table = {
-  set?: 'oak-1' | 'oak-2'
+  set?: 'oak-1' | 'oak-2' | 'oak-3'
   edition?: 1 | 2 | 3
   live?: boolean
   revised?: boolean

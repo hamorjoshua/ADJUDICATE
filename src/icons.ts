@@ -5,6 +5,7 @@ import type { Trait } from './cards.ts'
 const traits: Record<Trait, number> = {
   Red: 0, Blue: 1, Green: 2, Violet: 3, Gold: 4,
   Moon: 5, Leaf: 6, Crown: 7, Star: 8, Key: 9,
+  Herald: 5, Steward: 6, Warden: 7,
 }
 const talents = { Ready: 10, Passive: 11, Bonus: 12, Timed: 13, Spent: 14 }
 const icons = {
@@ -23,7 +24,10 @@ function sprite(cell: number, name: string) {
 
 export const icon = (name: keyof typeof icons) => sprite(icons[name], name)
 export const badgeIcon = (name: keyof typeof talents) => sprite(talents[name] + 5, name + 'Badge')
-export const traitIcon = (trait: Trait) => sprite(traits[trait], trait)
+export const traitIcon = (trait: Trait) =>
+  trait === 'Herald' || trait === 'Steward'
+    ? `<span class="sigil" aria-hidden="true" data-mark="${trait}"></span>`
+    : sprite(traits[trait], trait)
 export const classicIcon = (trait: Trait) => {
   const column = traits[trait]
   return sprite(column < 5 ? 30 + column : 20 + column, 'Classic' + trait)

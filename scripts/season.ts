@@ -1,4 +1,4 @@
-// Run offline with node scripts/season.ts > /tmp/oak-2.json, then replace
+// Run offline with node scripts/season.ts > /tmp/oak-3.json, then replace
 // src/orders.json after generation. Optional roster keys rebuild a subset.
 import { cast, deal, rosters } from '../src/print.ts'
 import { random, shuffle } from '../src/stock.ts'
@@ -12,12 +12,13 @@ type Story = (typeof rosters)[number]
 // Draw from the whole cast, keeping the story’s emphasis. Count a beast
 // matching both focus traits once. No talent or individual is guaranteed.
 function draw({ focus, minimum, key }: Story, seed: number) {
-  const roll = random(Math.imul(seed, 7919) + 273354)
+  const roll = random(Math.imul(seed, 7919) + 473354)
   for (let attempt = 0; attempt < 50000; attempt++) {
     const hand = shuffle(cast, roll).slice(0, 24)
     if (hand.filter((c) => focus.includes(c.color) || focus.includes(c.emblem)).length < minimum) continue
     if (focus.some((f) => hand.filter((c) => c.color === f || c.emblem === f).length < 2)) continue
-    // Don't ask for an ally who cannot arrive. Meadow needs two possible
+    if (focus.includes('Steward') && hand.filter((c) => c.emblem === 'Steward').length < 6) continue
+    // Don’t ask for an ally who cannot arrive. Meadow needs two possible
     // admissions under one right, even when the pledging beast lacks it.
     const supported = hand.every((c) => {
       const peers = hand.filter((d) => d.color === c.pledge || d.emblem === c.pledge)

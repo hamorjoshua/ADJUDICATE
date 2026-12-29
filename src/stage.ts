@@ -5,7 +5,7 @@ import { ruling, score, value, loanTerm, outcome, type Move, type State } from '
 import { image, face, detail, nameOf, wording } from './faces.ts'
 import { icon, traitIcon } from './icons.ts'
 import { btn, choose, commit, hint, row, tag, zone, type Scene } from './pieces.ts'
-import { member, person, trait } from './print.ts'
+import { familyText, member, person, setID, trait } from './print.ts'
 import { interventionMenu } from './interventions.ts'
 
 export const units = 'Voices'
@@ -18,6 +18,13 @@ export const ending = (t: Table, s: State) =>
 export function rules(t?: Table) {
   return [
     'Seat one of each pair at the oak. Reach the target in voices before the path runs out. Only beasts in council count. Tap any portrait to read its talent.',
+    ...(t?.set === setID ? [
+      'Home sets the pledge. Duty sets the printed talent. Tap a right to see what its group does. Meet the cast lets you browse all 48 beasts by duty or home.',
+      'Heathkin want a right in the top two. Riverkin want a right with zero or one waiting. Woodkin need another seated beast with the named badge. Fenkin want a beast with the named trait first in a circle of at least two. These pledges pay 2 voices each. Meadowkin earn 3 for two or more waiting under the named right.',
+      'Guides move beasts along the path. Wardens care about rank or waiting circles. Diggers break out of a circle or gain voices by sharing a badge.',
+      'Heralds gain 3 permanent voices on their first return from lending. A ribbon alone gives no return bonus.',
+      'Stewards can name a successor or yield their seat. A named successor always inherits 3 voices. A replacement through Yield the seat inherits them only if the departing Steward wore a Steward badge. Each beast can inherit just once. Run ribbons can give any duty an extra talent.',
+    ] : []),
     ...(t?.set === 'oak-2' ? [
       'Each seated beast can earn 2 extra voices for its pledge. Heathkin want a right in the top two. Riverkin want a right with at most one waiting beast. Meadowkin want at least two. Woodkin look for a fellow council member and Fenkin for a waiting beast. Tap a portrait for the exact condition.',
       'Beasts with “A short absence” or “Speak for any beast” gain 3 voices on their first return from lending. A ribbon gives only the quicker return.',
@@ -301,6 +308,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
     const waitingHere = s.files[right] ?? []
     dock =
       row(tag(traitIcon(right) + trait(right) + ' · Right ' + (s.code.indexOf(right) + 1)), close) +
+      (t.set === setID ? hint(familyText(right)) : '') +
       (debts.includes(right)
         ? hint(
             'Debt ' +
@@ -341,6 +349,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
       : ''
     dock =
       row(detail(card(id)), close) +
+      (t.set === setID ? hint(person(card(id)).occupation + ' · ' + person(card(id)).subject) : '') +
       valueNow +
       (breakdown ? hint(breakdown) : '') +
       wording(card(id), marks(id)) +

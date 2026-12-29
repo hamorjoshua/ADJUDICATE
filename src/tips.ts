@@ -1,7 +1,7 @@
 import type { Table } from './cards.ts'
 import { nameOf } from './faces.ts'
 import { ruling, score, type State, type Move } from './game.ts'
-import { member, trait } from './print.ts'
+import { familyText, member, setID, trait } from './print.ts'
 import type { Tip } from './tour.ts'
 import { projection, voices } from './voices.ts'
 
@@ -172,7 +172,9 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
     'traits',
     `.parties .portrait-btn[data-key="c${winner}"]`,
     'Read a claimant',
-    `${name(winner)} is ${member(c.color)} and a ${member(c.emblem)}, and brings ${c.value} base voices. A shared trait can’t decide a seat.`,
+    t.set === setID
+      ? `${name(winner)} is ${member(c.color)}. Home sets the pledge, duty sets the talent. ${familyText(c.emblem)}`
+      : `${name(winner)} is ${member(c.color)} and a ${member(c.emblem)}, and brings ${c.value} base voices. A shared trait can’t decide a seat.`,
     opening
   )
   if (!law) {

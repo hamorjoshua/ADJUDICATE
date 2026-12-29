@@ -48,7 +48,7 @@ function bonuses(t: Table, s: State, id: number, before?: State) {
   const back = returnBonus(s, card) - (before ? returnBonus(before, card) : 0)
   if (back) parts.push(signed(back) + ' · first return')
   const inherited = successorBonus(s, card) - (before ? successorBonus(before, card) : 0)
-  if (inherited) parts.push(signed(inherited) + ' · named successor')
+  if (inherited) parts.push(signed(inherited) + (t.set === 'oak-3' ? ' · inherited voices' : ' · named successor'))
   return parts
 }
 
