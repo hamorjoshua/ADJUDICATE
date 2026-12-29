@@ -1162,3 +1162,14 @@
     line-height: 13px;
   }
 }
+
+/* A debt's numeral grows sideways from III on. */
+@media (max-width: 759px) {
+  .named .beside .leaf sup {
+    width: auto;
+    min-width: 18px;
+    padding: 0 3px;
+    border-radius: 9px;
+    font-size: 11px;
+  }
+}

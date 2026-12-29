@@ -85,6 +85,12 @@ test('an early win does not announce an extra call with beasts left on the path'
   assert.equal(turn(line[3]!, true), 'Call 3 · 18 on the path')
 })
 
+test('debts are numbered in Roman numerals, since they are settled in order', () => {
+  const boards = Array.from({ length: 24 }, (_, n) => view(n).body).join('')
+  assert.match(boards, /class="first-debt"[^>]*>I</)
+  assert.doesNotMatch(boards, /<sup[^>]*>\d/)
+})
+
 test('the path labels only the pairs actually visible', () => {
   assert.match(view(0).body, /class="coming".*Next pair<\/.*Then<\//s)
   assert.match(view(19).body, /Next pair<\//)

@@ -132,7 +132,7 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
       'conflict',
       '.roots h2',
       'The rights disagree',
-      'Each beast has a claim. Choose either side, but the first opposing right will be owed a seat. A red number shows its place in line.'
+      'Each beast has a claim. Choose either side, but the first opposing right will be owed a seat. A red numeral shows its place in line.'
     )
   }
   if (s.code.length) {

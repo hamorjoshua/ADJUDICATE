@@ -9,6 +9,8 @@ import { familyText, member, person, setID, trait } from './print.ts'
 import { interventionMenu } from './interventions.ts'
 
 export const units = 'Voices'
+// Debts are settled in order, so they are numbered like chapters. At most ten rights exist.
+const roman = (n: number) => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n]
 export const turn = (s: State, ended = false) =>
   `Call ${s.heard + (!ended && s.docket.length >= 2 ? 1 : 0)} · ${s.docket.length} on the path`
 export const opening = (t: Table) => `${nameOf(t.deck[0]!)} and ${nameOf(t.deck[1]!)} seek the first seat.`
@@ -29,7 +31,7 @@ export function rules(t?: Table) {
       'Each seated beast can earn 2 extra voices for its pledge. Heathkin want a right in the top two. Riverkin want a right with at most one waiting beast. Meadowkin want at least two. Woodkin look for a fellow council member and Fenkin for a waiting beast. Tap a portrait for the exact condition.',
       'Beasts with “A short absence” or “Speak for any beast” gain 3 voices on their first return from lending. A ribbon gives only the quicker return.',
     ] : []),
-    'Choose a home or duty that belongs to just one claimant. Grant that trait a right and place it on the bough, highest first. The other beast waits under it. Tap a right to see its badge holders, waiting beasts and matching claimants on the path. A red number shows its place in the debt queue. Without a distinct trait, seat either beast without a badge. The other leaves.',
+    'Choose a home or duty that belongs to just one claimant. Grant that trait a right and place it on the bough, highest first. The other beast waits under it. Tap a right to see its badge holders, waiting beasts and matching claimants on the path. A red numeral shows its place in the debt queue. Without a distinct trait, seat either beast without a badge. The other leaves.',
     'An existing right can claim a seat. Cite the highest applicable right, choose either side in a conflict, or grant a fresh right to a claimant. The first opposing right you defeat is owed a seat. The oldest applicable debt binds the next choice and creates no new debt.',
     'Before a call, use one intervention or renounce a matching right. Renouncing costs the seated beast forever, clears the debt and returns the waiting circle to the path. Open Interventions to choose an effect and review its cost. Tap Council or Waiting on a phone to find a beast. Compare voices explains the totals under each pair.',
     'You can then lend a seated beast to waive one matching claim. Its right stays, but any debt on it clears. No more interventions or new rights this call. If no claim remains, seat either beast without a badge. The lender usually returns after two calls, including this one.',
@@ -113,7 +115,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
               ? ' claimant'
               : ''
       const debt =
-        owing < 0 ? '' : `<sup${owing ? '' : ' class="first-debt"'} aria-hidden="true">${owing + 1}</sup>`
+        owing < 0 ? '' : `<sup${owing ? '' : ' class="first-debt"'} aria-hidden="true">${roman(owing + 1)}</sup>`
       // Position gives the rank. A red circle holds the place in the debt queue.
       const name = `${i + 1}. ${trait(law)}${owing < 0 ? '' : ', owed a seat, ' + (owing + 1) + ' in line'}`
       return choose(
