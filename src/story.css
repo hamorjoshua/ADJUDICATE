@@ -937,8 +937,12 @@
   }
   .named .beside .party > .primary > .sigil {
     top: auto;
-    right: 3px;
+    right: 0;
     bottom: 8px;
+  }
+  .named .beside .party > .primary:has(> .sigil) small {
+    padding-right: 11px;
+    letter-spacing: -0.02em;
   }
   .named .beside .roots h2 {
     margin-block: 5px;
