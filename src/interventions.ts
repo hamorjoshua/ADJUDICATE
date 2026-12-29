@@ -64,12 +64,16 @@ function choice(t: Table, s: State, m: Move) {
     case 'delay':
       return [portrait(at(s.docket[m[2]]!)), n(s.docket[m[2]]!), 'goes to fourth']
     case 'priority':
+      if (t.set === 'oak-3') {
+        const law = s.code[m[2]]!
+        return [seal(law), trait(law), m[2] ? 'goes to the top' : 'stays on top']
+      }
       return [seal(s.code[m[2]]!, s.code[m[2] - 1]!), trait(s.code[m[2]]!), 'above ' + trait(s.code[m[2] - 1]!)]
     case 'reopen':
       return [seal(m[2]), trait(m[2]), beasts(s.files[m[2]]!.length)]
     case 'trade': {
-      const first = s.files[m[2]]![0]!
-      return [portrait(at(first)), n(first), 'from under ' + trait(m[2])]
+      const heir = m[3] ?? s.files[m[2]]![0]!
+      return [portrait(at(heir)), n(heir), 'from under ' + trait(m[2])]
     }
     case 'plead':
       return [seal(m[2]), trait(m[2]), 'waived this call']

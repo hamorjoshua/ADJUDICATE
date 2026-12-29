@@ -33,8 +33,8 @@ export const member = (t: Trait) => members[t]
 const families = {
   Star: 'Guides move claimants along the path or bring a waiting circle back.',
   Herald: 'Heralds can return early or speak for anyone. Their first return earns 3 voices.',
-  Warden: 'Wardens change the order of rights or score for rank and waiting beasts.',
-  Steward: 'Stewards give up seats. Some yield to a waiting beast. Others give up a right and leave their voices to a successor.',
+  Warden: 'Wardens move a right to the top or score for rank and waiting beasts.',
+  Steward: 'Stewards give up seats. Some yield to any waiting beast. Others give up a right and leave their voices to a successor.',
   Key: 'Diggers can break out of a waiting circle or earn 4 voices for sharing a badge.',
   Red: 'Heathkin earn 2 voices when their chosen right ranks first or second.',
   Blue: 'Riverkin earn 2 voices for a right with at most one beast waiting.',

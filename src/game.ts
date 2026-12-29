@@ -7,7 +7,9 @@ export type Move =
   // The third printing names which waiting beast succeeds. Older ones seat the first.
   | ['keep', card: number, law: Trait, heir?: number]
   | ['exchange' | 'priority' | 'appeal' | 'delay', card: number, index: number]
-  | ['reopen' | 'trade', card: number, law: Trait]
+  | ['reopen', card: number, law: Trait]
+  // The third printing names which waiting beast is seated. Older ones seat the first.
+  | ['trade', card: number, law: Trait, heir?: number]
 export type Deal = { deck: Face[]; target: number; guide: Move[] }
 export interface State {
   docket: number[]
@@ -28,6 +30,8 @@ export interface State {
   successors: number[]
   // Voices left to a named successor. They stay with it for the rest of the deal.
   estates: Partial<Record<number, number>>
+  // Voices a beast earned by using its own ability. They stay with it too.
+  earned: Partial<Record<number, number>>
   stayed: { id: number; due: number }[]
   skipped: Trait | null
   heard: number
@@ -50,6 +54,7 @@ export function initial(t: Table): State {
     lent: [],
     successors: [],
     estates: {},
+    earned: {},
     stayed: [],
     heard: 0,
   }
@@ -62,6 +67,7 @@ export function value(t: Table, s: State, id: number) {
     pledgeBonus(t, s, c) +
     returnBonus(s, c) +
     successorBonus(s, c) +
+    (s.earned[id] ?? 0) +
     clauses(c).reduce((n, entry) => n + (entry.value?.({ table: t, state: s, card: c }) ?? 0), 0)
   )
 }
@@ -146,7 +152,11 @@ export function legal(t: Table, s: State): Move[] {
       }
     if (s.used.includes(id)) continue
     if (hooks.some((c) => c.action === 'trade')) {
-      for (const law of s.code) if (s.files[law]?.length) moves.push(['trade', id, law])
+      for (const law of s.code) {
+        const waiting = s.files[law] ?? []
+        if (t.set === 'oak-3') for (const heir of waiting) moves.push(['trade', id, law, heir])
+        else if (waiting.length) moves.push(['trade', id, law])
+      }
     }
     if (hooks.some((c) => c.action === 'reopen')) {
       for (const law of s.code) if (bears(card, law) && s.files[law]?.length) moves.push(['reopen', id, law])
@@ -156,7 +166,7 @@ export function legal(t: Table, s: State): Move[] {
     if (hooks.some((c) => c.action === 'exchange') && s.docket.length >= 4)
       moves.push(['exchange', id, 0], ['exchange', id, 1])
     if (hooks.some((c) => c.action === 'priority'))
-      for (let index = 1; index < s.code.length; index++) moves.push(['priority', id, index])
+      for (let index = t.set === 'oak-3' ? 0 : 1; index < s.code.length; index++) moves.push(['priority', id, index])
   }
   return moves
 }
@@ -164,6 +174,10 @@ function swap<T>(items: T[], a: number, b: number) {
   const first = items[a]!
   items[a] = items[b]!
   items[b] = first
+}
+// Only the third printing pays a beast for acting.
+function earn(t: Table, s: State, id: number, voices: number) {
+  if (t.set === 'oak-3') s.earned = { ...s.earned, [id]: (s.earned[id] ?? 0) + voices }
 }
 function clearSeal(s: State, law: Trait) {
   if (s.dissent === law) s.dissent = s.waiting.shift() ?? null
@@ -244,15 +258,17 @@ export function play(t: Table, state: State, m: Move): State {
     }
     case 'trade': {
       const file = s.files[m[2]]!
-      s.files[m[2]] = [...file.slice(1), take(s.chambers, m[1])]
-      const incoming = file[0]!
+      const incoming = m[3] ?? file[0]!
+      s.files[m[2]] = [...file.filter((id) => id !== incoming), take(s.chambers, m[1])]
       s.chambers.push(incoming)
+      if (t.set === 'oak-3') s.grounds[incoming] = m[2]
       delete s.grounds[m[1]]
       s.used.push(m[1])
       break
     }
     case 'delay':
       s.docket.splice(3, 0, s.docket.splice(m[2], 1)[0]!)
+      earn(t, s, m[1], 1)
       s.used.push(m[1])
       break
     case 'reopen':
@@ -282,10 +298,15 @@ export function play(t: Table, state: State, m: Move): State {
     }
     case 'exchange':
       swap(s.docket, m[2], m[2] + 2)
+      earn(t, s, m[1], 1)
       s.used.push(m[1])
       break
     case 'priority':
-      swap(s.code, m[2] - 1, m[2])
+      if (t.set === 'oak-3') {
+        const law = s.code.splice(m[2], 1)[0]!
+        s.code.unshift(law)
+        earn(t, s, m[1], 1 + (s.files[law]?.length ?? 0))
+      } else swap(s.code, m[2] - 1, m[2])
       s.used.push(m[1])
       break
   }
