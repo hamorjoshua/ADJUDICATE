@@ -599,27 +599,6 @@
 .along {
   margin-top: 13px;
 }
-.sequence {
-  display: flex;
-  gap: 16px;
-}
-.sequence span {
-  flex: 1;
-  color: var(--deep);
-  font: 750 11px/1.3 system-ui;
-  text-transform: uppercase;
-  letter-spacing: 0.085em;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.sequence span:before,
-.sequence span:after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: #c4ab7e;
-}
 .path,
 .circle {
   display: grid;

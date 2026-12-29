@@ -98,17 +98,18 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
             : supports(law)
               ? ' claimant'
               : ''
-      const debt = owing < 0
-        ? ''
-        : `<sup role="img" aria-label="Debt ${owing + 1}">${owing === 0 ? icon('FirstDebt') : owing + 1}</sup>`
+      const debt =
+        owing < 0 ? '' : `<sup${owing ? '' : ' class="first-debt"'} aria-hidden="true">${owing + 1}</sup>`
+      // Position gives the rank. A red circle holds the place in the debt queue.
+      const name = `${i + 1}. ${trait(law)}${owing < 0 ? '' : ', owed a seat, ' + (owing + 1) + ' in line'}`
       return choose(
         right === law ? '' : 'right-' + law,
-        `<b>${i + 1}</b> ${traitIcon(law)}${trait(law)}${debt}`,
+        `<span class="sr">${name}</span>${traitIcon(law)}${debt}`,
         'leaf' + cls + (right === law ? ' focused' : '')
       )
     })
     .join('')
-  const evidence = `<div class="branch">${bough ? tag('Rights') + bough : active ? tag('Grant the first right') : ''}</div>`
+  const evidence = `<aside class="branch" aria-label="Rights, highest first">${tag('Rights')}${bough || (active ? '<span class="none">None yet</span>' : '')}</aside>`
   const favored = judgment?.preferred ?? (judgment?.contested ? undefined : judgment?.options[0])
   const lead = !judgment
     ? 'Council closed'
@@ -213,11 +214,19 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
     })
     .join('')
   const ahead = s.docket.slice(2, 6)
-  const paths = ahead.map((id) => portrait(id, 'peek')).join('')
-  const sequence = `<div class="sequence"><span>${ahead.length === 1 ? 'Next beast' : 'Next pair'}</span>${ahead.length > 2 ? '<span>Then</span>' : ''}</div>`
+  const coming = ['Next pair', 'Then'].map((label, i) => {
+    const pair = ahead.slice(i * 2, i * 2 + 2)
+    return pair.length
+      ? '<div class="coming">' +
+          tag(i === 0 && ahead.length === 1 ? 'Next beast' : label) +
+          '<div class="path">' +
+          pair.map((id) => portrait(id, 'peek')).join('') +
+          '</div></div>'
+      : ''
+  })
   const next = active
-    ? paths
-      ? '<div class="along">' + sequence + '<div class="path">' + paths + '</div></div>'
+    ? ahead.length
+      ? '<div class="along">' + coming.join('') + '</div>'
       : hint('Last pair on the path')
     : ''
   const compare = active
@@ -250,7 +259,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
     dock =
       row(tag('Council now · ' + voices(current)), close) + '<ul class="totals">' + choices.join('') + '</ul>'
   }
-  const roots = `<section class="roots${judgment?.contested || judgment?.preferred ? ' dispute' : ''}">${evidence}<h2>${lead}</h2>${s.skipped ? tag(trait(s.skipped) + ' waived') : ''}<div class="parties">${claimants}</div>${compare}${!paths ? next : ''}</section>`
+  const roots = `<section class="roots${judgment?.contested || judgment?.preferred ? ' dispute' : ''}"><h2>${lead}</h2>${s.skipped ? tag(trait(s.skipped) + ' waived') : ''}<div class="parties">${claimants}</div>${compare}${!ahead.length ? next : ''}</section>`
   const board = (cards: string) => '<div class="circle">' + cards + '</div>'
   const seated = s.chambers
     .map((id) => {
@@ -394,10 +403,10 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
       : ''
   return {
     notice,
-    body: `${tabs}<div class="gathering" data-panel="${active ? panel : 'all'}">${roots}<div class="ledger">
-      ${paths ? next : ''}<div class="records">
+    body: `<div class="beside">${evidence}<div class="board">${tabs}<div class="gathering" data-panel="${active ? panel : 'all'}">${roots}<div class="ledger">
+      ${ahead.length ? next : ''}<div class="records">
       <div class="in-council">${council}</div><div class="waiting">${waiting}</div><div class="gone">${gone}</div>
-    </div></div></div>`,
+    </div></div></div></div></div>`,
     dock,
   }
 }

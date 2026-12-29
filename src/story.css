@@ -556,9 +556,6 @@
 .named .contribution .sigil {
   display: none;
 }
-.named .sequence span {
-  font-size: 12px;
-}
 .named .interventions {
   min-height: 44px;
   font-size: 13px;
@@ -782,5 +779,270 @@
     position: sticky;
     align-self: start;
     top: 0;
+  }
+}
+
+/* The rights run down the side on a phone, so the pair starts high and the
+   ranking stays in view on every tab. */
+.coming .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.coming .eyebrow::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid #c4b189;
+}
+.named .coming .path {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+@media (min-width: 760px) {
+  .named .coming .peek .marks {
+    flex-flow: row nowrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .named .coming .peek .marks .sigil {
+    width: 22px;
+    height: 22px;
+  }
+  .named .along {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (max-width: 759px) {
+  /* The strip fills whatever height the play area has, including on a phone
+     with a status bar and home bar, or while a drawer is open. */
+  #app.named > main {
+    container-type: size;
+  }
+  .named .wrap {
+    display: flex;
+    flex-direction: column;
+    min-height: 100cqh;
+    padding-bottom: 0;
+  }
+  .named .wrap > .table {
+    display: grid;
+    flex: 1 0 auto;
+  }
+  .named .beside {
+    position: relative;
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 9px;
+    align-items: start;
+  }
+  .named .beside::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -8px;
+    width: 54px;
+    border-right: 1px solid #bb9d60;
+    background: #eee7ca88;
+  }
+  .named .beside > .board {
+    padding-bottom: 15px;
+  }
+  .named .beside > .branch {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: 4px;
+    margin-left: -8px;
+    padding: 6px 5px;
+    border: 0;
+    max-height: 100cqh;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .named .beside > .branch > .eyebrow {
+    display: block;
+    margin: 0 0 1px;
+    font-size: 10px;
+    letter-spacing: 0;
+    text-align: center;
+  }
+  .named .beside .leaf {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    padding: 0;
+    min-height: 46px;
+  }
+  .named .beside .leaf .sigil {
+    width: 29px;
+    height: 29px;
+  }
+  .named .beside .leaf sup {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    width: 18px;
+    height: 18px;
+    font: 700 12px/18px var(--serif);
+  }
+  .named .beside .leaf sup .sigil {
+    width: 100%;
+    height: 100%;
+  }
+  .named .beside .none {
+    font: 500 11px/1.2 system-ui;
+    text-align: center;
+    color: var(--sub);
+  }
+  .named .beside .parties {
+    gap: 7px;
+  }
+  /* Both names, both marks and the pledge keep to one line each, so the two
+     cards and the buttons under them stay level. */
+  .named .beside .hero .marks {
+    flex-wrap: nowrap;
+    gap: 5px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .named .beside .hero .marks .sigil {
+    width: 14px;
+    height: 14px;
+  }
+  .named .beside .hero :is(.home, .duty) {
+    gap: 2px;
+    padding: 2px;
+  }
+  .named .beside .hero .caption b {
+    font-size: 18px;
+  }
+  .named .beside .hero .power {
+    min-height: 0;
+    font-size: 13.5px;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  .named .beside .hero .pledge {
+    font-size: 11.5px;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+  .named .beside .party > .primary {
+    padding-inline: 4px;
+  }
+  .named .beside .party > .primary > .sigil {
+    top: 9px;
+    right: 4px;
+  }
+  .named .beside .roots h2 {
+    margin-block: 5px;
+  }
+  .named .beside .compare {
+    margin-block: -4px -6px;
+  }
+  .named .beside .along {
+    margin-top: 0;
+  }
+  .named .coming .path {
+    margin-top: 0;
+  }
+  .named .coming + .coming {
+    margin-top: 5px;
+  }
+  .named .coming .eyebrow {
+    margin-bottom: 3px;
+    font-size: 11px;
+  }
+  .named .coming .peek {
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    min-height: 48px;
+    padding-block: 2px;
+  }
+  .named .coming .path > .portrait-btn {
+    width: 100%;
+    margin: 0;
+  }
+  .named .coming .path > .portrait-btn::before {
+    display: none;
+  }
+  .named .coming .peek .picture {
+    flex: none;
+    width: 58px;
+  }
+  .named .coming .peek .denom {
+    min-width: 22px !important;
+    font-size: 15px;
+    padding: 1px;
+    left: 1px;
+    bottom: 1px;
+  }
+  .named .coming .peek .insignia {
+    display: none;
+  }
+  .named .coming .peek .caption {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+  }
+  .named .coming .peek .caption b {
+    flex: none;
+    min-height: 0;
+    font-size: 14px;
+    line-height: 1.05;
+    text-align: left;
+  }
+  .named .coming .peek .marks {
+    flex-flow: row nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 7px;
+    margin-top: 2px;
+  }
+  .named .coming .peek :is(.home, .duty) {
+    display: block;
+    line-height: 0;
+  }
+  .named .coming .peek .marks .sigil {
+    width: 22px;
+    height: 22px;
+  }
+  .named .beside .party .debt .sigil {
+    display: none;
+  }
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 385px) {
+  .named .beside .hero .pledge {
+    font-size: 10.5px;
+    letter-spacing: -0.03em;
+  }
+}
+@media (max-width: 350px) {
+  .named .beside .hero .marks {
+    flex-wrap: wrap;
+    gap: 2px 5px;
+  }
+  .named .beside .hero :is(.power, .pledge) {
+    white-space: normal;
   }
 }

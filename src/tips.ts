@@ -146,7 +146,7 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
     if (s.dissent && !preferred)
       add(
         'debt',
-        '.leaf [aria-label="Debt 1"]',
+        '.leaf .first-debt',
         'A debt can wait',
         `You owe ${trait(s.dissent)} a seat. A debt only binds a call when its trait belongs to just one claimant. The oldest applicable debt goes first.`
       )
@@ -154,7 +154,7 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
   if (s.docket.length > 2 && s.heard > 0) {
     add(
       'path',
-      '.sequence',
+      '.coming',
       'Look down the path',
       'These beasts will come to the oak next. Look at their homes and duties before you grant a right that might decide a later seat.'
     )

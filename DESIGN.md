@@ -2,7 +2,7 @@
 
 ## The Year the Ford Went Under
 
-Every deal brings 24 of the 48 beasts to the oak. The bough orders rights from highest to lowest. The number in a red loop is a debt’s place in the queue. The number on a face is its printed value. Under a seated beast, its badge and current contribution can change separately.
+Every deal brings 24 of the 48 beasts to the oak. The rights run from highest to lowest, down the left side on a phone and across the top on a wider screen. The number in a red circle is a debt’s place in the queue. The number on a face is its printed value. Under a seated beast, its badge and current contribution can change separately.
 
 ### Second printing
 

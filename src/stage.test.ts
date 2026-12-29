@@ -86,8 +86,9 @@ test('an early win does not announce an extra call with beasts left on the path'
 })
 
 test('the path labels only the pairs actually visible', () => {
-  assert.match(view(0).body, /Next pair<\/span><span>Then/)
-  assert.match(view(19).body, /Next pair<\/span><\/div>/)
+  assert.match(view(0).body, /class="coming".*Next pair<\/.*Then<\//s)
+  assert.match(view(19).body, /Next pair<\//)
+  assert.doesNotMatch(view(19).body, />Then</)
   assert.match(view(22).body, /Last pair on the path/)
 })
 
