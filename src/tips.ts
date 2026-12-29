@@ -3,7 +3,7 @@ import { nameOf } from './faces.ts'
 import { ruling, score, type State, type Move } from './game.ts'
 import { familyText, member, setID, trait } from './print.ts'
 import type { Tip } from './tour.ts'
-import { projection, voices } from './voices.ts'
+import { gained, projection, voices } from './voices.ts'
 
 // Use the same ruling and move indices as the visible buttons. The tour
 // doesn't know the solution or inspect any beast beyond the visible path.
@@ -27,9 +27,9 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
     const first = projection(t, s, placements[0]!)
     const last = projection(t, s, placements.at(-1)!)
     const contrast =
-      first.points === last.points
-        ? `Both give you ${voices(first.points)} now. The order can still decide a later seat.`
-        : `First gives you ${voices(first.points)} and Last gives you ${last.points}. Check whose bonus changes.`
+      first.delta === last.delta
+        ? `Both bring ${gained([first.delta])} now. The order can still decide a later seat.`
+        : `First brings ${gained([first.delta])} and Last brings ${gained([last.delta])}. Check whose bonus changes.`
     add(
       'rank',
       '.leaf.placing',

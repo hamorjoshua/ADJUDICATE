@@ -1,7 +1,7 @@
 import { earnsReturn, pledgeBonus } from './pledges.ts'
 import type { Table, Trait } from './cards.ts'
 import type { Spot } from './placing.ts'
-import { contribution, projection, signed, talentMarks, voices } from './voices.ts'
+import { contribution, gained, projection, signed, talentMarks, voices } from './voices.ts'
 import { play, ruling, score, value, loanTerm, outcome, type Move, type State } from './game.ts'
 import { image, face, detail, nameOf, wording } from './faces.ts'
 import { icon, traitIcon } from './icons.ts'
@@ -181,20 +181,17 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
           const key = `rank-${side}-${law}`
           const chosen = selection === key && group.length > 1
           if (chosen) {
-            const spots: Spot[] = group.map(({ move: m, points, delta, debt, after }, i) => ({
+            const spots: Spot[] = group.map(({ move: m, delta, debt, after }, i) => ({
               move: moves.indexOf(m),
-              total: voices(points) + change(delta),
+              total: gained([delta]),
               place: i === s.code.length ? 'last' : 'above ' + trait(s.code[i]!),
               debt: debt ? `${traitIcon(debt)}You’ll owe ${trait(debt)}` : '',
               earned: pledgeBonus(t, after, card(id)) > 0,
             }))
             placing = { law: law!, spots, at: spots.length - 1 }
           }
-          const scores = [...new Set(group.map(({ points }) => points))].sort((a, b) => a - b)
-          const label = scores.length === 1 ? voices(scores[0]!) : scores.slice(0, -1).join(', ') + ' or ' + scores.at(-1) + ' voices'
-          const result = group[0]!
-          const delta = scores.length === 1 ? change(result.delta) : ''
-          const caption = `<b>${text}</b><small>${label}${delta}</small>`
+          const label = gained(group.map(({ delta }) => delta))
+          const caption = `<b>${text}</b><small>${label}</small>`
           if (chosen)
             return choose('', `<b>${text}</b><small>${placing!.spots.at(-1)!.total}</small>`, 'primary chosen')
           return group.length > 1
