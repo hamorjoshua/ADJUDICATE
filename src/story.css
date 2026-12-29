@@ -1174,8 +1174,8 @@
   }
 }
 
-/* Placing a new right. The loose piece starts at the foot of the strip, and the
-   check under the list confirms wherever it has been dragged. */
+/* Placing a new right. The loose piece starts at the foot of the list. The check
+   and Back stand apart at the foot of the strip, away from the dragging. */
 .named .branch.ordering {
   position: relative;
 }
@@ -1207,22 +1207,35 @@
     transform: translateY(16px) scale(0.7);
   }
 }
-.named .branch .confirm {
+.named .settle {
+  display: flex;
+  flex: none;
+  gap: 14px;
+  align-items: center;
+}
+.named .branch :is(.confirm, .retreat) {
   display: grid;
   flex: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   min-height: 0;
-  margin: 4px auto 0;
+  margin: 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
+}
+.named .branch .confirm {
   color: #fff;
   background: #2f8f4e;
   box-shadow: 0 2px 5px #38250c59;
 }
-.named .branch .confirm svg {
+.named .branch .retreat {
+  color: #fff;
+  background: #7a6a4f;
+  box-shadow: 0 2px 5px #38250c59;
+}
+.named .settle svg {
   width: 26px;
   height: 26px;
   fill: none;
@@ -1230,6 +1243,9 @@
   stroke-width: 3.4;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.named .settle .retreat svg {
+  stroke-width: 2.6;
 }
 .named .party .primary.chosen {
   color: #38250c;
@@ -1243,18 +1259,25 @@
   .named .beside > .branch.ordering {
     position: sticky;
   }
-  .named .branch .confirm {
+  .named .branch .settle {
     position: sticky;
-    z-index: 1;
-    bottom: 0;
-    align-self: center;
+    z-index: 3;
+    bottom: -6px;
+    flex-direction: column;
+    gap: 12px;
+    margin: auto -5px -6px;
+    padding: 10px 0 9px;
+    border-top: 1px solid #bb9d6080;
+    background: #f1ebd5;
+  }
+  .named .branch :is(.confirm, .retreat) {
     width: 38px;
     height: 38px;
   }
 }
 @media (min-width: 760px) {
-  .named .branch .confirm {
-    margin: 0 0 0 6px;
+  .named .branch .settle {
+    margin-left: 28px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

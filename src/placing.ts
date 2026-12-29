@@ -56,15 +56,15 @@ function describe(piece: HTMLElement) {
   board.querySelector('.party.moving .bonus')?.classList.toggle('earned', spot.earned)
 }
 
-// Keep the check in view. The strip starts below the recap line, so it gets only
-// the height that is left on screen.
+// Give the strip all the height left on screen, so Back and the check stand at its
+// foot, clear of the list.
 export function open(root: HTMLElement) {
   const piece = root.querySelector<HTMLElement>('.leaf.placing')
   if (!piece) return
   const strip = piece.parentElement!
   if (upright(strip)) {
     const room = root.getBoundingClientRect().bottom - strip.getBoundingClientRect().top
-    strip.style.maxHeight = room + 'px'
+    strip.style.height = strip.style.maxHeight = room + 'px'
   }
   strip.scrollTop = strip.scrollHeight
   describe(piece)
@@ -111,9 +111,10 @@ export function listen(root: HTMLElement) {
       piece.style.transform = `translate${column ? 'Y' : 'X'}(${at - rest()}px) scale(1.08)`
     }
     // Hold the piece near either end of a long list to scroll it.
+    const foot = strip.querySelector<HTMLElement>('.settle')!.offsetHeight
     const crawl = () => {
       const box = strip.getBoundingClientRect()
-      const step = latest.clientY < box.top + 30 ? -4 : latest.clientY > box.bottom - 66 ? 4 : 0
+      const step = latest.clientY < box.top + 30 ? -4 : latest.clientY > box.bottom - foot - 24 ? 4 : 0
       const was = strip.scrollTop
       if (column && step) strip.scrollTop += step
       if (strip.scrollTop !== was) move(latest)
