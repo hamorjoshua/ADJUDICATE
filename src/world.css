@@ -916,13 +916,6 @@
   }
 }
 
-.hero .pledge {
-  color: var(--deep);
-  font-weight: 650;
-  font-size: 13px;
-  line-height: 1.2;
-  margin-top: 2px;
-}
 
 /* The old eye and leaf still belong to Watchers and Foragers in saved deals. */
 .sigil[data-mark='Herald'],

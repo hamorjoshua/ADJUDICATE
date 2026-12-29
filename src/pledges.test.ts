@@ -28,12 +28,16 @@ test('second printing home pledges look at different parts of the same public bo
   assert.match(result.lines.join(' '), /Brindle \+2.*Mire −2.*Bailiff Moss −2/)
 })
 
-test('pledges are printed on both choices and explained in the drawer from the second printing onward', () => {
+test('a pledge is shown beside the number, gray or earned, and explained in the drawer', () => {
   for (const i of orders.keys()) {
     for (const c of printed(i, 0).deck.slice(0, 2)) {
       const text = pledgeText(c)!
-      assert.ok(face(c, 'hero').includes(text.label))
+      assert.match(face(c, 'hero', [], true, true), /class="bonus earned"[^>]*>\+[23]</)
+      assert.match(face(c, 'hero', [], true, false), /class="bonus"[^>]*>\+[23]</)
+      assert.doesNotMatch(face(c, 'peek'), /class="bonus/)
       assert.ok(wording(c).includes(text.condition))
+      assert.match(wording(c, [], true), /Earned now/)
+      assert.match(wording(c, [], false), /Not earned now/)
     }
     for (const c of printed(i, 0, 'oak-1').deck) {
       assert.equal(pledgeText(c), undefined)
@@ -115,7 +119,7 @@ test('Woodkin read badges, Fenkin read the front of a group, and Meadowkin earn 
   assert.ok(legal(t, s).some((m) => m.join() === 'reopen,6,Blue'))
   const clear = projection(t, s, ['reopen', 6, 'Blue'])
   assert.match(clear.lines.join(' '), /Mire −2.*Bailiff Moss −3/)
-  assert.match(face(t.deck[3]!, 'hero'), /\+3 · Riverkin/)
+  assert.match(face(t.deck[3]!, 'hero', [], true, true), /class="bonus earned"[^>]*>\+3</)
 })
 
 test('Yield the seat passes on support only with a Steward badge and never twice', () => {
