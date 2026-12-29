@@ -12,7 +12,7 @@ type Story = (typeof rosters)[number]
 // Draw from the whole cast, keeping the story’s emphasis. Count a beast
 // matching both focus traits once. No talent or individual is guaranteed.
 function draw({ focus, minimum, key }: Story, seed: number) {
-  const roll = random(Math.imul(seed, 7919) + 473354)
+  const roll = random(Math.imul(seed, 7919) + 573354)
   for (let attempt = 0; attempt < 50000; attempt++) {
     const hand = shuffle(cast, roll).slice(0, 24)
     if (hand.filter((c) => focus.includes(c.color) || focus.includes(c.emblem)).length < minimum) continue
@@ -27,6 +27,23 @@ function draw({ focus, minimum, key }: Story, seed: number) {
     if (supported) return hand.map((c) => c.key)
   }
   throw Error('Unreachable story requirements for ' + key)
+}
+
+// A ribbon that brings a lender back early also changes the order of seats,
+// which can part a Woodkin from its company. The guide must survive that.
+function sturdy(order: string[], guide: ReturnType<typeof plan>['moves'], target: number) {
+  const early = (...ids: number[]) => {
+    const t = deal(order, Infinity)
+    for (const id of ids) if (t.deck[id]!.power !== 'Advocate') t.deck[id]!.extra = ['Advocate']
+    let s = initial(t)
+    for (const m of guide) {
+      if (!legal(t, s).some((x) => x.join() === m.join())) return false
+      s = play(t, s, m)
+    }
+    return score(t, s) >= target
+  }
+  for (let a = 0; a < 6; a++) for (let b = a; b < 6; b++) if (!early(a, b)) return false
+  return true
 }
 
 function candidate(story: Story, seed: number) {
@@ -52,7 +69,7 @@ function candidate(story: Story, seed: number) {
     guide.push(m)
     if (score(t, state) >= high) break
   }
-  if (!needsPrint || !qualifies(t, guide, low)) return
+  if (!needsPrint || !qualifies(t, guide, low) || !sturdy(order, guide, high)) return
   const ops: Record<string, number> = {}
   sample(t, guide, high, ops)
   if ((ops.disputes ?? 0) < 2 || (ops.binding ?? 0) < 1 || (ops.written ?? 0) < 4) return
