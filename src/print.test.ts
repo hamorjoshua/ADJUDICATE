@@ -129,7 +129,11 @@ test('every top-rank guide can be played through visible controls with unique ca
           (view.body + (view.dock ?? '')).includes(`data-action="select" data-key="${sel}"`),
           `Missing ${sel} in ${i}`
         )
-        assert.ok(scene(t, s, moves, sel).dock?.includes(route), `Missing ${move} in ${i}`)
+        const opened = scene(t, s, moves, sel)
+        assert.ok(
+          opened.dock?.includes(route) || opened.body.includes(`"move":${key},`),
+          `Missing ${move} in ${i}`
+        )
       }
       assert.doesNotMatch(explain(t, s, move), /undefined|NaN/)
       s = play(t, s, move)

@@ -1,5 +1,6 @@
 import { earnsReturn, pledgeBonus } from './pledges.ts'
 import type { Table, Trait } from './cards.ts'
+import type { Spot } from './placing.ts'
 import { contribution, projection, signed, talentMarks, voices } from './voices.ts'
 import { play, ruling, score, value, loanTerm, outcome, type Move, type State } from './game.ts'
 import { image, face, detail, nameOf, wording } from './faces.ts'
@@ -9,6 +10,8 @@ import { familyText, member, person, setID, trait } from './print.ts'
 import { interventionMenu } from './interventions.ts'
 
 export const units = 'Voices'
+const checkMark =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.8 9.8 18 19.5 6.8"/></svg>'
 // Debts are settled in order, so they are numbered like chapters. At most ten rights exist.
 const roman = (n: number) => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n]
 export const turn = (s: State, ended = false) =>
@@ -31,7 +34,7 @@ export function rules(t?: Table) {
       'Each seated beast can earn 2 extra voices for its pledge. Heathkin want a right in the top two. Riverkin want a right with at most one waiting beast. Meadowkin want at least two. Woodkin look for a fellow council member and Fenkin for a waiting beast. Tap a portrait for the exact condition.',
       'Beasts with “A short absence” or “Speak for any beast” gain 3 voices on their first return from lending. A ribbon gives only the quicker return.',
     ] : []),
-    'Choose a home or duty that belongs to just one claimant. Grant that trait a right and place it on the bough, highest first. The other beast waits under it. Tap a right to see its badge holders, waiting beasts and matching claimants on the path. A red numeral shows its place in the debt queue. Without a distinct trait, seat either beast without a badge. The other leaves.',
+    'Choose a home or duty that belongs to just one claimant. Grant that trait a right, drag it to its place among the others, highest first, and tap the check. The other beast waits under it. Tap a right to see its badge holders, waiting beasts and matching claimants on the path. A red numeral shows its place in the debt queue. Without a distinct trait, seat either beast without a badge. The other leaves.',
     'An existing right can claim a seat. Cite the highest applicable right, choose either side in a conflict, or grant a fresh right to a claimant. The first opposing right you defeat is owed a seat. The oldest applicable debt binds the next choice and creates no new debt.',
     'Before a call, use one intervention or renounce a matching right. Renouncing costs the seated beast forever, clears the debt and returns the waiting circle to the path. Open Interventions to choose an effect and review its cost. Tap Council or Waiting on a phone to find a beast. Compare voices explains the totals under each pair.',
     'You can then lend a seated beast to waive one matching claim. Its right stays, but any debt on it clears. No more interventions or new rights this call. If no claim remains, seat either beast without a badge. The lender usually returns after two calls, including this one.',
@@ -125,7 +128,6 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
       )
     })
     .join('')
-  const evidence = `<aside class="branch" aria-label="Rights, highest first">${tag('Rights')}${bough || (active ? '<span class="none">None yet</span>' : '')}</aside>`
   const favored = judgment?.preferred ?? (judgment?.contested ? undefined : judgment?.options[0])
   const lead = !judgment
     ? 'Council closed'
@@ -162,6 +164,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
   interventions.sort((a, b) => priority(a) - priority(b))
   const close = choose('', 'Close', 'link-btn')
   let dock = ''
+  let placing: { law: Trait; spots: Spot[]; at: number } | undefined
   const claimants = s.docket
     .slice(0, active ? 2 : 0)
     .map((id, side) => {
@@ -174,52 +177,39 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
           const cite = first[3] === -1
           const text = law ? (cite ? 'Cite ' : 'Grant ') + ground : 'Seat freely'
           const key = `rank-${side}-${law}`
-          if (selection === key) {
-            const owed = group.map((item) => item.owed.map(trait).join(', '))
-            const same = owed.every((list) => list === owed[0])
-            dock =
-              row(detail(card(id)), close) +
-              tag(`Seat ${n(id)} · ${text}`) +
-              hint(
-                `${n(s.docket[1 - side]!)} ${law ? 'waits under ' + ground : 'leaves'}.${same && owed[0] ? ' Owed · ' + owed[0] : ''}`
-              ) +
-              '<div class="inserts">' +
-              group
-                .map(({ move: m, points, delta, lines }, i) => {
-                  const rank = m[3]
-                  const where =
-                    rank < 0
-                      ? 'Confirm'
-                      : rank === s.code.length
-                        ? 'Last'
-                        : `${rank + 1} · Above ${trait(s.code[rank]!)}`
-                  const note = !same && owed[i] ? hint('Owed · ' + owed[i]) : ''
-                  return commit(
-                    moves,
-                    m,
-                    where + hint(voices(points) + change(delta)) + reasons(lines) + note
-                  )
-                })
-                .join('') +
-              '</div>'
+          const chosen = selection === key && group.length > 1
+          if (chosen) {
+            const spots: Spot[] = group.map(({ move: m, points, delta, debt, after }, i) => ({
+              move: moves.indexOf(m),
+              total: voices(points) + change(delta),
+              place: i === s.code.length ? 'last' : 'above ' + trait(s.code[i]!),
+              debt: debt ? `${traitIcon(debt)}You’ll owe ${trait(debt)}` : '',
+              earned: pledgeBonus(t, after, card(id)) > 0,
+            }))
+            placing = { law: law!, spots, at: spots.length - 1 }
           }
           const scores = [...new Set(group.map(({ points }) => points))].sort((a, b) => a - b)
           const label = scores.length === 1 ? voices(scores[0]!) : scores.slice(0, -1).join(', ') + ' or ' + scores.at(-1) + ' voices'
           const result = group[0]!
           const delta = scores.length === 1 ? change(result.delta) : ''
           const caption = `<b>${text}</b><small>${label}${delta}</small>`
+          if (chosen)
+            return choose('', `<b>${text}</b><small>${placing!.spots.at(-1)!.total}</small>`, 'primary chosen')
           return group.length > 1
             ? choose(key, caption + icon('Next'), 'primary')
             : commit(moves, first, caption)
         })
         .join('')
+      const moving = selection.startsWith(`rank-${side}-`) && !!placing
       const classes = ['party']
+      if (moving) classes.push('moving')
       if (favored?.side === side) classes.push('favored')
       if (supports(card(id).color)) classes.push('supports-home')
       if (supports(card(id).emblem)) classes.push('supports-duty')
       let note = ''
       const debt = options[0]?.debt
-      if (actions && options.every((choice) => choice.debt === debt)) {
+      if (moving) note = `<div class="debt placing-debt">${placing!.spots.at(-1)!.debt}</div>`
+      else if (actions && options.every((choice) => choice.debt === debt)) {
         if (debt) note = `<div class="debt">${traitIcon(debt)}You’ll owe ${trait(debt)}</div>`
         else if (favored?.side === side && decisions.some((choice) => choice.debt))
           note = `<div class="honor">${traitIcon(favored.law)}No new debt</div>`
@@ -229,6 +219,11 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
       return `<div class="${classes.join(' ')}">${portrait(id, 'hero')}${status}${actions || hint(unavailable)}${note}</div>`
     })
     .join('')
+  const piece = placing
+    ? `<button type="button" class="leaf placing" data-at="${placing.at}" data-name="${trait(placing.law)}" data-spots='${JSON.stringify(placing.spots).replaceAll("'", '&#39;')}' aria-label="${trait(placing.law)}, last. Drag or use the arrow keys.">${traitIcon(placing.law)}</button>` +
+      btn(checkMark, 'move', placing.spots[placing.at]!.move, 'confirm')
+    : ''
+  const evidence = `<aside class="branch${placing ? ' ordering' : ''}" aria-label="Rights, highest first">${tag('Rights')}${bough + piece || (active ? '<span class="none">None yet</span>' : '')}</aside>`
   const ahead = s.docket.slice(2, 6)
   const coming = ['Next pair', 'Then'].map((label, i) => {
     const pair = ahead.slice(i * 2, i * 2 + 2)
@@ -275,7 +270,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
     dock =
       row(tag('Council now · ' + voices(current)), close) + '<ul class="totals">' + choices.join('') + '</ul>'
   }
-  const roots = `<section class="roots${judgment?.contested || judgment?.preferred ? ' dispute' : ''}"><h2>${lead}</h2>${s.skipped ? tag(trait(s.skipped) + ' waived') : ''}<div class="parties">${claimants}</div>${compare}${!ahead.length ? next : ''}</section>`
+  const roots = `<section class="roots${judgment?.contested || judgment?.preferred ? ' dispute' : ''}"><h2>${placing ? `Place <em>${trait(placing.law)}</em>` : lead}</h2>${s.skipped ? tag(trait(s.skipped) + ' waived') : ''}<div class="parties">${claimants}</div>${compare}${!ahead.length ? next : ''}</section>`
   const board = (cards: string) => '<div class="circle">' + cards + '</div>'
   const seated = s.chambers
     .map((id) => {

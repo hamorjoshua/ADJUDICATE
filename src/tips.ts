@@ -1,4 +1,4 @@
-import type { Table } from './cards.ts'
+import type { Table, Trait } from './cards.ts'
 import { nameOf } from './faces.ts'
 import { ruling, score, type State, type Move } from './game.ts'
 import { familyText, member, setID, trait } from './print.ts'
@@ -32,9 +32,9 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
         : `First gives you ${voices(first.points)} and Last gives you ${last.points}. Check whose bonus changes.`
     add(
       'rank',
-      '.inserts button',
+      '.leaf.placing',
       'Choose where the right sits',
-      `Above ${trait(s.code[0]!)} puts this right first. Last puts it behind the others. ${contrast}`
+      `Drag ${trait(placements[0]![2] as Trait)} to its place among the rights, highest first. Then tap the check. ${contrast}`
     )
     return steps
   }

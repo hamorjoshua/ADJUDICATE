@@ -1173,3 +1173,93 @@
     font-size: 11px;
   }
 }
+
+/* Placing a new right. The loose piece starts at the foot of the strip, and the
+   check under the list confirms wherever it has been dragged. */
+.named .branch.ordering {
+  position: relative;
+}
+.named .leaf.placing {
+  z-index: 2;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background: #ffe08a;
+  border: 2px solid #c98a12;
+  box-shadow: 0 5px 11px #38250c66;
+  transition: transform 0.16s ease-out, box-shadow 0.16s;
+  animation: join 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+.named .leaf.placing * {
+  pointer-events: none;
+}
+.named .leaf.placing.held {
+  cursor: grabbing;
+  box-shadow: 0 10px 20px #38250c80;
+  transition: box-shadow 0.16s;
+  animation: none;
+}
+@keyframes join {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.7);
+  }
+}
+.named .branch .confirm {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  margin: 4px auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: #2f8f4e;
+  box-shadow: 0 2px 5px #38250c59;
+}
+.named .branch .confirm svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.named .party .primary.chosen {
+  color: #38250c;
+  background: #ffe08a;
+  border-color: #c98a12;
+}
+.named .placing-debt:empty {
+  visibility: hidden;
+}
+@media (max-width: 759px) {
+  .named .beside > .branch.ordering {
+    position: sticky;
+  }
+  .named .branch .confirm {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    align-self: center;
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (min-width: 760px) {
+  .named .branch .confirm {
+    margin: 0 0 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .named .leaf.placing {
+    animation: none;
+    transition: none;
+  }
+}
