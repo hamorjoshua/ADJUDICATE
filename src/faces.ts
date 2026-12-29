@@ -20,7 +20,7 @@ export const legend = () =>
   '<div class="talent-key">' +
   (Object.keys(talentLabels) as TalentMark[]).map((mark) => icon(mark) + talentLabels[mark]).join('') +
   '</div>'
-export function wording(c: Card, marks?: TalentMark[]) {
+export function wording(c: Card, marks?: TalentMark[], earns?: boolean) {
   const promise = pledgeText(c)
   const talents = [c.power!, ...(c.extra ?? [])]
     .map((p, i) => {
@@ -31,7 +31,8 @@ export function wording(c: Card, marks?: TalentMark[]) {
     })
     .join('')
   return talents + (promise
-    ? '<span class="talent"><b>' + member(c.color) + ' pledge</b> · Gain ' + pledgeValue(c) + ' voices in council while ' + promise.condition + '.</span>'
+    ? '<span class="talent"><b>' + member(c.color) + ' pledge</b> · Gain ' + pledgeValue(c) + ' voices in council while ' + promise.condition + '.' +
+      (earns === undefined ? '' : earns ? ' <b class="met">Earned now.</b>' : ' <b class="unmet">Not earned now.</b>') + '</span>'
     : '')
 }
 
@@ -63,9 +64,10 @@ function insignia(marks: TalentMark[]) {
   })
   return '<span class="insignia">' + symbols.join('') + '</span>'
 }
-export function face(c: Card, style = 'tile', marks: TalentMark[] = [], track = true) {
+export function face(c: Card, style = 'tile', marks: TalentMark[] = [], track = true, earns?: boolean) {
   const m = person(c)
-  const promise = style === 'hero' && pledgeText(c)
+  // The pledge sits beside the number. It is gray while unmet.
+  const promise = earns !== undefined && pledgeText(c)
   return (
     '<span class="portrait-card ' +
     style +
@@ -79,6 +81,9 @@ export function face(c: Card, style = 'tile', marks: TalentMark[] = [], track = 
     '<b class="denom">' +
     c.value +
     '</b>' +
+    (promise
+      ? `<b class="bonus${earns ? ' earned' : ''}" role="img" aria-label="Pledge, plus ${pledgeValue(c)}, ${earns ? 'earned' : 'not earned'}">+${pledgeValue(c)}</b>`
+      : '') +
     (marks.length ? insignia(marks) : '') +
     (c.extra?.length ? `<span class="badge" role="img" aria-label="Run reward">${icon('Reward')}</span>` : '') +
     '</span>' +
@@ -90,7 +95,6 @@ export function face(c: Card, style = 'tile', marks: TalentMark[] = [], track = 
     '<span class="power">' +
     print[c.power!].name +
     '</span>' +
-    (promise ? '<span class="pledge">+' + pledgeValue(c) + ' · ' + promise.label + '</span>' : '') +
     '</span></span>'
   )
 }

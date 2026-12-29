@@ -1,7 +1,7 @@
-import { earnsReturn } from './pledges.ts'
+import { earnsReturn, pledgeBonus } from './pledges.ts'
 import type { Table, Trait } from './cards.ts'
 import { contribution, projection, signed, talentMarks, voices } from './voices.ts'
-import { ruling, score, value, loanTerm, outcome, type Move, type State } from './game.ts'
+import { play, ruling, score, value, loanTerm, outcome, type Move, type State } from './game.ts'
 import { image, face, detail, nameOf, wording } from './faces.ts'
 import { icon, traitIcon } from './icons.ts'
 import { btn, choose, commit, hint, row, tag, zone, type Scene } from './pieces.ts'
@@ -80,12 +80,19 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
   const linked = new Set([...companions, ...(right ? (s.files[right] ?? []) : [])])
   const bearsRight = (id: number) => right && (card(id).color === right || card(id).emblem === right)
   const marks = (id: number) => talentMarks(card(id), s, moves)
+  // A claimant's pledge counts as earned if any seat offered on this call pays it.
+  function earns(id: number) {
+    if (s.chambers.includes(id)) return pledgeBonus(t, s, card(id)) > 0
+    const side = s.docket.indexOf(id)
+    if (side < 0 || side > 1) return
+    return moves.some((m) => m[0] === 'rule' && m[1] === side && pledgeBonus(t, play(t, s, m), card(id)) > 0)
+  }
   function portrait(id: number, style = 'tile', extra = '') {
     const onPath = (style === 'hero' || style === 'peek') && bearsRight(id)
     const match = onPath ? ' path-match' + (card(id).color === right ? ' match-home' : ' match-duty') : ''
     return choose(
       tapped(id) ? '' : 'c' + id,
-      face(card(id), style, marks(id)) + extra,
+      face(card(id), style, marks(id), true, earns(id)) + extra,
       'portrait-btn' + (tapped(id) ? ' focused' : linked.has(id) ? ' shared-badge' : match)
     )
   }
@@ -352,7 +359,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
       (t.set === setID ? hint(person(card(id)).occupation + ' · ' + person(card(id)).subject) : '') +
       valueNow +
       (breakdown ? hint(breakdown) : '') +
-      wording(card(id), marks(id)) +
+      wording(card(id), marks(id), earns(id)) +
       '<div class="intervene">' +
       choices
         .map((m) => {

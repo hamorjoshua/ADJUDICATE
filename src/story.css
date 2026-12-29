@@ -902,7 +902,7 @@
   .named .beside .parties {
     gap: 7px;
   }
-  /* The name, home, duty and pledge keep to one line each, so the two
+  /* The name, home, duty and talent keep to one line each, so the two
      cards and the buttons under them stay level. */
   .named .beside .hero .marks {
     font-size: 13.5px;
@@ -924,11 +924,6 @@
     font-size: 13.5px;
     white-space: nowrap;
     letter-spacing: -0.01em;
-  }
-  .named .beside .hero .pledge {
-    font-size: 11.5px;
-    white-space: nowrap;
-    letter-spacing: -0.02em;
   }
   .named .beside .party > .primary {
     padding-inline: 4px;
@@ -1055,6 +1050,19 @@
     letter-spacing: -0.015em;
     white-space: nowrap;
   }
+  .named .beside .tile .marks {
+    font-size: 12px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .named .beside .tile :is(.home, .duty) {
+    gap: 3px;
+  }
+  .named .beside .tile .marks .sigil {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
   .named .beside :is(.contribution, .file-label) {
     min-height: 28px;
     padding-inline: 2px;
@@ -1064,6 +1072,9 @@
   }
 }
 @media (max-width: 385px) {
+  .named .beside .tile .marks {
+    font-size: 11.5px;
+  }
   .named .beside .roots h2 {
     font-size: 20px;
   }
@@ -1079,12 +1090,19 @@
     font-size: 11.5px;
     letter-spacing: -0.03em;
   }
-  .named .beside .hero .pledge {
-    font-size: 10.5px;
-    letter-spacing: -0.03em;
-  }
 }
 @media (max-width: 350px) {
+  .named .beside .tile .marks {
+    font-size: 10px;
+    letter-spacing: -0.04em;
+  }
+  .named .beside .tile :is(.home, .duty) {
+    gap: 1px;
+  }
+  .named .beside .tile .marks .sigil {
+    width: 11px;
+    height: 11px;
+  }
   .named .beside .roots h2 {
     font-size: 18px;
   }
@@ -1098,7 +1116,49 @@
   .named .beside :is(.file-label, .party > .primary) > .sigil {
     display: none;
   }
-  .named .beside .hero :is(.power, .pledge) {
+  .named .beside .hero .power {
     white-space: normal;
+  }
+}
+
+/* The pledge sits just right of the beast's number: gold when it pays. */
+.named .picture .bonus {
+  position: absolute;
+  bottom: 6px;
+  left: 29px;
+  min-width: 18px;
+  padding: 0 2px;
+  font: 600 10px/15px system-ui;
+  text-align: center;
+  color: #fffd;
+  background: #55555299;
+  border-radius: 5px;
+}
+.named .picture .bonus.earned {
+  color: #38250c;
+  background: #ffcf4d;
+}
+.named .hero .picture .bonus {
+  bottom: 10px;
+  left: 40px;
+  min-width: 22px;
+  padding: 0 3px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 19px;
+}
+.named .talent .met {
+  color: #1d5a34;
+}
+.named .talent .unmet {
+  color: #6b6a63;
+}
+@media (max-width: 350px) {
+  .named .tile .picture .bonus {
+    left: 24px;
+    min-width: 0;
+    padding: 0;
+    font-size: 8.5px;
+    line-height: 13px;
   }
 }
