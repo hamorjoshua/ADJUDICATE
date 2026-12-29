@@ -930,8 +930,8 @@
   background-size: contain;
   background-position: center;
 }
-.sigil[data-mark='Herald'] { background-image: url('./herald.svg'); }
-.sigil[data-mark='Steward'] { background-image: url('./steward.svg'); }
+.sigil[data-mark='Herald'] { background-image: url('./herald.webp'); }
+.sigil[data-mark='Steward'] { background-image: url('./steward.webp'); }
 .cast-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
