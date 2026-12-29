@@ -16,13 +16,11 @@ export const print = source.ability
 export function talentText(power: Power, set?: Table['set']) {
   const base = (set === setID ? print : second.ability)[power].text
   if (!set || set === 'oak-1') return base
-  if (power === 'Redress' && set === setID)
-    return base + ' A Steward badge gives the incoming beast 2 permanent voices, once per beast.'
   if (power === 'Advocate' || power === 'Equity')
     return base + ' Gain 3 voices permanently on the first return from lending.'
   if (power === 'Amnesty')
     return base + (set === setID
-      ? ' The successor gains 2 permanent voices. A beast can inherit voices only once.'
+      ? ' A beast can inherit only once.'
       : ' The successor gains 3 permanent voices, once per beast.')
   return base
 }
@@ -36,7 +34,7 @@ const families = {
   Star: 'Guides move claimants along the path or bring a waiting circle back.',
   Herald: 'Heralds can return early or speak for anyone. Their first return earns 3 voices.',
   Warden: 'Wardens change the order of rights or score for rank and waiting beasts.',
-  Steward: 'Stewards give up seats. A Steward badge lets them pass on 2 voices even when they yield.',
+  Steward: 'Stewards give up seats. Some yield to a waiting beast. Others give up a right and leave their voices to a successor.',
   Key: 'Diggers can break out of a waiting circle or earn 4 voices for sharing a badge.',
   Red: 'Heathkin earn 2 voices when their chosen right ranks first or second.',
   Blue: 'Riverkin earn 2 voices for a right with at most one beast waiting.',

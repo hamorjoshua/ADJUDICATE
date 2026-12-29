@@ -52,7 +52,7 @@ export function earnsReturn(c: Card) {
 }
 
 export function successorBonus(s: State, c: Card) {
-  return s.successors.includes(c.id) ? (c.archive ? 3 : 2) : 0
+  return s.estates[c.id] ?? (s.successors.includes(c.id) ? 3 : 0)
 }
 
 // The short label fits under the portrait. Use the full condition in the
