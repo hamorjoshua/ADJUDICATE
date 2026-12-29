@@ -10,6 +10,8 @@ import { familyText, member, person, setID, trait } from './print.ts'
 import { interventionMenu } from './interventions.ts'
 
 export const units = 'Voices'
+const backMark =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 4.5 9 9 13.5M5 9h9a5 5 0 0 1 0 10h-4"/></svg>'
 const checkMark =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.8 9.8 18 19.5 6.8"/></svg>'
 // Debts are settled in order, so they are numbered like chapters. At most ten rights exist.
@@ -221,7 +223,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
     .join('')
   const piece = placing
     ? `<button type="button" class="leaf placing" data-at="${placing.at}" data-name="${trait(placing.law)}" data-spots='${JSON.stringify(placing.spots).replaceAll("'", '&#39;')}' aria-label="${trait(placing.law)}, last. Drag or use the arrow keys.">${traitIcon(placing.law)}</button>` +
-      btn(checkMark, 'move', placing.spots[placing.at]!.move, 'confirm')
+      `<div class="settle">${btn(checkMark, 'move', placing.spots[placing.at]!.move, 'confirm')}${choose('', '<span class="sr">Back</span>' + backMark, 'retreat')}</div>`
     : ''
   const evidence = `<aside class="branch${placing ? ' ordering' : ''}" aria-label="Rights, highest first">${tag('Rights')}${bough + piece || (active ? '<span class="none">None yet</span>' : '')}</aside>`
   const ahead = s.docket.slice(2, 6)
