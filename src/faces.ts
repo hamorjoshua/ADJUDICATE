@@ -1,4 +1,4 @@
-import type { Card, Power, Table } from './cards.ts'
+import type { Card, Power, Table, Trait } from './cards.ts'
 import { pledgeText } from './pledges.ts'
 import { cast, castFor, person, print, talentText, trait } from './print.ts'
 import { badgeIcon, icon, traitIcon } from './icons.ts'
@@ -49,10 +49,11 @@ export function image(m: Member) {
     '%"></span>'
   )
 }
-function traits(c: Card) {
+function traits(c: Card, symbolsOnly = false) {
+  const word = (law: Trait) => (symbolsOnly ? `<span class="sr">${trait(law)}</span>` : trait(law))
   return (
-    `<span class="home">${traitIcon(c.color)}${trait(c.color)}</span> ` +
-    `<span class="duty">${traitIcon(c.emblem)}${trait(c.emblem)}</span>`
+    `<span class="home">${traitIcon(c.color)}${word(c.color)}</span> ` +
+    `<span class="duty">${traitIcon(c.emblem)}${word(c.emblem)}</span>`
   )
 }
 function insignia(marks: TalentMark[]) {
@@ -84,7 +85,7 @@ export function face(c: Card, style = 'tile', marks: TalentMark[] = [], track = 
     '<span class="caption"><b>' +
     m.name +
     '</b><span class="marks">' +
-    traits(c) +
+    traits(c, style === 'peek') +
     '</span>' +
     '<span class="power">' +
     print[c.power!].name +
