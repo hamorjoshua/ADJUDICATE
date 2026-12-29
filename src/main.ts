@@ -34,6 +34,7 @@ import {
 } from './session.ts'
 import { btn, tag, hint, two } from './pieces.ts'
 import { capture, animate, settle } from './motion.ts'
+import { listen, open } from './placing.ts'
 const presentation = (t: ReturnType<typeof tableFor>) => (t.set ? stage : archive)
 start()
 const app = document.querySelector<HTMLElement>('#app')!
@@ -415,6 +416,7 @@ function drawBoard(reason: 'deal' | 'new' | 'play' | 'select' | 'guide', committ
   }
   // Preserve the scroll position on inspection, but bring new decisions into view.
   main.scrollTop = reset || (reason === 'play' && ended) ? 0 : scroll
+  open(main)
   // A new dispute may start while the player is deep in the files.
   // Keep selections still, but bring newly contested evidence into view.
   if (reason === 'play' && t.set) main.scrollTop = 0
@@ -791,6 +793,7 @@ function select(button: HTMLButtonElement) {
     }
   }
 }
+listen(main)
 document.addEventListener('click', (event) => {
   const control =
     event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-action]') : null
