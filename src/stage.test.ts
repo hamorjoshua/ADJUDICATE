@@ -163,12 +163,16 @@ test('every legal intervention has one review route and every projected score ma
       const routes: number[] = []
       for (const [, group] of (dock ?? '').matchAll(/data-key="(group-[^"]+)"/g)) {
         const list = menu(group!)
-        assert.doesNotMatch(list, /data-action="move"/)
-        const plans = [...list.matchAll(/data-key="plan-(\d+)"/g)]
+        // Several possible successors open a list of their own.
+        const screens = [group!, ...[...list.matchAll(/data-key="(heirs-[^"]+)"/g)].map((match) => match[1]!)]
+        const plans = screens.flatMap((from) => {
+          assert.doesNotMatch(menu(from), /data-action="move"/)
+          return [...menu(from).matchAll(/data-key="plan-(\d+)"/g)].map((match) => [from, match[1]!] as const)
+        })
         assert.ok(plans.length)
-        for (const [, index] of plans) {
+        for (const [from, index] of plans) {
           const review = menu('plan-' + index)
-          assert.match(review, new RegExp('data-key="' + group + '"'))
+          assert.match(review, new RegExp('data-key="' + from + '"'))
           const keys = [...review.matchAll(/data-action="move" data-key="(\d+)"/g)]
           assert.deepEqual(
             keys.map((match) => match[1]),

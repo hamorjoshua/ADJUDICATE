@@ -40,7 +40,7 @@ for (const [i, row] of ordersFor(set).entries()) {
     const before = s
     s = play(t, s, m)
     for (const id of s.chambers) seen.add(id)
-    if (s.successors.length > before.successors.length) gifts.add(m[1])
+    if (Object.keys(s.estates).length > Object.keys(before.estates).length) gifts.add(m[1])
   }
   for (const c of t.deck) {
     const d = duties[trait(c.emblem)] ??= { dealt: 0, seated: 0, present: 0, inherited: 0, majority: 0 }

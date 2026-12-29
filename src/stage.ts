@@ -30,7 +30,7 @@ export function rules(t?: Table) {
       'Heathkin want a right in the top two. Riverkin want a right with zero or one waiting. Fenkin want a beast with the named trait first in a circle of at least two. These pledges pay 2 voices each. Meadowkin earn 3 for two or more waiting under the named right. Woodkin earn 3 when the beast seated just before or just after them wears the named badge. The Council tab shows the order of seats.',
       'Guides move beasts along the path. Wardens care about rank or waiting circles. Diggers break out of a circle or gain voices by sharing a badge.',
       'Heralds gain 3 permanent voices on their first return from lending. A ribbon alone gives no return bonus.',
-      'Stewards can name a successor or yield their seat. A named successor always inherits 2 voices. A replacement through Yield the seat inherits them only if the departing Steward wore a Steward badge. Each beast can inherit just once. Run ribbons can give any duty an extra talent.',
+      'Stewards can name a successor or yield their seat. A successor can be any beast waiting under the right you give up, and it gains the departing beast’s number for good. Each beast can inherit just once. Yielding passes nothing on, but it costs no right. Run ribbons can give any duty an extra talent.',
     ] : []),
     ...(t?.set === 'oak-2' ? [
       'Each seated beast can earn 2 extra voices for its pledge. Heathkin want a right in the top two. Riverkin want a right with at most one waiting beast. Meadowkin want at least two. Woodkin look for a fellow council member and Fenkin for a waiting beast. Tap a portrait for the exact condition.',
@@ -57,7 +57,7 @@ export function explain(t: Table, s: State, m: Move): string {
     case 'repeal':
     case 'keep': {
       const ids = s.files[m[2]] ?? []
-      return `Give up ${who} forever to renounce ${trait(m[2])}${m[0] === 'keep' ? ' · seat ' + n(ids[0]!) : ''} · ${ids.length - Number(m[0] === 'keep')} return to the path`
+      return `Give up ${who} forever to renounce ${trait(m[2])}${m[0] === 'keep' ? ' · seat ' + n(m[3] ?? ids[0]!) : ''} · ${ids.length - Number(m[0] === 'keep')} return to the path`
     }
     case 'trade':
       return `Seat ${n(s.files[m[2]]![0]!)} · ${who} waits under ${trait(m[2])}`
@@ -378,7 +378,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
   }
   const actors = new Set(interventions.map((m) => m[1])).size
   const open =
-    selection === 'interventions' || selection.startsWith('group-') || selection.startsWith('plan-')
+    selection === 'interventions' || /^(group|plan|heirs)-/.test(selection)
   const warning = shortfall
     ? 'Ruling now falls ' + (decisions.length > 1 ? 'at least ' : '') + shortfall + ' short'
     : ''

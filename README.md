@@ -12,7 +12,7 @@ The ford is gone. Both banks have come to the last dry tree. Each time you seat 
 
 A duty tells you what a beast can do. Guides move beasts along the path. Heralds lend their voices and return. Wardens handle rank and refusals. Stewards give up their seats. Diggers break out of waiting circles or work together under one badge. Tap a right for a reminder or use **Deals → Meet the cast** to browse by duty or home.
 
-For example, seat Pip under Stewards. He can yield to the first beast in any waiting circle and pass on two permanent voices. Under Riverkin he can still yield, but the replacement gets no inheritance. A Steward who names a successor can pass the voices on regardless of badge. Each beast can inherit only once.
+For example, seat Pip under Stewards. He can yield to the first beast in any waiting circle and take the last place there. Old Teasel does something more drastic. When he gives up a right he leaves for good, any beast waiting under that right can take his seat, and it gains his number permanently. Each beast can inherit only once.
 
 ## Play
 

@@ -47,7 +47,7 @@
     "Amnesty": {
       "name": "Name a successor",
       "when": "When renouncing",
-      "text": "When this beast gives up a right, you may seat the first beast it releases without a badge. The rest rejoin the path."
+      "text": "When this beast gives up a right, you may seat any beast waiting under it, without a badge. The successor gains this beast’s number for good. The rest rejoin the path."
     },
     "Headnote": {
       "name": "First among the trades",
@@ -171,7 +171,7 @@
       "value": 3,
       "power": "Redress",
       "story": "He tests every rush seat himself. As soon as it holds, he offers it to someone else.",
-      "design": "Grant Stewards to give Pip a badge and a short queue. Yield to the first beast in that queue to pass on two voices.",
+      "design": "He is cheap to seat and can yield to the first beast in any circle. Grant Stewards and he earns two voices while that queue stays short.",
       "portrait": [
         0,
         1,
@@ -247,7 +247,7 @@
       "value": 3,
       "power": "Amnesty",
       "story": "He keeps a bed for the first cold nose at the gate.",
-      "design": "With two waiting under Stewards he brings six. Renouncing that right costs all six. Check the first beast’s value and its inheritance before you agree.",
+      "design": "With two waiting under Stewards he brings six. Give up that right and you can choose either of them, worth three more than usual.",
       "portrait": [
         1,
         2,
@@ -285,7 +285,7 @@
       "value": 4,
       "power": "Amnesty",
       "story": "She puts aside the first chestnut for the customer who minded the shop during the flood.",
-      "design": "A Meadowkin badge beside her makes her harder to give up. If its wearer leaves, reconsider naming a successor from the Woodkin or Steward circle.",
+      "design": "A Meadowkin badge beside her makes her harder to give up. If its wearer leaves, name a successor from the Woodkin or Steward circle and pass on her four.",
       "portrait": [
         1,
         1,
@@ -399,7 +399,7 @@
       "value": 3,
       "power": "Redress",
       "story": "The chair behind the desk is warm all night. No visitor has ever seen him sitting in it.",
-      "design": "A Steward badge makes his three voices a useful investment. A replacement can inherit two more, even from a different waiting circle.",
+      "design": "He costs little to seat and can make way for the front of any circle. Look for a six or seven waiting there.",
       "portrait": [
         1,
         1,
@@ -456,7 +456,7 @@
       "value": 5,
       "power": "Amnesty",
       "story": "She keeps the loft ladder down until the last little field mouse has climbed it.",
-      "design": "Five voices are a dear price for a successor. First look for someone worth at least four in the Meadowkin or Steward circle.",
+      "design": "Her five voices need not be lost. Name a strong beast from the Meadowkin or Steward circle and they go with the seat.",
       "portrait": [
         2,
         1,
@@ -494,7 +494,7 @@
       "value": 3,
       "power": "Amnesty",
       "story": "The smallest cot is reserved for whoever was left on the step first.",
-      "design": "Name a successor from a crowded circle for a cheap exchange. If a Steward heads it, include the two pledge voices that Silt will take with him.",
+      "design": "Wait for a crowded Fenkin or Steward circle, then leave its best beast three more voices. His two pledge voices go when he does.",
       "portrait": [
         2,
         0,
@@ -684,7 +684,7 @@
       "value": 6,
       "power": "Redress",
       "story": "She fetches the chair before asking where it hurts.",
-      "design": "She gives up six voices or more. With a Steward badge, bringing in a five can still be profitable if her own pledge is quiet.",
+      "design": "She gives up six voices or more. Yield to a seven, or to a beast whose bonus is ready to pay.",
       "portrait": [
         3,
         1,
@@ -836,7 +836,7 @@
       "value": 4,
       "power": "Redress",
       "story": "She leaves the best seat by the stove for the first wet traveler through the door.",
-      "design": "Keep Stewards first or second to earn two voices. A Steward badge on Crumb also lets her pass two to the next occupant when she yields.",
+      "design": "Keep Stewards first or second to earn two voices. When a five or better heads a circle, she can yield and go to the back of it.",
       "portrait": [
         3,
         0,

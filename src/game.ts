@@ -3,7 +3,9 @@ import { clauses, take, type Card, type Face, type Table, type Trait } from './c
 
 export type Move =
   | ['rule', side: number, law: Trait | null, rank: number]
-  | ['plead' | 'repeal' | 'keep', card: number, law: Trait]
+  | ['plead' | 'repeal', card: number, law: Trait]
+  // The third printing names which waiting beast succeeds. Older ones seat the first.
+  | ['keep', card: number, law: Trait, heir?: number]
   | ['exchange' | 'priority' | 'appeal' | 'delay', card: number, index: number]
   | ['reopen' | 'trade', card: number, law: Trait]
 export type Deal = { deck: Face[]; target: number; guide: Move[] }
@@ -24,6 +26,8 @@ export interface State {
   waiting: Trait[]
   lent: number[]
   successors: number[]
+  // Voices left to a named successor. They stay with it for the rest of the deal.
+  estates: Partial<Record<number, number>>
   stayed: { id: number; due: number }[]
   skipped: Trait | null
   heard: number
@@ -45,6 +49,7 @@ export function initial(t: Table): State {
     waiting: [],
     lent: [],
     successors: [],
+    estates: {},
     stayed: [],
     heard: 0,
   }
@@ -133,7 +138,11 @@ export function legal(t: Table, s: State): Move[] {
     for (const rule of s.code)
       if (bears(card, rule)) {
         moves.push(['repeal', id, rule])
-        if (hooks.some((c) => c.retainFirst) && s.files[rule]?.length) moves.push(['keep', id, rule])
+        const waiting = s.files[rule]
+        if (hooks.some((c) => c.retainFirst) && waiting?.length) {
+          if (t.set === 'oak-3') for (const heir of waiting) moves.push(['keep', id, rule, heir])
+          else moves.push(['keep', id, rule])
+        }
       }
     if (s.used.includes(id)) continue
     if (hooks.some((c) => c.action === 'trade')) {
@@ -238,10 +247,6 @@ export function play(t: Table, state: State, m: Move): State {
       s.files[m[2]] = [...file.slice(1), take(s.chambers, m[1])]
       const incoming = file[0]!
       s.chambers.push(incoming)
-      // A Steward who earned the duty badge can pass on the same support
-      // as a named successor. Neither gift stacks on the same recipient.
-      if (s.grounds[m[1]] === 'Steward' && !s.successors.includes(incoming))
-        s.successors = [...s.successors, incoming]
       delete s.grounds[m[1]]
       s.used.push(m[1])
       break
@@ -264,9 +269,10 @@ export function play(t: Table, state: State, m: Move): State {
       take(s.code, law)
       clearSeal(s, law)
       if (m[0] === 'keep') {
-        const successor = released.shift()!
+        const successor = take(released, m[3] ?? released[0]!)
         s.chambers.push(successor)
-        if ((t.set === 'oak-2' || t.set === 'oak-3') && !s.successors.includes(successor)) {
+        if (t.set === 'oak-3') s.estates = { [successor]: t.deck[m[1]]!.value, ...s.estates }
+        else if (t.set === 'oak-2' && !s.successors.includes(successor)) {
           s.successors = [...s.successors, successor]
         }
       }
