@@ -21,30 +21,29 @@ function view(step: number, selection = '', target = table.target) {
   return scene(t, s, legal(t, s), selection)
 }
 
-test('grant buttons show all distinct scores and a loose right carries a move for every place', () => {
+test('grant buttons show every distinct gain and a loose right carries a move for every place', () => {
   const { body, dock } = view(2, 'rank-1-Red')
   assert.equal(dock, '')
   assert.match(body, /Place <em>Heathkin<\/em>/)
   const open = view(2).body
   assert.doesNotMatch(open, /placing|confirm/)
   assert.match(open, /Guides favor <em>High Nell<\/em>/)
-  assert.match(body, /Cite Guides<\/b><small>24 voices/)
-  assert.match(body, /Grant Meadowkin<\/b><small>21 or 24 voices/)
-  assert.match(open, /Grant Heathkin<\/b><small>25 or 28 voices/)
-  assert.match(body, /chosen"[^>]*><b>Grant Heathkin<\/b><small>28 voices/)
-  assert.match(body, /Grant Diggers<\/b><small>25 or 28 voices/)
+  assert.match(body, /Cite Guides<\/b><small>\+4 Voices/)
+  assert.match(body, /Grant Meadowkin<\/b><small>\+1 or \+4 Voices/)
+  assert.match(open, /Grant Heathkin<\/b><small>\+5 or \+8 Voices/)
+  assert.match(body, /chosen"[^>]*><b>Grant Heathkin<\/b><small>\+8 Voices/)
+  assert.match(body, /Grant Diggers<\/b><small>\+5 or \+8 Voices/)
   assert.equal(open.match(/You’ll owe Guides/g)?.length, 1)
   assert.match(open, /No new debt/)
   const [top, last] = spots(body)
   assert.deepEqual([top!.place, last!.place], ['above Guides', 'last'])
-  assert.match(top!.total, /25 voices/)
-  assert.match(last!.total, /28 voices/)
+  assert.deepEqual([top!.total, last!.total], ['+5 Voices', '+8 Voices'])
   // The piece starts last, so the check starts with the last placement.
   assert.ok(body.includes(`data-action="move" data-key="${last!.move}" class="confirm"`))
-  assert.match(view(5).body, /Grant Woodkin<\/b><small>34 or 37 voices/)
+  assert.match(view(5).body, /Grant Woodkin<\/b><small>−1 or \+2 Voices/)
   const many = spots(view(5, 'rank-0-Green').body)
   assert.equal(new Set(many.map((p) => p.move)).size, 4)
-  assert.equal(many.filter((p) => p.total.startsWith('37 voices')).length, 3)
+  assert.equal(many.filter((p) => p.total === '+2 Voices').length, 3)
 })
 
 test('a conflict previews both opposing debts, a binding debt or waiver highlights only citable rights', () => {
@@ -113,9 +112,9 @@ test('the path labels only the pairs actually visible', () => {
 
 test('a placement shows its cost and Compare voices explains it', () => {
   const { body } = view(1, 'rank-0-Leaf')
-  assert.deepEqual(spots(body).map((p) => p.total), ['8 voices (−1)', '11 voices (+2)'])
+  assert.deepEqual(spots(body).map((p) => p.total), ['−1 Voice', '+2 Voices'])
   assert.match(view(1, 'scores').dock!, /Above Guides.*8 voices.*Scythe −3 · Guides no longer first/)
-  assert.match(body, /20 voices \(\+11\)/)
+  assert.match(body, /<small>\+11 Voices/)
   assert.match(body, /data-key="scores"/)
   assert.doesNotMatch(body, /class="reasons"/)
   assert.match(view(1, 'scores').dock!, /20 voices \(\+11\).*Aunt Bracken \+7.*\+4 shared badge/)

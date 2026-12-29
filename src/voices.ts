@@ -23,6 +23,12 @@ export function talentMarks(c: Card, s: State, moves: Move[]): TalentMark[] {
 
 export const voices = (n: number) => n + (n === 1 ? ' voice' : ' voices')
 export const signed = (n: number) => n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0'
+// What a choice adds, as its button says it: +8 Voices, or +5 or +8 Voices.
+export function gained(deltas: number[]) {
+  const each = [...new Set(deltas)].sort((a, b) => a - b).map((n) => (n ? signed(n) : '+0'))
+  const list = each.length > 1 ? each.slice(0, -1).join(', ') + ' or ' + each.at(-1) : each[0]!
+  return list + (each.length === 1 && Math.abs(deltas[0]!) === 1 ? ' Voice' : ' Voices')
+}
 
 // Keep the engine's contribution for the total. Ask each scoring clause
 // separately to explain changes, including bonuses from run ribbons.
