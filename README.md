@@ -8,11 +8,11 @@ The ford is gone. Both banks have come to the last dry tree. Each time you seat 
 
 **Use the council.** Tap a portrait for its talent. Lend a beast to waive one claim or give it up for good to renounce a right and return its waiting circle to the path. Only the voices of seated beasts count toward the target.
 
-**Read the home and duty.** Home sets the pledge. Heathkin want a particular right in the top two. Riverkin want a right with at most one waiting. Woodkin look for another seated beast wearing a particular badge. Fenkin look for a beast at the head of a waiting circle of at least two. These pledges earn two voices each. Meadowkin earn three for two or more waiting under the named right. The small number beside a beast’s value is its pledge. It is gold when the pledge pays and see-through when it does not. Tap a face for the full condition.
+**Read the home and duty.** Home sets the pledge. Heathkin want a particular right in the top two. Riverkin want a right with at most one waiting. Fenkin look for a beast at the head of a waiting circle of at least two. These pledges earn two voices each. Meadowkin earn three for two or more waiting under the named right. Woodkin earn three when the beast seated just before or after them wears a particular badge. The small number beside a beast’s value is its pledge. It is gold when the pledge pays and see-through when it does not. Tap a face for the full condition.
 
 A duty tells you what a beast can do. Guides move beasts along the path. Heralds lend their voices and return. Wardens handle rank and refusals. Stewards give up their seats. Diggers break out of waiting circles or work together under one badge. Tap a right for a reminder or use **Deals → Meet the cast** to browse by duty or home.
 
-For example, seat Pip under Stewards. He can yield to the first beast in any waiting circle and pass on three permanent voices. Under Riverkin he can still yield, but the replacement gets no inheritance. A Steward who names a successor can pass the voices on regardless of badge. Each beast can inherit only once.
+For example, seat Pip under Stewards. He can yield to the first beast in any waiting circle and pass on two permanent voices. Under Riverkin he can still yield, but the replacement gets no inheritance. A Steward who names a successor can pass the voices on regardless of badge. Each beast can inherit only once.
 
 ## Play
 

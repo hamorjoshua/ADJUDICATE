@@ -61,19 +61,19 @@ test('a swift lender earns three once, even after two trips, and a ribbon alone 
     for (const move of moves) {
       assert.ok(legal(t, s).some((m) => m.join() === move.join()))
       s = play(t, s, move)
-      if (move[0] === 'rule' && s.heard > 1) assert.equal(value(t, s, 0), ribbon ? 1 : 4)
+      if (move[0] === 'rule' && s.heard > 1) assert.equal(value(t, s, 0), ribbon ? 3 : 6)
     }
   }
 })
 
-test('a successor takes the seat without a badge and carries three extra voices', () => {
+test('a successor takes the seat without a badge and carries two extra voices', () => {
   const t = deal(['O09', 'O02', 'O06', 'O12'], Infinity)
   const s = play(t, initial(t), ['rule', 0, 'Steward', 0])
   const result = projection(t, s, ['keep', 0, 'Steward'])
   assert.deepEqual(result.after.chambers, [1])
   assert.equal(result.after.grounds[1], undefined)
-  assert.equal(result.points, 4)
-  assert.ok(result.lines.includes('+3 · inherited voices'))
+  assert.equal(result.points, 5)
+  assert.ok(result.lines.includes('+2 · inherited voices'))
   assert.deepEqual(s.successors, [])
 })
 
@@ -96,7 +96,7 @@ test('speaking for another home earns support only when the loan returns', () =>
   }
 })
 
-test('Woodkin read badges, Fenkin read the front of a group, and Meadowkin earn three', () => {
+test('Woodkin read the badge beside them, Fenkin the front of a group, and both longer pledges pay three', () => {
   const t = deal(['O37', 'O11', 'O38', 'O10', 'O08', 'O25', 'O01', 'O14', 'O45'], Infinity)
   const s = initial(t)
   s.docket = [7, 8]
@@ -109,7 +109,12 @@ test('Woodkin read badges, Fenkin read the front of a group, and Meadowkin earn 
   const bonus = (i: number) => pledgeBonus(t, s, t.deck[i]!)
   assert.equal(bonus(0), 0) // Clove is Woodkin but wears a Steward badge.
   s.grounds[1] = 'Green'
-  assert.equal(bonus(0), 2)
+  assert.equal(bonus(0), 3)
+  s.chambers = [0, 2, 1, 3, 6]
+  assert.equal(bonus(0), 0) // Mire sits between them.
+  s.chambers = [2, 1, 0, 3, 6]
+  assert.equal(bonus(0), 3) // Either side will do.
+  s.chambers = [0, 1, 2, 3, 6]
   assert.equal(bonus(2), 0) // Sedge waits alone.
   s.files.Green = []
   s.files.Blue = [5, 4]
@@ -127,7 +132,7 @@ test('Yield the seat passes on support only with a Steward badge and never twice
   for (const law of ['Blue', 'Steward'] as const) {
     const s = play(t, initial(t), ['rule', 0, law, 0])
     const result = projection(t, s, ['trade', 0, law])
-    assert.equal(result.points, law === 'Steward' ? 4 : 1)
+    assert.equal(result.points, law === 'Steward' ? 5 : 3)
     assert.equal(result.after.grounds[0], undefined)
     assert.equal(result.after.grounds[1], undefined)
     assert.deepEqual(result.after.files[law], [0])
@@ -135,7 +140,7 @@ test('Yield the seat passes on support only with a Steward badge and never twice
     const before = { ...s, successors: [1] }
     const again = play(t, before, ['trade', 0, law])
     assert.deepEqual(again.successors, [1])
-    assert.equal(value(t, again, 1), 4)
+    assert.equal(value(t, again, 1), 5)
   }
 })
 
@@ -147,7 +152,7 @@ test('Pip can pass the same seat to Russet on either opening, with different con
     assert.equal(grant.points, law === 'Steward' ? 5 : 3)
     const give = projection(t, grant.after, ['trade', 0, law])
     assert.deepEqual(give.after.chambers, [1])
-    assert.equal(give.points, law === 'Steward' ? 6 : 5)
+    assert.equal(give.points, 6)
     assert.deepEqual(give.after.files[law], [0])
     assert.ok(give.lines.some((s) => s.includes(law === 'Steward' ? 'inherited' : 'Riverkin in top two')))
   }

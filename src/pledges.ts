@@ -20,7 +20,12 @@ export function pledgeBonus(t: Table, s: State, c: Card) {
     case 'Blue':
       return s.code.includes(key) && (s.files[key]?.length ?? 0) <= 1 ? 2 : 0
     case 'Green':
-      if (!c.archive) return s.chambers.some((id) => id !== c.id && s.grounds[id] === key) ? 2 : 0
+      if (!c.archive) {
+        // Company means the beast seated just before or just after this one.
+        const at = s.chambers.indexOf(c.id)
+        const beside = at < 0 ? [] : [s.chambers[at - 1], s.chambers[at + 1]]
+        return beside.some((id) => id !== undefined && s.grounds[id] === key) ? pledgeValue(c) : 0
+      }
       return s.chambers.some((id) => id !== c.id && matches(id)) ? 2 : 0
     case 'Violet':
       if (!c.archive) {
@@ -36,7 +41,7 @@ export function pledgeBonus(t: Table, s: State, c: Card) {
   }
 }
 
-export const pledgeValue = (c: Card) => !c.archive && c.color === 'Gold' ? 3 : 2
+export const pledgeValue = (c: Card) => !c.archive && (c.color === 'Gold' || c.color === 'Green') ? 3 : 2
 
 export function returnBonus(s: State, c: Card) {
   return earnsReturn(c) && s.lent.includes(c.id) ? 3 : 0
@@ -47,7 +52,7 @@ export function earnsReturn(c: Card) {
 }
 
 export function successorBonus(s: State, c: Card) {
-  return s.successors.includes(c.id) ? 3 : 0
+  return s.successors.includes(c.id) ? (c.archive ? 3 : 2) : 0
 }
 
 // The short label fits under the portrait. Use the full condition in the
@@ -65,7 +70,7 @@ export function pledgeText(c: Card) {
       return { label: name + ' · 0–1 waiting', condition: name + ' have a right with at most one beast waiting under it' }
     case 'Green':
       if (!c.archive)
-        return { label: who + ' badge', condition: 'another seated beast wears the ' + who + ' badge' }
+        return { label: who + ' badge beside', condition: 'the beast seated just before or just after this one wears the ' + who + ' badge' }
       return { label: who + ' ally', condition: 'another seated beast is ' + (kin ? '' : 'a ') + who }
     case 'Violet':
       if (!c.archive)

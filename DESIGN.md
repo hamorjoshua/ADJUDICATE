@@ -16,9 +16,7 @@ A beast’s home sets its pledge and its duty determines which talents it can ha
 | Stewards | 9 | Name a successor when renouncing a right or yield to the first beast from any circle. |
 | Diggers | 10 | Break into a pair from a waiting circle or earn 4 voices for sharing an admission badge. |
 
-A named successor inherits 3 voices. When a Steward yields, its replacement inherits 3 only if the Steward wore the duty badge. A beast inherits once across both effects. Inherited voices stay with the recipient even if it later leaves and returns. The badge itself never transfers.
-
-**Try the opening of Empty burrows, seed 499.** Grant Stewards to Pip and he brings 5. Yield to Russet and the council has 6, including 3 inherited voices. Instead grant Riverkin to Pip and he brings 3. Yield to the same Russet and the council has 5, including 2 for Riverkin in the top two. In both lines Pip now waits. Only the first line gives Mallow a claim against Tallow on the next call.
+A named successor inherits 2 voices. When a Steward yields, its replacement inherits 2 only if the Steward wore the duty badge. A beast inherits once across both effects. Inherited voices stay with the recipient even if it later leaves and returns. The badge itself never transfers.
 
 #### Adjustments before dealing
 
@@ -28,9 +26,17 @@ With the original pledges, 93% of seated Woodkin and 94% of seated Fenkin fulfil
 
 Six Stewards gained a base voice and Yield gained the badge condition. Four Diggers with Common cause and several Wardens lost base voices. The planner seated 44% of dealt Stewards at some point through its peak, up from 36%. Warden seating fell from 75% to 70%. Because the duty now determines the talent family, the two-voice separation test applies to beasts sharing both a home and a talent.
 
+#### Second balance pass
+
+Printed values ran from 1 to 9, and the planner seated the larger of two different numbers 87% of the time. Values now run from 3 to 7. On the rebuilt deals it seats the larger number 83% of the time when the two differ. Narrower values did not make talents see more use, and neither did letting beasts act twice. Paying voices for each use mostly strengthened Guides. Weak talents need work one at a time.
+
+Always favoring Stewards won 21% of Rank 8 deals against 7% for a planner with no favorite. An inherited gift is now 2 voices instead of 3. On the rebuilt deals favoring Stewards wins 12%, close to Guides at 14%. Stewards are seated a little less often than before, 39% against 45%.
+
+Woodkin met their pledge 76% of the time in good play and 72% at random. They now look only at the beasts seated just before and just after them, and earn 3. That is met 52% of the time in good play and 19% at random. Loans and departures change who sits beside whom, so the generator rejects any deal whose guide fails when a ribbon brings a lender back early.
+
 #### The new catalogue
 
-Each of the eight stories has 24 distinct casts of 24, with all 48 beasts appearing across each story. Each beast appears in 78–116 deals. Empty burrows includes at least six Stewards. Pledge partners must exist in the cast. The draw cannot guarantee that every pledge can be fulfilled along a particular line of play.
+Each of the eight stories has 24 distinct casts of 24, with all 48 beasts appearing across each story. Each beast appears in 79–111 deals. Empty burrows includes at least six Stewards. Pledge partners must exist in the cast. The draw cannot guarantee that every pledge can be fulfilled along a particular line of play.
 
 The generator samples 14 baseline and 18 planner runs per candidate. It reserves at least three voices per rank. Each top guide needs a talent to make a move legal, writes at least four rights, encounters two open conflicts and honors at least one debt. Replaying its moves with all talents and pledges removed must fail to reach even Rank 1. To reproduce the 192 orders, run `node scripts/season.ts > /tmp/oak-3.json` and compare the result with `src/orders.json`. Optional story keys such as `O-3` restrict the output.
 
@@ -42,35 +48,35 @@ Run `node scripts/duties.ts` for the following two measurements. Pass `oak-2` to
 
 | Home | Pledge while seated | Met on Rank 8 guides | Mean pledge voices per seated beast |
 | --- | --- | ---: | ---: |
-| Heathkin | Named right ranks first or second | 270/440 | 1.23 |
-| Riverkin | Named right exists with at most one waiting | 446/627 | 1.42 |
-| Woodkin | Another seated beast wears the named badge | 504/635 | 1.59 |
-| Fenkin | Beast with the named trait heads a circle of at least two | 236/424 | 1.11 |
-| Meadowkin | At least two wait under the named right | 234/478 | 1.47 |
+| Heathkin | Named right ranks first or second | 278/482 | 1.15 |
+| Riverkin | Named right exists with at most one waiting | 423/582 | 1.45 |
+| Woodkin | The beast seated just before or after wears the named badge | 354/614 | 1.73 |
+| Fenkin | Beast with the named trait heads a circle of at least two | 278/447 | 1.24 |
+| Meadowkin | At least two wait under the named right | 259/498 | 1.56 |
 
-Of 834 Stewards dealt, 430 sat at some point and 194 remained at victory. Stewards passed on voices 239 times. Wardens held a majority in three winning councils and Diggers in one. These counts describe the 192 reference lines. They cannot rule out alternative strategies.
+Of 856 Stewards dealt, 424 sat at some point and 199 remained at victory. Stewards passed on voices 179 times. Wardens held a majority in one winning council. These counts describe the 192 reference lines. They cannot rule out alternative strategies.
 
 Where either trait could seat the same opening claimant, force each choice and let the planner play the rest with the same random seed, without a target. Compare peak voices and the sequence of later rulings. Each eligible pair contributes two claimants. The planner may choose different moves even on equal scores.
 
 | Opening duty | Duty scores higher | Equal | Home scores higher | Later winners change |
 | --- | ---: | ---: | ---: | ---: |
-| Guides | 27 | 3 | 21 | 51/51 |
-| Heralds | 20 | 4 | 22 | 46/46 |
-| Wardens | 15 | 7 | 32 | 54/54 |
-| Stewards | 21 | 19 | 16 | 42/56 |
-| Diggers | 24 | 2 | 27 | 53/53 |
+| Guides | 28 | 2 | 19 | 49/49 |
+| Heralds | 26 | 2 | 17 | 43/45 |
+| Wardens | 19 | 3 | 19 | 39/41 |
+| Stewards | 22 | 19 | 12 | 40/53 |
+| Diggers | 24 | 2 | 16 | 42/42 |
 
-With `node scripts/impact.ts`, removing each of the twelve talents broke at least one winning route. Change places broke 68 of 293 individual removals. Common cause broke 387 of 473. An alternative route might still win.
+With `node scripts/impact.ts`, removing each of the twelve talents broke at least one winning route. Name a successor broke 87 of 383 individual removals. Common cause broke 402 of 467. An alternative route might still win.
 
 Run `node scripts/benchmark.ts 5 192` for five further policy seeds per deal, 960 attempts per row.
 
 | Policy | Rank 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Planner | 100% | 98.9% | 94.5% | 87.0% | 74.0% | 47.7% | 24.5% | 7.3% |
-| Simpler policy | 91.5% | 65.9% | 43.9% | 19.5% | 9.1% | 2.9% | 0.8% | 0.1% |
-| Planner ignoring print | 40.2% | 21.1% | 11.1% | 3.6% | 1.3% | 0.2% | 0.1% | 0% |
+| Planner | 99.9% | 99.6% | 98.1% | 91.9% | 75.2% | 46.8% | 19.9% | 6.7% |
+| Simpler policy | 89.7% | 67.3% | 44.8% | 23.0% | 10.3% | 4.9% | 1.4% | 0.6% |
+| Planner ignoring print | 25.5% | 14.6% | 6.5% | 1.1% | 0.4% | 0% | 0% | 0% |
 
-The planner also helped select these deals. Human difficulty and the feel of each duty remain open questions. In a full playtest, try both Pip openings, compare the Herald-heavy Midnight relay to the Antler gate, and check whether a Steward is worth taking before its replacement is visible.
+The planner also helped select these deals. Human difficulty and the feel of each duty remain open questions. In a full playtest, compare the Herald-heavy Midnight relay to the Antler gate, and check whether a Steward is worth taking before its replacement is visible.
 
 ### Second printing · Archived
 
