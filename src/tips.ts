@@ -1,7 +1,7 @@
 import type { Table } from './cards.ts'
 import { nameOf } from './faces.ts'
 import { ruling, score, type State, type Move } from './game.ts'
-import { trait } from './print.ts'
+import { member, trait } from './print.ts'
 import type { Tip } from './tour.ts'
 import { projection, voices } from './voices.ts'
 
@@ -118,14 +118,14 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
       'bound',
       '.leaf.binding',
       'A seat is owed',
-      `${trait(preferred.law)} is the oldest debt that applies. It requires you to seat ${name(winner)} unless you change the claim before ruling.`
+      `The seat owed to ${trait(preferred.law)} is the oldest debt that applies. You must seat ${name(winner)} unless you change the claim before ruling.`
     )
   } else if (s.skipped) {
     add(
       'waived',
       '.roots h2',
       'One claim set aside',
-      `${trait(s.skipped)} is waived for this call. ${options.length ? 'The remaining rights decide who can take the seat.' : 'Neither side has a claim. You can seat either beast without a badge.'}`
+      `${trait(s.skipped)} are waived for this call. ${options.length ? 'The remaining rights decide who can take the seat.' : 'Neither side has a claim. You can seat either beast without a badge.'}`
     )
   } else if (contested) {
     add(
@@ -141,7 +141,7 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
       'rights',
       '.branch .leaf',
       'A ruling shapes later calls',
-      `${trait(top)} ranks first. A right can claim a seat when just one beast has its trait. Tap a right to find its badge holders and the beasts waiting under it.`
+      `${trait(top)} rank first. A right can claim a seat when just one beast has its trait. Tap a right to find its badge holders and the beasts waiting under it.`
     )
     if (s.dissent && !preferred)
       add(
@@ -172,7 +172,7 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
     'traits',
     `.parties .portrait-btn[data-key="c${winner}"]`,
     'Read a claimant',
-    `${name(winner)} brings ${c.value} base voices. Their home is ${trait(c.color)} and their duty is ${trait(c.emblem)}. A shared trait can’t decide a seat.`,
+    `${name(winner)} is ${member(c.color)} and a ${member(c.emblem)}, and brings ${c.value} base voices. A shared trait can’t decide a seat.`,
     opening
   )
   if (!law) {

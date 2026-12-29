@@ -1,6 +1,6 @@
 import type { Card, Power, Table, Trait } from './cards.ts'
 import { pledgeText } from './pledges.ts'
-import { cast, castFor, person, print, talentText, trait } from './print.ts'
+import { cast, castFor, member, person, print, talentText } from './print.ts'
 import { badgeIcon, icon, traitIcon } from './icons.ts'
 import { tag, hint } from './pieces.ts'
 
@@ -31,7 +31,7 @@ export function wording(c: Card, marks?: TalentMark[]) {
     })
     .join('')
   return talents + (promise
-    ? '<span class="talent"><b>' + trait(c.color) + ' pledge</b> · Gain 2 voices in council while ' + promise.condition + '.</span>'
+    ? '<span class="talent"><b>' + member(c.color) + ' pledge</b> · Gain 2 voices in council while ' + promise.condition + '.</span>'
     : '')
 }
 
@@ -50,7 +50,7 @@ export function image(m: Member) {
   )
 }
 function traits(c: Card, symbolsOnly = false) {
-  const word = (law: Trait) => (symbolsOnly ? `<span class="sr">${trait(law)}</span>` : trait(law))
+  const word = (law: Trait) => (symbolsOnly ? `<span class="sr">${member(law)}</span>` : member(law))
   return (
     `<span class="home">${traitIcon(c.color)}${word(c.color)}</span> ` +
     `<span class="duty">${traitIcon(c.emblem)}${word(c.emblem)}</span>`

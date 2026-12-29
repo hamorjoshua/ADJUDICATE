@@ -902,21 +902,19 @@
   .named .beside .parties {
     gap: 7px;
   }
-  /* Both names, both marks and the pledge keep to one line each, so the two
+  /* The name, home, duty and pledge keep to one line each, so the two
      cards and the buttons under them stay level. */
   .named .beside .hero .marks {
-    flex-wrap: nowrap;
-    gap: 5px;
-    font-size: 12.5px;
-    white-space: nowrap;
+    font-size: 13.5px;
+    line-height: 16px;
   }
   .named .beside .hero .marks .sigil {
-    width: 14px;
-    height: 14px;
+    width: 15px;
+    height: 15px;
   }
   .named .beside .hero :is(.home, .duty) {
-    gap: 2px;
-    padding: 2px;
+    gap: 3px;
+    padding: 1px 6px;
   }
   .named .beside .hero .caption b {
     font-size: 18px;
@@ -936,14 +934,28 @@
     padding-inline: 4px;
   }
   .named .beside .party > .primary > .sigil {
-    top: 9px;
-    right: 4px;
+    top: auto;
+    right: 0;
+    bottom: 8px;
+  }
+  .named .beside .party > .primary:has(> .sigil) small {
+    padding-right: 11px;
+    letter-spacing: -0.02em;
+  }
+  .named .wrap:has(.beside) {
+    padding-top: 2px;
   }
   .named .beside .roots h2 {
-    margin-block: 5px;
+    margin-block: 3px 4px;
+  }
+  .named .beside .party {
+    gap: 4px;
+  }
+  .named .beside .board-pages {
+    margin-bottom: 2px;
   }
   .named .beside .compare {
-    margin-block: -4px -6px;
+    margin-block: -7px -9px;
   }
   .named .beside .along {
     margin-top: 0;
@@ -1031,16 +1043,60 @@
   white-space: nowrap;
 }
 
+/* A claimant's home and duty each take a row. */
+.named .gathering .hero .marks {
+  flex-flow: column nowrap;
+  align-items: center;
+  gap: 0;
+  white-space: nowrap;
+}
+@media (max-width: 759px) {
+  .named .beside .party .primary b {
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .named .beside :is(.contribution, .file-label) {
+    min-height: 28px;
+    padding-inline: 2px;
+    font-size: 12px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+}
 @media (max-width: 385px) {
+  .named .beside .roots h2 {
+    font-size: 20px;
+  }
+  .named .beside .hero .power {
+    font-size: 12.5px;
+    letter-spacing: -0.02em;
+  }
+  .named .beside .party .debt {
+    padding-inline: 1px;
+    font-size: 12px;
+  }
+  .named .beside :is(.contribution, .file-label) {
+    font-size: 11.5px;
+    letter-spacing: -0.03em;
+  }
   .named .beside .hero .pledge {
     font-size: 10.5px;
     letter-spacing: -0.03em;
   }
 }
 @media (max-width: 350px) {
-  .named .beside .hero .marks {
-    flex-wrap: wrap;
-    gap: 2px 5px;
+  .named .beside .roots h2 {
+    font-size: 18px;
+  }
+  .named .beside .party .primary b {
+    font-size: 13px;
+  }
+  .named .beside :is(.contribution, .file-label) {
+    font-size: 10px;
+    letter-spacing: -0.03em;
+  }
+  .named .beside :is(.file-label, .party > .primary) > .sigil {
+    display: none;
   }
   .named .beside .hero :is(.power, .pledge) {
     white-space: normal;

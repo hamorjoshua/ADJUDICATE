@@ -8,9 +8,9 @@ The ford is gone. Both banks have come to the last dry tree. Each time you seat 
 
 **Use the council.** Tap a portrait for its talent. Lend a beast to waive one claim or give it up for good to renounce a right and return its waiting circle to the path. Only the voices of seated beasts count toward the target.
 
-**Read the pledge.** Each beast has a personal way to earn two more voices while seated. Heath cares about the first two rights, River about short queues and Meadow about long ones. Wood looks for company in council. Fen looks for a beast in a waiting circle. Tap a face for the exact condition.
+**Read the pledge.** Each beast has a personal way to earn two more voices while seated. Heathkin care about the first two rights, Riverkin about short queues and Meadowkin about long ones. Woodkin look for company in council. Fenkin look for a beast in a waiting circle. Tap a face for the exact condition.
 
-For example, when two beasts wait under River, Brindle can send them back to the path. He gains two voices for clearing the queue, but Mother Weir loses one for each beast who leaves. Check **Compare voices** for the effect of each possible seat.
+For example, when two beasts wait under Riverkin, Brindle can send them back to the path. He gains two voices for clearing the queue, but Mother Weir loses one for each beast who leaves. Check **Compare voices** for the effect of each possible seat.
 
 ## Play
 
