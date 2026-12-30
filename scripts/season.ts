@@ -1,4 +1,4 @@
-// Run offline with node scripts/season.ts > /tmp/oak-3.json, then replace
+// Run offline with node scripts/season.ts > /tmp/oak-4.json, then replace
 // src/orders.json after generation. Optional roster keys rebuild a subset.
 import { cast, deal, rosters } from '../src/print.ts'
 import { random, shuffle } from '../src/stock.ts'
@@ -72,7 +72,10 @@ function candidate(story: Story, seed: number) {
   if (!needsPrint || !qualifies(t, guide, low) || !sturdy(order, guide, high)) return
   const ops: Record<string, number> = {}
   sample(t, guide, high, ops)
-  if ((ops.disputes ?? 0) < 2 || (ops.binding ?? 0) < 1 || (ops.written ?? 0) < 4) return
+  // The order of the rights has to matter. Rank settles two calls, two new rights
+  // could go where they seat a different beast, and three interventions change
+  // who can be seated.
+  if ((ops.written ?? 0) < 4 || (ops.outranked ?? 0) < 2 || (ops.ordered ?? 0) < 2 || (ops.turned ?? 0) < 3) return
 
   // Keep the baseline and planner percentiles from scripts/rank.ts while
   // reserving enough room for every remaining rank above this one.

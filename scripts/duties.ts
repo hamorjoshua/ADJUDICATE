@@ -1,4 +1,4 @@
-// node scripts/duties.ts [oak-2|oak-3]
+// node scripts/duties.ts [oak-2|oak-4]
 // Measure a winning route separately from the effect of choosing its first right.
 import type { Table, Trait } from '../src/cards.ts'
 import { initial, legal, play, score, type Move } from '../src/game.ts'

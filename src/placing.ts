@@ -7,7 +7,10 @@ export type Spot = {
   place: string
   debt: string
   earned: boolean
+  // What each later pair would come to, in the order they are drawn.
+  ahead?: Outlook[]
 }
+export type Outlook = { side: number; text: string }
 
 const spotsOf = (piece: HTMLElement) => JSON.parse(piece.dataset.spots!) as Spot[]
 const others = (piece: HTMLElement) =>
@@ -54,6 +57,15 @@ function describe(piece: HTMLElement) {
   const note = board.querySelector<HTMLElement>('.party.moving .placing-debt')
   if (note) note.innerHTML = spot.debt
   board.querySelector('.party.moving .bonus')?.classList.toggle('earned', spot.earned)
+  board.querySelectorAll<HTMLElement>('.coming').forEach((pair, i) => {
+    const outlook = spot.ahead?.[i]
+    if (!outlook) return
+    const line = pair.querySelector<HTMLElement>('.outlook')!
+    if (line.innerHTML !== outlook.text && !calm())
+      line.animate([{ background: '#ffe08a' }, { background: 'transparent' }], { duration: 700 })
+    line.innerHTML = outlook.text
+    pair.dataset.seats = String(outlook.side)
+  })
 }
 
 // Give the strip all the height left on screen, so Back and the check stand at its

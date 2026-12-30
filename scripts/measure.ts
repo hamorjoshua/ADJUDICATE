@@ -1,4 +1,4 @@
-import { initial, legal, play, score, type Move, ruling } from '../src/game.ts'
+import { initial, legal, play, ranked, ruling, score, seatable, verdict, type Move } from '../src/game.ts'
 import type { Table } from '../src/cards.ts'
 
 export function sample(t: Table, path: Move[], limit: number, ops: Record<string, number> = {}) {
@@ -8,6 +8,21 @@ export function sample(t: Table, path: Move[], limit: number, ops: Record<string
   for (const m of path) {
     if (score(t, s) >= limit) break
     count(m[0])
+    if (ranked(t)) {
+      const after = play(t, s, m)
+      if (m[0] === 'rule') {
+        // Rank settled a call in which both beasts had a right.
+        if (ruling(t, s).contested) count('outranked')
+        // Where the new right goes decides who takes a seat still in view.
+        if (m[3] >= 0) {
+          const later = Array.from({ length: s.code.length + 1 }, (_, rank) => {
+            const next = play(t, s, ['rule', m[1], m[2], rank])
+            return [0, 1].map((pair) => verdict(t, next, pair)?.id).join()
+          })
+          if (new Set(later).size > 1) count('ordered')
+        }
+      } else if (after.docket.length > 1 && seatable(t, after).join() !== seatable(t, s).join()) count('turned')
+    }
     if (m[0] === 'rule') {
       const r = ruling(t, s)
       const sides = new Set(

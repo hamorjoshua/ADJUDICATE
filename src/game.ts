@@ -4,11 +4,11 @@ import { clauses, take, type Card, type Face, type Table, type Trait } from './c
 export type Move =
   | ['rule', side: number, law: Trait | null, rank: number]
   | ['plead' | 'repeal', card: number, law: Trait]
-  // The third printing names which waiting beast succeeds. Older ones seat the first.
+  // Later printings name which waiting beast succeeds. Older ones seat the first.
   | ['keep', card: number, law: Trait, heir?: number]
   | ['exchange' | 'priority' | 'appeal' | 'delay', card: number, index: number]
   | ['reopen', card: number, law: Trait]
-  // The third printing names which waiting beast is seated. Older ones seat the first.
+  // Later printings name which waiting beast is seated. Older ones seat the first.
   | ['trade', card: number, law: Trait, heir?: number]
 export type Deal = { deck: Face[]; target: number; guide: Move[] }
 export interface State {
@@ -59,6 +59,10 @@ export function initial(t: Table): State {
     heard: 0,
   }
 }
+// In the current printing the highest right that only one claimant has decides
+// the call. It can't be overruled, so it leaves no debts. A player gets round it
+// by changing the rights or the pair before the ruling.
+export const ranked = (t: Table) => t.set === 'oak-4'
 const bears = (c: Card, law: Trait) => c.color === law || c.emblem === law
 export function value(t: Table, s: State, id: number) {
   const c = t.deck[id]!
@@ -88,7 +92,7 @@ export function ruling(t: Table, s: State) {
   // A different, dormant seal cannot silence a fresh objection.
   const preferred = [s.dissent, ...s.waiting].flatMap((law) => claims.filter((c) => c.law === law))[0]
   const contested = new Set(claims.map((c) => c.side)).size === 2
-  const options = preferred ? [preferred] : t.live && contested ? claims : claims.slice(0, 1)
+  const options = preferred ? [preferred] : t.live && contested && !ranked(t) ? claims : claims.slice(0, 1)
   return {
     options,
     claims,
@@ -98,6 +102,28 @@ export function ruling(t: Table, s: State) {
     law: options[0]?.law ?? null,
     reasons,
   }
+}
+// The beast the rights would seat from any visible pair, and the right that
+// decides it. Null leaves the choice to the player.
+export function verdict(t: Table, s: State, pair: number) {
+  const docket = s.docket.slice(pair * 2, pair * 2 + 2)
+  if (docket.length < 2) return null
+  const { side, law } = ruling(t, { ...s, docket, skipped: pair ? null : s.skipped })
+  return law ? { law, side, id: docket[side]! } : null
+}
+// Everyone who can take the seat as the rights now stand.
+export function seatable(t: Table, s: State) {
+  const pair = s.docket.slice(0, 2)
+  if (pair.length < 2) return []
+  const decided = verdict(t, s, 0)
+  return decided ? [decided.id] : pair
+}
+// The beast kept out of the seat, and the interventions that would let it in.
+export function waysIn(t: Table, s: State, moves: Move[]) {
+  const decided = ranked(t) ? verdict(t, s, 0) : null
+  if (!decided || !moves.length) return null
+  const id = s.docket[1 - decided.side]!
+  return { id, moves: moves.filter((m) => m[0] !== 'rule' && seatable(t, play(t, s, m)).includes(id)) }
 }
 // Second edition only. The third edition never inserts a law on its own.
 export function reply(t: Table, s: State, side: number, law: Trait | null) {
@@ -120,9 +146,9 @@ export function legal(t: Table, s: State): Move[] {
         for (const reason of list)
           for (let rank = 0; rank <= s.code.length; rank++) moves.push(['rule', i, reason, rank])
     })
-  // The court may write a fresh ground for either party while the
+  // Earlier printings may write a fresh ground for either party while the
   // question is open. An existing dissent or a plea closes drafting.
-  if (t.edition === 3 && options.length && !preferred && !s.skipped) {
+  if (t.edition === 3 && !ranked(t) && options.length && !preferred && !s.skipped) {
     for (const [side, grounds] of reasons.entries())
       for (const law of grounds)
         if (!s.code.includes(law))
@@ -146,7 +172,7 @@ export function legal(t: Table, s: State): Move[] {
         moves.push(['repeal', id, rule])
         const waiting = s.files[rule]
         if (hooks.some((c) => c.retainFirst) && waiting?.length) {
-          if (t.set === 'oak-3') for (const heir of waiting) moves.push(['keep', id, rule, heir])
+          if (t.set === 'oak-4') for (const heir of waiting) moves.push(['keep', id, rule, heir])
           else moves.push(['keep', id, rule])
         }
       }
@@ -154,7 +180,7 @@ export function legal(t: Table, s: State): Move[] {
     if (hooks.some((c) => c.action === 'trade')) {
       for (const law of s.code) {
         const waiting = s.files[law] ?? []
-        if (t.set === 'oak-3') for (const heir of waiting) moves.push(['trade', id, law, heir])
+        if (t.set === 'oak-4') for (const heir of waiting) moves.push(['trade', id, law, heir])
         else if (waiting.length) moves.push(['trade', id, law])
       }
     }
@@ -166,7 +192,7 @@ export function legal(t: Table, s: State): Move[] {
     if (hooks.some((c) => c.action === 'exchange') && s.docket.length >= 4)
       moves.push(['exchange', id, 0], ['exchange', id, 1])
     if (hooks.some((c) => c.action === 'priority'))
-      for (let index = t.set === 'oak-3' ? 0 : 1; index < s.code.length; index++) moves.push(['priority', id, index])
+      for (let index = t.set === 'oak-4' ? 0 : 1; index < s.code.length; index++) moves.push(['priority', id, index])
   }
   return moves
 }
@@ -175,9 +201,9 @@ function swap<T>(items: T[], a: number, b: number) {
   items[a] = items[b]!
   items[b] = first
 }
-// Only the third printing pays a beast for acting.
+// Only the current printing pays a beast for acting.
 function earn(t: Table, s: State, id: number, voices: number) {
-  if (t.set === 'oak-3') s.earned = { ...s.earned, [id]: (s.earned[id] ?? 0) + voices }
+  if (t.set === 'oak-4') s.earned = { ...s.earned, [id]: (s.earned[id] ?? 0) + voices }
 }
 function clearSeal(s: State, law: Trait) {
   if (s.dissent === law) s.dissent = s.waiting.shift() ?? null
@@ -214,7 +240,9 @@ export function play(t: Table, state: State, m: Move): State {
         )
           s.appeals.push(winner)
         if (preferred) clearSeal(s, preferred.law)
-        else if (contested || (t.edition === 3 && rank >= 0 && claims.some((c) => c.side !== side))) {
+        else if (ranked(t)) {
+          // The loser held no higher right, so nothing is owed.
+        } else if (contested || (t.edition === 3 && rank >= 0 && claims.some((c) => c.side !== side))) {
           const losing = claims.find((c) => c.side !== side)!.law
           if (!s.dissent) s.dissent = losing
           else if (t.revised) s.waiting.push(losing)
@@ -261,7 +289,7 @@ export function play(t: Table, state: State, m: Move): State {
       const incoming = m[3] ?? file[0]!
       s.files[m[2]] = [...file.filter((id) => id !== incoming), take(s.chambers, m[1])]
       s.chambers.push(incoming)
-      if (t.set === 'oak-3') s.grounds[incoming] = m[2]
+      if (t.set === 'oak-4') s.grounds[incoming] = m[2]
       delete s.grounds[m[1]]
       s.used.push(m[1])
       break
@@ -287,7 +315,7 @@ export function play(t: Table, state: State, m: Move): State {
       if (m[0] === 'keep') {
         const successor = take(released, m[3] ?? released[0]!)
         s.chambers.push(successor)
-        if (t.set === 'oak-3') s.estates = { [successor]: t.deck[m[1]]!.value, ...s.estates }
+        if (t.set === 'oak-4') s.estates = { [successor]: t.deck[m[1]]!.value, ...s.estates }
         else if (t.set === 'oak-2' && !s.successors.includes(successor)) {
           s.successors = [...s.successors, successor]
         }
@@ -302,7 +330,7 @@ export function play(t: Table, state: State, m: Move): State {
       s.used.push(m[1])
       break
     case 'priority':
-      if (t.set === 'oak-3') {
+      if (t.set === 'oak-4') {
         const law = s.code.splice(m[2], 1)[0]!
         s.code.unshift(law)
         earn(t, s, m[1], 1 + (s.files[law]?.length ?? 0))

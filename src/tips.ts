@@ -1,6 +1,6 @@
 import type { Table, Trait } from './cards.ts'
 import { nameOf } from './faces.ts'
-import { ruling, score, type State, type Move } from './game.ts'
+import { ranked, ruling, score, waysIn, type State, type Move } from './game.ts'
 import { familyText, member, setID, trait } from './print.ts'
 import type { Tip } from './tour.ts'
 import { gained, projection, voices } from './voices.ts'
@@ -28,13 +28,15 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
     const last = projection(t, s, placements.at(-1)!)
     const contrast =
       first.delta === last.delta
-        ? `Both bring ${gained([first.delta])} now. The order can still decide a later seat.`
+        ? ranked(t)
+          ? 'The voices come to the same either way, so look at the pairs ahead.'
+          : `Both bring ${gained([first.delta])} now. The order can still decide a later seat.`
         : `First brings ${gained([first.delta])} and Last brings ${gained([last.delta])}. Check whose bonus changes.`
     add(
       'rank',
       '.leaf.placing',
       'Choose where the right sits',
-      `Drag ${trait(placements[0]![2] as Trait)} to its place among the rights, highest first. Then tap the check. ${contrast}`
+      `Drag ${trait(placements[0]![2] as Trait)} to its place among the rights, highest first. Then tap the check. ${ranked(t) ? 'The line above each coming pair shows who would be seated from there. ' : ''}${contrast}`
     )
     return steps
   }
@@ -76,7 +78,9 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
         'lend',
         `.dock [data-action="move"][data-key="${moves.indexOf(loan)}"]`,
         'Lend a voice',
-        'Lending waives one claim and clears its debt. You can’t intervene again or grant a new right this call. Check when the lender returns.'
+        ranked(t)
+          ? 'Lending waives the deciding right for this call. The next right down decides. You can’t intervene again or grant a right this call. Check when the lender returns.'
+          : 'Lending waives one claim and clears its debt. You can’t intervene again or grant a new right this call. Check when the lender returns.'
       )
     } else if (actions.length) {
       add(
@@ -127,6 +131,14 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
       'One claim set aside',
       `${trait(s.skipped)} are waived for this call. ${options.length ? 'The remaining rights decide who can take the seat.' : 'Neither side has a claim. You can seat either beast without a badge.'}`
     )
+  } else if (contested && ranked(t)) {
+    const lower = ruling(t, s).claims.find((c) => c.side !== side)!.law
+    add(
+      'outranked',
+      '.roots h2',
+      'The higher right decides',
+      `Both beasts have a right. ${trait(law!)} rank above ${trait(lower)}, so ${name(winner)} takes the seat.`
+    )
   } else if (contested) {
     add(
       'conflict',
@@ -141,7 +153,9 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
       'rights',
       '.branch .leaf',
       'A ruling shapes later calls',
-      `${trait(top)} rank first. A right can claim a seat when just one beast has its trait. Tap a right to find its badge holders and the beasts waiting under it.`
+      ranked(t)
+        ? `${trait(top)} rank first. The highest right that only one claimant has decides the call. Tap a right to find its badge holders and the beasts waiting under it.`
+        : `${trait(top)} rank first. A right can claim a seat when just one beast has its trait. Tap a right to find its badge holders and the beasts waiting under it.`
     )
     if (s.dissent && !preferred)
       add(
@@ -156,9 +170,19 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
       'path',
       '.coming',
       'Look down the path',
-      'These beasts will come to the oak next. Look at their homes and duties before you grant a right that might decide a later seat.'
+      ranked(t)
+        ? 'The line above each pair shows who the rights would seat. An open call is yours to decide. Changing the rights can change both.'
+        : 'These beasts will come to the oak next. Look at their homes and duties before you grant a right that might decide a later seat.'
     )
   }
+  const blocked = waysIn(t, s, moves)
+  if (blocked?.moves.length)
+    add(
+      'overturn',
+      'button.interventions',
+      'Seat the other beast',
+      `The rights keep ${name(blocked.id)} out. Open Interventions to see who can change that before you rule.`
+    )
   if (moves.some((m) => m[0] !== 'rule')) {
     add(
       'intervene',
@@ -189,8 +213,10 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
     add(
       'cite',
       `[data-action="move"][data-key="${moves.indexOf(first)}"]`,
-      'Cite an existing right',
-      `Cite ${trait(law)} to seat ${name(winner)} under an existing right. The number on the button is your new council total, including bonuses.`,
+      ranked(t) ? 'Let the right decide' : 'Cite an existing right',
+      ranked(t)
+        ? `${trait(law)} seat ${name(winner)}. The button shows what that brings, including bonuses.`
+        : `Cite ${trait(law)} to seat ${name(winner)} under an existing right. The number on the button is your new council total, including bonuses.`,
       !preferred && !contested && s.heard >= 2
     )
   } else if (!s.code.length) {
@@ -208,7 +234,9 @@ export function boardTips(t: Table, s: State, moves: Move[], selection: string) 
       'grant-rank',
       `[data-key="rank-${side}-${law}"]`,
       'Write a new right',
-      'Tap Grant to choose a place for this right. The totals show what your council could earn in each position.',
+      ranked(t)
+        ? 'Neither beast has a right here, so the call is open. Tap Grant to choose where this one ranks.'
+        : 'Tap Grant to choose a place for this right. The totals show what your council could earn in each position.',
       false
     )
   }

@@ -1,7 +1,7 @@
 import { icon, traitIcon } from './icons.ts'
 import type { Card, Power, Table, Trait } from './cards.ts'
 import { image, nameOf } from './faces.ts'
-import { loanTerm, type Move, type State } from './game.ts'
+import { loanTerm, ranked, seatable, type Move, type State } from './game.ts'
 import { earnsReturn } from './pledges.ts'
 import { btn, choose, commit, hint, row } from './pieces.ts'
 import { person, print, trait } from './print.ts'
@@ -45,7 +45,7 @@ const effect = (deltas: number[]) => {
       ? `${signed(best)} to ${signed(worst)} Voices`
       : best
         ? gained([best])
-        : 'No change'
+        : '+0 Voices'
   return `<small class="effect ${best > 0 ? 'up' : best < 0 ? 'down' : ''}">${text}</small>`
 }
 
@@ -75,7 +75,7 @@ function choice(t: Table, s: State, m: Move) {
     case 'delay':
       return [portrait(at(s.docket[m[2]]!)), n(s.docket[m[2]]!), 'goes to fourth']
     case 'priority':
-      if (t.set === 'oak-3') {
+      if (t.set === 'oak-4') {
         const law = s.code[m[2]]!
         return [seal(law), trait(law), m[2] ? 'goes to the top' : 'stays on top']
       }
@@ -99,6 +99,15 @@ function choice(t: Table, s: State, m: Move) {
   }
 }
 
+// Who could take the seat after a move, when that differs from who can now.
+function turning(t: Table, s: State, after: State) {
+  if (!ranked(t)) return ''
+  const now = seatable(t, s)
+  const next = seatable(t, after)
+  if (!next.length || next.join() === now.join()) return ''
+  return next.length > 1 ? 'Opens the call' : 'Seats ' + nameOf(t.deck[next[0]!]!)
+}
+
 // Two screens: who can act, then one beast's choices with Confirm below. Every
 // choice keeps the engine's move index from its card to the button.
 export function interventionMenu(
@@ -109,9 +118,11 @@ export function interventionMenu(
   explain: (m: Move) => string
 ) {
   const close = choose('', 'Close', 'link-btn')
-  const options = moves.flatMap((m, key) =>
-    m[0] === 'rule' ? [] : [{ m, key, group: groupOf[m[0]], ...projection(t, s, m) }]
-  )
+  const options = moves.flatMap((m, key) => {
+    if (m[0] === 'rule') return []
+    const result = projection(t, s, m)
+    return [{ m, key, group: groupOf[m[0]], turn: turning(t, s, result.after), ...result }]
+  })
   const open = groups.filter(([key]) => options.some((o) => o.group === key))
   if (!open.length) return ''
   const of = (group: string, id?: number) =>
@@ -128,8 +139,14 @@ export function interventionMenu(
     )
     const actors = [...new Set(of(group).map((o) => o.m[1]))]
       .map((id) => ({ card: t.deck[id]!, own: of(group, id) }))
-      .sort((a, b) => Math.max(...b.own.map((o) => o.delta)) - Math.max(...a.own.map((o) => o.delta)))
-    const cards = actors.map(({ card, own }) => {
+      .map((actor) => ({ ...actor, turn: actor.own.find((o) => o.turn)?.turn ?? '' }))
+      // Beasts who can change this call come first.
+      .sort(
+        (a, b) =>
+          Number(!!b.turn) - Number(!!a.turn) ||
+          Math.max(...b.own.map((o) => o.delta)) - Math.max(...a.own.map((o) => o.delta))
+      )
+    const cards = actors.map(({ card, own, turn }) => {
       const powers = [card.power, ...(card.extra ?? [])].filter((p) => p !== null)
       const rights = [...new Set(own.map(({ m }) => m[2] as Trait))]
       const line =
@@ -141,7 +158,7 @@ export function interventionMenu(
           : `<span class="laws">${rights.map((law) => traitIcon(law)).join('')}</span>`
       return choose(
         `actor-${group}-${card.id}`,
-        portrait(card) + `<b class="who">${nameOf(card)}</b>` + line + effect(own.map((o) => o.delta)) +
+        portrait(card) + `<b class="who">${nameOf(card)}</b>` + line + (turn ? `<b class="turns">${turn}</b>` : '') + effect(own.map((o) => o.delta)) +
           (group === 'lend' ? `<em>${back(t, s, card.id).line}</em>` : ''),
         'action-card'
       )
@@ -169,7 +186,7 @@ export function interventionMenu(
     .map((o) => {
       const [picture, title, note] = choice(t, s, o.m)
       return btn(
-        `${picture}<b class="who">${title}</b><em>${note}</em>${effect([o.delta])}`,
+        `${picture}<b class="who">${title}</b><em>${note}</em>${o.turn ? `<b class="turns">${o.turn}</b>` : ''}${effect([o.delta])}`,
         'select',
         'plan-' + o.key,
         'action-card' + (o === chosen ? ' chosen' : ''),
@@ -207,7 +224,7 @@ export function interventionMenu(
     (lines.length ? hint(lines.join(' · ')) : '') +
     '</div>' +
     '<div class="confirm">' +
-    commit(moves, m, 'Confirm · ' + (delta ? gained([delta]) + (loan && !loan.late ? ' for now' : '') : 'no change'), group === 'give' ? 'warn' : 'primary') +
+    commit(moves, m, 'Confirm · ' + (delta ? gained([delta]) + (loan && !loan.late ? ' for now' : '') : '+0 Voices'), group === 'give' ? 'warn' : 'primary') +
     '</div>'
   )
 }

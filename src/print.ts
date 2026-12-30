@@ -7,7 +7,7 @@ import firstRows from './oak-1.json' with { type: 'json' }
 import type { Card, Power, Table, Trait } from './cards.ts'
 import type { Move } from './game.ts'
 
-export const setID = 'oak-3' as const
+export const setID = 'oak-4' as const
 export const title = 'The Speaking Oak'
 export const setName = 'The Year the Ford Went Under'
 export const print = source.ability
@@ -64,7 +64,7 @@ const firstByKey = new Map(firstCast.map((c) => [c.key, c]))
 const sets = {
   'oak-1': { cast: firstCast, cards: firstByKey, rows: firstRows as typeof orders, rosters: first.rosters },
   'oak-2': { cast: secondCast, cards: secondByKey, rows: secondRows as typeof orders, rosters: second.rosters },
-  'oak-3': { cast, cards: byKey, rows: orders, rosters },
+  'oak-4': { cast, cards: byKey, rows: orders, rosters },
 }
 export const castFor = (set: Table['set']) => sets[set ?? setID].cast
 export const person = (card: Card) => sets[card.archive ?? setID].cards.get(card.printKey!)!

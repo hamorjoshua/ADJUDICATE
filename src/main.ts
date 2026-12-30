@@ -475,7 +475,7 @@ function setup(keep = false) {
     'Play',
     (roster
       ? tag('Playing · ' + roster.title) +
-        (table.set && table.set !== setID ? '<p>This save keeps its original cast. New deals use the third printing.</p>' : '') +
+        (table.set && table.set !== setID ? '<p>This save keeps its original cast. New deals use the current one.</p>' : '') +
         '<p>' +
         roster.premise +
         '</p>' +
