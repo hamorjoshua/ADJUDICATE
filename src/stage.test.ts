@@ -2,7 +2,7 @@ import type { Spot } from './placing.ts'
 import { slot } from './placing.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { legal, outcome, play, score } from './game.ts'
+import { initial, legal, outcome, play, score } from './game.ts'
 import { challenge, guideFor, replay, tableFor } from './session.ts'
 import { interventionMenu } from './interventions.ts'
 import { explain, scene, turn } from './stage.ts'
@@ -229,4 +229,27 @@ test('the council and waiting panels use actual membership and do not advance th
 test('a dragged right settles between the neighbors it has passed', () => {
   const centers = [20, 70, 120]
   assert.deepEqual([0, 45, 71, 300].map((at) => slot(centers, at)), [0, 1, 2, 3])
+})
+
+test('a Lend card says when the beast comes back', () => {
+  let loans = 0
+  for (let index = 0; index < 192; index += 12) {
+    const mode = challenge(index, 7)
+    const t = tableFor(mode)
+    let s = initial(t)
+    for (const move of guideFor(mode)) {
+      if (move[0] === 'plead') {
+        const moves = legal(t, s)
+        const card = interventionMenu(t, s, moves, 'plan-' + moves.findIndex((m) => m.join() === move.join()), () => '')
+        const due = card.match(/Back after (?:call (\d+)|this call)/)
+        const calls = due ? (due[1] ? Number(due[1]) : s.heard + 1) - s.heard : 0
+        if (due) assert.equal(play(t, s, move).stayed.at(-1)!.due - s.heard, calls)
+        else assert.match(card, /path may end before/)
+        assert.equal(/ for now</.test(card), !!due)
+        loans++
+      }
+      s = play(t, s, move)
+    }
+  }
+  assert.ok(loans > 20)
 })

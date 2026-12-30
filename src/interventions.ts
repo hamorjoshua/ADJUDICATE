@@ -1,14 +1,15 @@
 import { icon, traitIcon } from './icons.ts'
 import type { Card, Power, Table, Trait } from './cards.ts'
 import { image, nameOf } from './faces.ts'
-import { type Move, type State } from './game.ts'
+import { loanTerm, type Move, type State } from './game.ts'
+import { earnsReturn } from './pledges.ts'
 import { btn, choose, commit, hint, row } from './pieces.ts'
 import { person, print, trait } from './print.ts'
 import { gained, projection, signed } from './voices.ts'
 
 const groups = [
   ['act', 'Abilities', 'Each works once a deal. One use per call.'],
-  ['lend', 'Lend', 'Waive a right this call. The lender usually returns after two.'],
+  ['lend', 'Lend', 'Waive a right. The lender returns, some with +3.'],
   ['give', 'Give up', 'The beast and the right both leave for good. Those waiting are released.'],
 ] as const
 type Group = (typeof groups)[number][0]
@@ -46,6 +47,16 @@ const effect = (deltas: number[]) => {
         ? gained([best])
         : 'No change'
   return `<small class="effect ${best > 0 ? 'up' : best < 0 ? 'down' : ''}">${text}</small>`
+}
+
+// When a lender comes home, and what a first trip earns it. Late in a deal the
+// path can run out while it is still away.
+function back(t: Table, s: State, id: number) {
+  const calls = loanTerm(t, id)
+  const late = calls > Math.floor(s.docket.length / 2)
+  const when = calls === 1 ? 'after this call' : 'after call ' + (s.heard + calls)
+  const bonus = earnsReturn(t.deck[id]!) && !s.lent.includes(id)
+  return { late, when, line: late ? 'path may end first' : (bonus ? '+3 ' : 'back ') + when }
 }
 
 // The picture and caption that tell one of a beast's choices from another.
@@ -130,7 +141,8 @@ export function interventionMenu(
           : `<span class="laws">${rights.map((law) => traitIcon(law)).join('')}</span>`
       return choose(
         `actor-${group}-${card.id}`,
-        portrait(card) + `<b class="who">${nameOf(card)}</b>` + line + effect(own.map((o) => o.delta)),
+        portrait(card) + `<b class="who">${nameOf(card)}</b>` + line + effect(own.map((o) => o.delta)) +
+          (group === 'lend' ? `<em>${back(t, s, card.id).line}</em>` : ''),
         'action-card'
       )
     })
@@ -179,12 +191,13 @@ export function interventionMenu(
   if (!chosen) return screen
 
   const { m, after, delta, lines } = chosen
+  const loan = group === 'lend' ? back(t, s, card.id) : undefined
   const debt = [s.dissent, ...s.waiting].find((x) => x && x !== after.dissent && !after.waiting.includes(x))
   const cost =
     group === 'give'
       ? 'Permanent. ' + nameOf(card) + ' leaves the oak.'
-      : group === 'lend'
-        ? 'No further interventions or new rights this call.'
+      : loan
+        ? `${loan.late ? `The path may end before ${nameOf(card)} returns` : 'Back ' + loan.when}. No further interventions or new rights this call.`
         : 'Uses this call’s intervention.'
   return (
     screen +
@@ -194,7 +207,7 @@ export function interventionMenu(
     (lines.length ? hint(lines.join(' · ')) : '') +
     '</div>' +
     '<div class="confirm">' +
-    commit(moves, m, 'Confirm · ' + (delta ? gained([delta]) : 'no change'), group === 'give' ? 'warn' : 'primary') +
+    commit(moves, m, 'Confirm · ' + (delta ? gained([delta]) + (loan && !loan.late ? ' for now' : '') : 'no change'), group === 'give' ? 'warn' : 'primary') +
     '</div>'
   )
 }

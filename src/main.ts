@@ -347,7 +347,9 @@ function drawBoard(reason: 'deal' | 'new' | 'play' | 'select' | 'guide', committ
     '<span class="turn-label">' +
     tag(turn(state, ended)) +
     '</span>' +
-    '<div class="tally">' +
+    '<div class="tally' +
+    (points > 99 ? ' long' : '') +
+    '">' +
     (t.set ? icon('Oak') : '') +
     tag(units) +
     '<b><strong class="amount">' +
