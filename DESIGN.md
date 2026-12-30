@@ -20,7 +20,9 @@ The board shows what the order will do. The line above each coming pair names th
 
 The generator’s old tests for open conflicts and debts no longer apply. Each top guide must now grant at least four rights, have at least two calls where both beasts hold a right and rank decides, include at least two grants whose place changes who a visible pair would seat, and use at least three interventions that change who can sit. To reproduce the 192 orders, run `node scripts/season.ts > /tmp/oak-4.json`. The planner wins 6% of Rank 8 deals. A test player that plans through both visible pairs wins about half.
 
-Placing a right with care is worth 2–3 voices over always putting it first or last. Most of that still comes from the rank bonuses. With them switched off, the player who plans through both pairs gains 0.6–1.0 voices from careful order, and the planner, which looks one pair ahead, gains nothing measurable. The rule makes planning pay more than it did. It does not yet make order as important as the board suggests. Two likely reasons: about three rights stand at a time, so few pairs have a right on each side, and nine times in ten some beast can change a decided call.
+The rule is meant to make the council intervene, and it does. The planner seats a beast that a ruling alone could not have seated on 28% of calls, up from 14%. Its interventions rise only from 8.6 to 9.1 a deal, so more of them go toward the seat. A player who always rules for the most voices and never intervenes wins 10% of Rank 1 deals, down from 30%.
+
+Careful ordering matters less, and that is accepted. It is worth 2–3 voices over always putting a right first or last, most of it from the rank bonuses. Without them the player who plans through both pairs gains 0.6–1.0 voices.
 
 ### Third printing · Homes and duties
 
