@@ -1,8 +1,8 @@
 import { earnsReturn, pledgeBonus } from './pledges.ts'
 import type { Table, Trait } from './cards.ts'
-import type { Spot } from './placing.ts'
+import type { Outlook, Spot } from './placing.ts'
 import { contribution, gained, projection, signed, talentMarks, voices } from './voices.ts'
-import { play, ruling, score, value, loanTerm, outcome, type Move, type State } from './game.ts'
+import { play, ranked, ruling, score, value, verdict, waysIn, loanTerm, outcome, type Move, type State } from './game.ts'
 import { image, face, detail, nameOf, wording } from './faces.ts'
 import { icon, traitIcon } from './icons.ts'
 import { btn, choose, commit, hint, row, tag, zone, type Scene } from './pieces.ts'
@@ -25,6 +25,12 @@ export const ending = (t: Table, s: State) =>
 export function rules(t?: Table) {
   return [
     'Seat one of each pair at the oak. Reach the target in voices before the path runs out. Only beasts in council count. Tap any portrait to read its talent.',
+    ...(t && ranked(t) ? [
+      'The rights run from highest to lowest. On each call, ignore any trait both claimants have. The highest right left takes the seat for its beast, and the other waits under it. You can’t rule against it.',
+      'If no right applies, the call is open. Choose either beast and grant a right to one of its traits that the other lacks. Drag that right to its place among the others, then tap the check. It will decide later calls from there. The line above each coming pair shows who the rights would seat, and changes as you move the new right. If the two beasts share both traits, seat either one without a badge. The other leaves.',
+      'When the rights favor the wrong beast, change them before you rule. Use one intervention or give up a seated beast to renounce a matching right. That beast is gone forever, and those waiting under the right return to the path. Interventions marks each move that would change who can sit.',
+      'You can then lend a seated beast to waive the deciding right for this call only. The next right down decides. If none is left, seat either beast without a badge. You can’t intervene again or grant a right on that call. The lender usually returns after two calls, including this one.',
+    ] : []),
     ...(t?.set === setID ? [
       'Home sets the pledge. Duty sets the printed talent. Tap a right to see what its group does. Meet the cast lets you browse all 48 beasts by duty or home.',
       'Heathkin want a right in the top two. Riverkin want a right with zero or one waiting. Fenkin want a beast with the named trait first in a circle of at least two. These pledges pay 2 voices each. Meadowkin earn 3 for two or more waiting under the named right. Woodkin earn 3 when the beast seated just before or just after them wears the named badge. The Council tab shows the order of seats.',
@@ -36,11 +42,19 @@ export function rules(t?: Table) {
       'Each seated beast can earn 2 extra voices for its pledge. Heathkin want a right in the top two. Riverkin want a right with at most one waiting beast. Meadowkin want at least two. Woodkin look for a fellow council member and Fenkin for a waiting beast. Tap a portrait for the exact condition.',
       'Beasts with “A short absence” or “Speak for any beast” gain 3 voices on their first return from lending. A ribbon gives only the quicker return.',
     ] : []),
+    ...(t && ranked(t) ? [] : [
     'Choose a home or duty that belongs to just one claimant. Grant that trait a right, drag it to its place among the others, highest first, and tap the check. The other beast waits under it. Tap a right to see its badge holders, waiting beasts and matching claimants on the path. A red numeral shows its place in the debt queue. Without a distinct trait, seat either beast without a badge. The other leaves.',
     'An existing right can claim a seat. Cite the highest applicable right, choose either side in a conflict, or grant a fresh right to a claimant. The first opposing right you defeat is owed a seat. The oldest applicable debt binds the next choice and creates no new debt.',
     'Before a call, use one intervention or renounce a matching right. Renouncing costs the seated beast forever, clears the debt and returns the waiting circle to the path. Open Interventions to choose an effect and review its cost. Tap Council or Waiting on a phone to find a beast. Compare voices explains the totals under each pair.',
     'You can then lend a seated beast to waive one matching claim. Its right stays, but any debt on it clears. No more interventions or new rights this call. If no claim remains, seat either beast without a badge. The lender usually returns after two calls, including this one.',
+    ]),
   ]
+}
+const outlook = (t: Table, s: State, pair: number): Outlook => {
+  const next = verdict(t, s, pair)
+  return next
+    ? { side: next.side, text: traitIcon(next.law) + trait(next.law) + ' seat ' + nameOf(t.deck[next.id]!) }
+    : { side: -1, text: 'Open call' }
 }
 
 export function explain(t: Table, s: State, m: Move): string {
@@ -60,11 +74,11 @@ export function explain(t: Table, s: State, m: Move): string {
       return `Give up ${who} forever to renounce ${trait(m[2])}${m[0] === 'keep' ? ' · seat ' + n(m[3] ?? ids[0]!) : ''} · ${ids.length - Number(m[0] === 'keep')} return to the path`
     }
     case 'trade':
-      return `Seat ${n(m[3] ?? s.files[m[2]]![0]!)}${t.set === 'oak-3' ? ' by ' + trait(m[2]) : ''} · ${who} waits under ${trait(m[2])}`
+      return `Seat ${n(m[3] ?? s.files[m[2]]![0]!)}${t.set === 'oak-4' ? ' by ' + trait(m[2]) : ''} · ${who} waits under ${trait(m[2])}`
     case 'reopen':
       return `${who} returns ${s.files[m[2]]!.length} from ${trait(m[2])} to the path`
     case 'priority':
-      if (t.set === 'oak-3') return `${who} ${m[2] ? 'moves' : 'keeps'} ${trait(s.code[m[2]]!)} ${m[2] ? 'to' : 'at'} the top`
+      if (t.set === 'oak-4') return `${who} ${m[2] ? 'moves' : 'keeps'} ${trait(s.code[m[2]]!)} ${m[2] ? 'to' : 'at'} the top`
       return `${who} swaps ${trait(s.code[m[2] - 1]!)} and ${trait(s.code[m[2]]!)}`
     case 'exchange':
       return `${who} swaps ${n(s.docket[m[2]]!)} and ${n(s.docket[m[2] + 2]!)}`
@@ -104,6 +118,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
       'portrait-btn' + (tapped(id) ? ' focused' : linked.has(id) ? ' shared-badge' : match)
     )
   }
+  const strict = ranked(t)
   const debts = debtsOf(s)
   const active = moves.length > 0
   const judgment = active ? ruling(t, s) : null
@@ -131,11 +146,12 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
       )
     })
     .join('')
-  const favored = judgment?.preferred ?? (judgment?.contested ? undefined : judgment?.options[0])
+  const favored = judgment?.preferred ?? (judgment?.contested && !strict ? undefined : judgment?.options[0])
+  const blocked = waysIn(t, s, moves)
   const lead = !judgment
     ? 'Council closed'
     : favored
-      ? `${trait(favored.law)} ${judgment.preferred ? 'require' : 'favor'} <em>${n(s.docket[favored.side]!)}</em>`
+      ? `${trait(favored.law)} ${strict ? 'seat' : judgment.preferred ? 'require' : 'favor'} <em>${n(s.docket[favored.side]!)}</em>`
       : judgment.contested
         ? 'Rival claims'
         : s.skipped
@@ -178,7 +194,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
           const first = group[0]!.move
           const ground = law ? trait(law) : 'No badge'
           const cite = first[3] === -1
-          const text = law ? (cite ? 'Cite ' : 'Grant ') + ground : 'Seat freely'
+          const text = law ? (cite ? (strict ? 'Seat by ' : 'Cite ') : 'Grant ') + ground : 'Seat freely'
           const key = `rank-${side}-${law}`
           const chosen = selection === key && group.length > 1
           if (chosen) {
@@ -188,6 +204,8 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
               place: i === s.code.length ? 'last' : 'above ' + trait(s.code[i]!),
               debt: debt ? `${traitIcon(debt)}You’ll owe ${trait(debt)}` : '',
               earned: pledgeBonus(t, after, card(id)) > 0,
+              // The pair is gone after this call, so the next one stands first.
+              ...(strict ? { ahead: [0, 1].filter((k) => after.docket.length > k * 2 + 1).map((k) => outlook(t, after, k)) } : {}),
             }))
             placing = { law: law!, spots, at: spots.length - 1 }
           }
@@ -216,6 +234,12 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
       }
       const status = judgment?.preferred?.side === side ? tag('Seat owed') : ''
       const unavailable = judgment?.preferred ? 'Bound by ' + trait(judgment.preferred.law) : 'No claim'
+      if (blocked?.id === id) {
+        // Say why this beast can't be seated. The ways round it are interventions.
+        const own = judgment!.claims.find((c) => c.side === side)?.law
+        const why = own ? `${traitIcon(own)}${trait(own)} rank lower` : 'No right of its own'
+        return `<div class="${classes.join(' ')} outranked">${portrait(id, 'hero')}<div class="reason">${why}</div></div>`
+      }
       return `<div class="${classes.join(' ')}">${portrait(id, 'hero')}${status}${actions || hint(unavailable)}${note}</div>`
     })
     .join('')
@@ -227,9 +251,13 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
   const ahead = s.docket.slice(2, 6)
   const coming = ['Next pair', 'Then'].map((label, i) => {
     const pair = ahead.slice(i * 2, i * 2 + 2)
+    const next = strict && pair.length > 1 ? (placing?.spots.at(-1)!.ahead?.[i] ?? outlook(t, s, i + 1)) : undefined
     return pair.length
-      ? '<div class="coming">' +
+      ? `<div class="coming"${next ? ` data-seats="${next.side}"` : ''}>` +
+          '<div class="billing">' +
           tag(i === 0 && ahead.length === 1 ? 'Next beast' : label) +
+          (next ? `<span class="outlook">${next.text}</span>` : '') +
+          '</div>' +
           '<div class="path">' +
           pair.map((id) => portrait(id, 'peek')).join('') +
           '</div></div>'
@@ -245,7 +273,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
     : ''
   if (selection === 'scores') {
     const choices = decisions.map(({ move: [, side, law, rank], points, delta, lines, debt }) => {
-      const action = !law ? 'Seat freely' : rank < 0 ? 'Cite ' + trait(law) : 'Grant ' + trait(law)
+      const action = !law ? 'Seat freely' : (rank < 0 ? (strict ? 'Seat by ' : 'Cite ') : 'Grant ') + trait(law)
       const where =
         rank < 0 || !s.code.length
           ? ''
@@ -270,7 +298,7 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
     dock =
       row(tag('Council now · ' + voices(current)), close) + '<ul class="totals">' + choices.join('') + '</ul>'
   }
-  const roots = `<section class="roots${judgment?.contested || judgment?.preferred ? ' dispute' : ''}"><h2>${placing ? `Place <em>${trait(placing.law)}</em>` : lead}</h2>${s.skipped ? tag(trait(s.skipped) + ' waived') : ''}<div class="parties">${claimants}</div>${compare}${!ahead.length ? next : ''}</section>`
+  const roots = `<section class="roots${(judgment?.contested && !strict) || judgment?.preferred ? ' dispute' : ''}"><h2>${placing ? `Place <em>${trait(placing.law)}</em>` : lead}</h2>${s.skipped ? tag(trait(s.skipped) + ' waived') : ''}<div class="parties">${claimants}</div>${compare}${!ahead.length ? next : ''}</section>`
   const board = (cards: string) => '<div class="circle">' + cards + '</div>'
   const seated = s.chambers
     .map((id) => {
@@ -332,6 +360,8 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
           ? ' · Shared, no claim'
           : i === 0 && s.skipped === right
             ? ' · Waived'
+            : strict
+              ? ' · ' + (verdict(t, s, i)?.law === right ? 'Decides' : 'Outranked by ' + trait(verdict(t, s, i)!.law))
             : i === 0 && supports(right)
               ? ' · Can cite'
               : ''
@@ -380,7 +410,10 @@ export function scene(t: Table, s: State, moves: Move[], selection: string, pane
   const warning = shortfall
     ? 'Ruling now falls ' + (decisions.length > 1 ? 'at least ' : '') + shortfall + ' short'
     : ''
-  const label = actors + (actors === 1 ? ' beast can act' : ' beasts can act')
+  const helpers = new Set(blocked?.moves.map((m) => m[1])).size
+  const label = helpers
+    ? helpers + ' can seat ' + n(blocked!.id)
+    : actors + (actors === 1 ? ' beast can act' : ' beasts can act')
   const notice = actors
     ? choose(
         open ? '' : 'interventions',

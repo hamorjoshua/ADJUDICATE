@@ -106,7 +106,7 @@ export type Card = {
   extra?: Power[]
 }
 export type Table = {
-  set?: 'oak-1' | 'oak-2' | 'oak-3'
+  set?: 'oak-1' | 'oak-2' | 'oak-4'
   edition?: 1 | 2 | 3
   live?: boolean
   revised?: boolean

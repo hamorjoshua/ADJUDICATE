@@ -2,11 +2,13 @@
 
 *The Year the Ford Went Under* · [Play](https://hamorjoshua.github.io/ADJUDICATE/)
 
-The ford is gone. Both banks have come to the last dry tree. Each time you seat a beast, the reason you give can bind the next choice.
+The ford is gone. Both banks have come to the last dry tree. Each time you seat a beast, the reason you give decides later calls.
 
-**Call a pair.** Grant a right to a home or duty that only one claimant has, or cite an existing right. The other beast waits under it. Overrule a right and you owe it a seat. The oldest applicable debt binds a later choice.
+**Call a pair.** The rights run from highest to lowest. Ignore any trait both claimants have. The highest right left takes the seat for its beast and the other waits under it. You can’t rule against it. If no right applies, the call is open: choose either beast, grant a right to one of its traits that the other lacks, and drag that right to its place among the others.
 
-**Use the council.** Tap a portrait for its talent. Lend a beast to waive one claim or give it up for good to renounce a right and return its waiting circle to the path. Only the voices of seated beasts count toward the target.
+**Plan the order.** The line above each coming pair shows who the rights would seat. It changes as you move a new right, so you can weigh the voices you gain now against the beasts you get next.
+
+**Use the council.** When the rights favor the wrong beast, change them before you rule. Interventions marks each move that would change who can sit. Tap a portrait for its talent. Lend a beast to waive the deciding right for one call or give it up for good to renounce a right and return its waiting circle to the path. Only the voices of seated beasts count toward the target.
 
 **Read the home and duty.** Home sets the pledge. Heathkin want a particular right in the top two. Riverkin want a right with at most one waiting. Fenkin look for a beast at the head of a waiting circle of at least two. These pledges earn two voices each. Meadowkin earn three for two or more waiting under the named right. Woodkin earn three when the beast seated just before or after them wears a particular badge. The small number beside a beast’s value is its pledge. It is gold when the pledge pays and see-through when it does not. Tap a face for the full condition.
 
@@ -53,7 +55,7 @@ Anything merged into `main` is tested, built and published at <https://hamorjosh
 
 ## Maintenance
 
-- `src/cast.json` holds the named cards, traits, talents, pledges and eight story themes. `src/orders.json` stores the orders, targets and top guides. Each order is a list of print keys. New games use `oak-3`. Keep the frozen `oak-1` and `oak-2` files and their order indices for saved games.
+- `src/cast.json` holds the named cards, traits, talents, pledges and eight story themes. `src/orders.json` stores the orders, targets and top guides. Each order is a list of print keys. New games use `oak-4`. Keep the frozen `oak-1` and `oak-2` files and their order indices for saved games. `oak-4` replaced `oak-3`, which had the same cast and is not archived.
 - `src/fonts` holds the digits 0–9 from Gelasio, with even heights and Georgia’s line metrics. They stand ahead of Georgia in `--serif`, whose own digits hang below the line. Gelasio is under the SIL Open Font License in the same folder.
 - `src/print.ts` assigns each print a local position. `src/session.ts` manages the bag, ranks, rewards and restore checks. `src/cards.ts`, `src/game.ts` and `src/pledges.ts` define the rules.
 - `src/tips.ts` chooses examples from visible cards and legal moves. `src/tour.ts` places the tips and tracks which ones have appeared.

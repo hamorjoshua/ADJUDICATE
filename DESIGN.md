@@ -2,9 +2,31 @@
 
 ## The Year the Ford Went Under
 
-Every deal brings 24 of the 48 beasts to the oak. The rights run from highest to lowest, down the left side on a phone and across the top on a wider screen. The Roman numeral in a red circle is a debt’s place in the queue. The number on a face is its printed value. Under a seated beast, its badge and current contribution can change separately.
+Every deal brings 24 of the 48 beasts to the oak. The rights run from highest to lowest, down the left side on a phone and across the top on a wider screen. The highlighted right decides the call. The number on a face is its printed value. Under a seated beast, its badge and current contribution can change separately.
+
+### Fourth printing · The highest right decides
+
+The first edition read the laws from the top and let the first one that applied decide. Later editions let the player rule for either side and charged a debt for overruling. By the third printing the order of the rights no longer affected who could take a seat. It mattered to the ten Heathkin and three Wardens who score for rank, and to which right a loser waited under. With those bonuses switched off, a player who ordered the rights with care scored no better than one who ordered them at random.
+
+The highest right that only one claimant has now takes the seat. It can’t be overruled, and a new right can’t be granted on that call, so debts are gone. The player grants a right only on an open call. To seat the other beast, the council has to change the rights or the pair first: lend, renounce, Pull rank, or bring in someone else. The cast, talents, pledges and values are the third printing’s.
+
+The board shows what the order will do. The line above each coming pair names the beast the rights would seat, or says the call is open. It updates while a new right is being dragged. Interventions marks the moves that change who can sit.
+
+| Across 192 deals | Third printing | Fourth printing |
+| --- | ---: | ---: |
+| Calls where a ruling alone can seat either beast | 82% | 37% |
+| Same, after one intervention | 99% | 92% |
+| Voices gained by planning through both visible pairs instead of one | 9.4 | 11.4 |
+
+The generator’s old tests for open conflicts and debts no longer apply. Each top guide must now grant at least four rights, have at least two calls where both beasts hold a right and rank decides, include at least two grants whose place changes who a visible pair would seat, and use at least three interventions that change who can sit. To reproduce the 192 orders, run `node scripts/season.ts > /tmp/oak-4.json`. The planner wins 6% of Rank 8 deals. A test player that plans through both visible pairs wins about half.
+
+The rule is meant to make the council intervene, and it does. The planner seats a beast that a ruling alone could not have seated on 28% of calls, up from 14%. Its interventions rise only from 8.6 to 9.1 a deal, so more of them go toward the seat. A player who always rules for the most voices and never intervenes wins 10% of Rank 1 deals, down from 30%.
+
+Careful ordering matters less, and that is accepted. It is worth 2–3 voices over always putting a right first or last, most of it from the rank bonuses. Without them the player who plans through both pairs gains 0.6–1.0 voices.
 
 ### Third printing · Homes and duties
+
+The rest of this section describes the cast the fourth printing keeps. Its counts, win rates and orders were measured under the third printing’s rules.
 
 A beast’s home sets its pledge and its duty determines which talents it can have. All five duties occur in every home. Each printed talent belongs to one duty. A ribbon in a run can add a second talent from any duty. The 48 print keys, portraits, species and homes stay with their original owners. Sixpence is the pike who collects tolls.
 
@@ -50,9 +72,9 @@ The planner still wins 5–7% of Rank 8 deals. Always favoring one group wins be
 
 Each of the eight stories has 24 distinct casts of 24, with all 48 beasts appearing across each story. Each beast appears in 82–111 deals. Empty burrows includes at least six Stewards. Pledge partners must exist in the cast. The draw cannot guarantee that every pledge can be fulfilled along a particular line of play.
 
-The generator samples 14 baseline and 18 planner runs per candidate. It reserves at least three voices per rank. Each top guide needs a talent to make a move legal, writes at least four rights, encounters two open conflicts and honors at least one debt. Replaying its moves with all talents and pledges removed must fail to reach even Rank 1. To reproduce the 192 orders, run `node scripts/season.ts > /tmp/oak-3.json` and compare the result with `src/orders.json`. Optional story keys such as `O-3` restrict the output.
+The generator samples 14 baseline and 18 planner runs per candidate. It reserves at least three voices per rank. Each top guide needs a talent to make a move legal, writes at least four rights, encounters two open conflicts and honors at least one debt. Replaying its moves with all talents and pledges removed must fail to reach even Rank 1. Optional story keys such as `O-3` restrict the output.
 
-The set identifier is `oak-3` at rules edition 3. Earlier orders, cards, names, symbols, scores, stories and reward choices are retained. The first printing’s partial character records inherit names and occupations from the frozen second printing. Never renumber a published order or reuse an archived duty key for a new duty.
+The set identifier was `oak-3` at rules edition 3. `oak-4` replaced it. Earlier orders, cards, names, symbols, scores, stories and reward choices are retained. The first printing’s partial character records inherit names and occupations from the frozen second printing. Never renumber a published order or reuse an archived duty key for a new duty.
 
 #### What the winning lines show
 

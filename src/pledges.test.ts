@@ -162,7 +162,7 @@ test('Pull rank puts any right on top and earns one voice plus one for each beas
   assert.equal(value(t, { ...after, files: {} }, 0), value(t, { ...s, code: after.code, files: {} }, 0) + 3)
 })
 
-test('moving a claimant earns a Guide one lasting voice, and only in the third printing', () => {
+test('moving a claimant earns a Guide one lasting voice, and only in the current printing', () => {
   const act = (t: ReturnType<typeof deal>, power: 'Exchange' | 'Writ', m: Move) => {
     t.deck[4]!.power = power
     const s = initial(t)
